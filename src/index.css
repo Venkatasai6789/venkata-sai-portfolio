@@ -1,0 +1,525 @@
+@import "tailwindcss";
+@import "./styles/tokens.css";
+
+@theme {
+  --font-sans: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --color-obsidian-950: #0a0808;
+  --color-obsidian-900: #0d0b0b;
+  --color-obsidian-850: #161110;
+  --color-ember-500: #e04412;
+  --color-ember-400: #f67624;
+}
+
+/* ==========================================================================
+   Base & Browser Surface Theming (Craft Floor)
+   ========================================================================== */
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--surface-page);
+    color: var(--ink-primary);
+    font-family: var(--font-body);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: rgba(224, 68, 18, 0.2);
+  }
+
+  @media (pointer: fine) {
+    html {
+      overscroll-behavior: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    background-color: var(--surface-page);
+    color: var(--ink-primary);
+    overflow-x: hidden;
+    caret-color: var(--prim-ember-400);
+  }
+
+  ::selection {
+    background-color: var(--prim-ember-500);
+    color: var(--prim-white-100);
+  }
+
+  /* Subtle dark-ember scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--prim-obsidian-950);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: var(--radius-xs);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(246, 118, 36, 0.55);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--prim-white-100);
+    outline-offset: 3px;
+    border-radius: var(--radius-micro);
+  }
+
+  a,
+  button {
+    touch-action: manipulation;
+  }
+}
+
+/* ==========================================================================
+   Skip Navigation Link (Web Interface Guidelines)
+   ========================================================================== */
+
+.skip-link {
+  position: fixed;
+  top: -100%;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.625rem 1rem;
+  background-color: var(--surface-light);
+  color: var(--ink-on-light);
+  font-size: 0.875rem;
+  font-weight: 700;
+  border-radius: var(--radius-xs);
+  text-decoration: none;
+  transition: top var(--duration-press) var(--ease-out);
+}
+
+.skip-link:focus-visible {
+  top: 1rem;
+}
+
+/* ==========================================================================
+   REA-Extracted lukebaffait.fr Kinetic Character Hover (.chr-hover)
+   Exact curve: cubic-bezier(0.87, 0, 0.13, 1), 0.6s, stagger 28ms * --i
+   ========================================================================== */
+
+.chr-hover {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  text-decoration: none;
+  color: var(--nav-link-color);
+  cursor: pointer;
+  position: relative;
+  padding-block: 0.375rem;
+}
+
+.ch-wrap {
+  position: relative;
+  overflow: hidden;
+  display: inline-block;
+  line-height: 1.2;
+}
+
+.ch-space {
+  width: 0.28em;
+}
+
+.ch-top,
+.ch-bot {
+  display: block;
+  line-height: 1.2;
+  color: inherit;
+  will-change: transform;
+  transition:
+    transform var(--duration-roll) var(--ease-roll),
+    color var(--duration-hover) ease;
+  transition-delay: calc(var(--i) * var(--nav-stagger-step));
+}
+
+.ch-bot {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  color: var(--nav-link-hover-color);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chr-hover:hover .ch-top,
+  .chr-hover:hover .ch-bot {
+    transform: translateY(-100%);
+  }
+}
+
+.chr-hover:focus-visible .ch-top,
+.chr-hover:focus-visible .ch-bot {
+  transform: translateY(-100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ch-top,
+  .ch-bot {
+    transition: color var(--duration-hover) ease;
+    will-change: auto;
+  }
+
+  .chr-hover:hover .ch-top,
+  .chr-hover:hover .ch-bot,
+  .chr-hover:focus-visible .ch-top,
+  .chr-hover:focus-visible .ch-bot {
+    transform: none;
+  }
+
+  .chr-hover:hover .ch-top,
+  .chr-hover:focus-visible .ch-top {
+    color: var(--nav-link-hover-color);
+  }
+}
+
+/* ==========================================================================
+   Hero Layout & Interactive Component Micro-Polish
+   ========================================================================== */
+
+.hero-viewport {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  overflow: hidden;
+  background-color: var(--prim-obsidian-950);
+  isolation: isolate;
+}
+
+/* Subtle atmospheric edge vignette keeping fiery glow vivid while protecting ink contrast */
+.hero-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(10, 4, 2, 0.42) 0%,
+      rgba(10, 4, 2, 0.04) 22%,
+      rgba(10, 4, 2, 0.02) 66%,
+      rgba(10, 4, 2, 0.56) 100%
+    ),
+    radial-gradient(
+      ellipse 78% 72% at 50% 48%,
+      transparent 48%,
+      rgba(10, 4, 2, 0.34) 100%
+    );
+}
+
+/* Giant back-layer depth wordmark (behind portrait head, edge-to-edge margin aligned) */
+.hero-depth-wordmark {
+  display: flex;
+  width: 100%;
+  align-items: baseline;
+  justify-content: space-between;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(3.5rem, 16.8vw, 17.5rem);
+  line-height: 0.88;
+  letter-spacing: 0;
+  font-kerning: none;
+  font-feature-settings: "kern" 0;
+  text-transform: uppercase;
+  color: rgba(255, 224, 198, 0.11);
+  user-select: none;
+  white-space: nowrap;
+}
+
+.hero-depth-char-clip {
+  display: inline-block;
+  overflow: hidden;
+  padding-block: 0.04em;
+  margin-block: -0.04em;
+}
+
+.hero-depth-char {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+/* ==========================================================================
+   Oxnod Hero-Exit 5-Column Stepped Scroll Wipe (Locked to Portfolio Palette)
+   ========================================================================== */
+
+.hero-bg {
+  z-index: 40;
+  position: absolute;
+  inset: auto 0% 0%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0;
+  pointer-events: none;
+}
+
+.bg-item {
+  width: 100%;
+  height: 0;
+  background-color: var(--hero-exit-wipe-bg);
+}
+
+@media screen and (max-width: 991px) {
+  .hero-bg {
+    display: none;
+  }
+}
+
+/* Monumental display wordmark (bottom-left, balanced clear of bottom-centered CTA) */
+.hero-wordmark {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1.75rem, 4.3vw, 4.25rem);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: var(--ink-primary);
+  text-transform: uppercase;
+  text-shadow: 0 12px 40px rgba(10, 4, 2, 0.32);
+  white-space: nowrap;
+}
+
+/* Tactile press feedback (Emil Design Engineering) */
+.press-tactile {
+  transition:
+    transform var(--duration-press) var(--ease-out),
+    background-color var(--duration-hover) var(--ease-out),
+    border-color var(--duration-hover) var(--ease-out),
+    color var(--duration-hover) var(--ease-out);
+}
+
+.press-tactile:active {
+  transform: scale(0.97);
+}
+
+/* Shared kinetic arrow tile staging (used by Let's Talk, Contact & all primary CTAs) */
+.cta-arrow-stage {
+  --arrow-travel: 240%;
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.cta-arrow-glyph {
+  grid-area: 1 / 1;
+  transition: transform 380ms var(--ease-roll);
+}
+
+/* Downward vector glide */
+.cta-arrow-down-in {
+  transform: translateY(calc(var(--arrow-travel) * -1));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .obsidian-cta:hover .cta-arrow-down-out {
+    transform: translateY(var(--arrow-travel));
+  }
+
+  .obsidian-cta:hover .cta-arrow-down-in {
+    transform: translateY(0);
+  }
+}
+
+.obsidian-cta:focus-visible .cta-arrow-down-out {
+  transform: translateY(var(--arrow-travel));
+}
+
+.obsidian-cta:focus-visible .cta-arrow-down-in {
+  transform: translateY(0);
+}
+
+/* Diagonal NE vector glide */
+.cta-arrow-ne-in {
+  transform: translate(calc(var(--arrow-travel) * -1), var(--arrow-travel));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contact-card:hover .cta-arrow-ne-out,
+  .obsidian-cta:hover .cta-arrow-ne-out {
+    transform: translate(var(--arrow-travel), calc(var(--arrow-travel) * -1));
+  }
+
+  .contact-card:hover .cta-arrow-ne-in,
+  .obsidian-cta:hover .cta-arrow-ne-in {
+    transform: translate(0, 0);
+  }
+}
+
+.contact-card:focus-visible .cta-arrow-ne-out,
+.obsidian-cta:focus-visible .cta-arrow-ne-out {
+  transform: translate(var(--arrow-travel), calc(var(--arrow-travel) * -1));
+}
+
+.contact-card:focus-visible .cta-arrow-ne-in,
+.obsidian-cta:focus-visible .cta-arrow-ne-in {
+  transform: translate(0, 0);
+}
+
+/* Unified Obsidian Action CTA (mirrors Let's Talk surface & white square arrow tile) */
+.obsidian-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0.3125rem 0.3125rem 0.3125rem 1rem;
+  background-color: var(--obsidian-cta-bg);
+  color: var(--ink-primary);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--obsidian-cta-radius);
+  box-shadow: var(--contact-card-shadow);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform var(--duration-press) var(--ease-out),
+    background-color var(--duration-hover) var(--ease-out),
+    border-color var(--duration-hover) var(--ease-out);
+}
+
+.obsidian-cta--compact {
+  gap: 0.625rem;
+  min-height: 40px;
+  padding: 0.25rem 0.25rem 0.25rem 0.875rem;
+  font-size: 0.8125rem;
+}
+
+.obsidian-cta--lg {
+  gap: 0.875rem;
+  min-height: 48px;
+  padding: 0.375rem 0.375rem 0.375rem 1.05rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .obsidian-cta:hover {
+    background-color: var(--obsidian-cta-bg-hover);
+    border-color: rgba(255, 255, 255, 0.32);
+    transform: translateY(-1px);
+  }
+}
+
+.obsidian-cta:active {
+  transform: scale(0.97);
+}
+
+.obsidian-cta-tile {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  background-color: var(--obsidian-cta-tile-bg);
+  color: var(--obsidian-cta-tile-ink);
+  border-radius: var(--obsidian-cta-tile-radius);
+}
+
+.obsidian-cta--compact .obsidian-cta-tile {
+  width: 30px;
+  height: 30px;
+}
+
+.obsidian-cta--lg .obsidian-cta-tile {
+  width: 34px;
+  height: 34px;
+}
+
+/* Elevated right obsidian "Let's Talk" card */
+.contact-card {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.625rem 0.75rem 0.625rem 0.625rem;
+  background-color: var(--contact-card-bg);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--contact-card-radius);
+  box-shadow: var(--contact-card-shadow);
+  color: var(--ink-primary);
+  text-decoration: none;
+  min-width: 0;
+  transition:
+    transform var(--duration-hover) var(--ease-out),
+    background-color var(--duration-hover) var(--ease-out),
+    border-color var(--duration-hover) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contact-card:hover {
+    background-color: var(--surface-elevated-hover);
+    border-color: rgba(255, 255, 255, 0.22);
+    transform: translateY(-2px);
+  }
+}
+
+.contact-card:active {
+  transform: scale(0.98);
+}
+
+.contact-card-avatar {
+  width: clamp(52px, 5vw, 76px);
+  height: clamp(52px, 5vw, 76px);
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: var(--contact-card-avatar-radius);
+  background: radial-gradient(
+    circle at 68% 42%,
+    var(--prim-ember-400) 0%,
+    var(--prim-ember-500) 36%,
+    var(--prim-ember-600) 64%,
+    var(--prim-ember-800) 100%
+  );
+}
+
+.contact-card-action {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  margin-left: auto;
+  background-color: var(--surface-light);
+  color: var(--ink-on-light);
+  border-radius: var(--contact-card-action-radius);
+}
+
+/* ==========================================================================
+   Reduced Motion & Accessibility Guards
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-bg {
+    display: none;
+  }
+
+  .contact-card,
+  .obsidian-cta,
+  .cta-arrow-glyph,
+  .press-tactile {
+    transition: none;
+  }
+
+  .cta-arrow-down-in,
+  .cta-arrow-ne-in {
+    display: none;
+  }
+}
+
+/* Mobile slide-over drawer */
+.mobile-drawer {
+  overscroll-behavior: contain;
+}
+
+/* Section anchor alignment */
+.section-anchor {
+  scroll-margin-top: 2rem;
+}

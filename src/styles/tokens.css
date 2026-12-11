@@ -1,0 +1,98 @@
+/* ==========================================================================
+   Three-Layer Design Token Architecture — LOCKED PORTFOLIO PALETTE
+   Obsidian (#0A0808 / #0D0B0B / #161110) + Ember (#E04412 / #F67624) + White
+   Do not override with external reference palettes (e.g., Oxnod Ivory/Green).
+   Primitive -> Semantic -> Component
+   Grounded in pixel measurements of the hero reference & UI/UX Pro Max
+   ========================================================================== */
+
+:root {
+  /* --- LAYER 1: PRIMITIVES ------------------------------------------------ */
+  --prim-obsidian-950: #0a0808;
+  --prim-obsidian-900: #0d0b0b;
+  --prim-obsidian-850: #161110;
+  --prim-obsidian-800: #211917;
+
+  --prim-ember-800: #4c0f06;
+  --prim-ember-600: #b82909;
+  --prim-ember-500: #e04412;
+  --prim-ember-400: #f67624;
+
+  --prim-white-100: #ffffff;
+  --prim-white-88: rgba(255, 255, 255, 0.88);
+  --prim-white-72: rgba(255, 255, 255, 0.72);
+  --prim-white-62: rgba(255, 255, 255, 0.62);
+  --prim-white-22: rgba(255, 255, 255, 0.22);
+  --prim-white-12: rgba(255, 255, 255, 0.12);
+
+  --prim-ink-dark: #151212;
+  --prim-ink-dark-muted: #524846;
+
+  /* Architectural micro-radius scale (measured from hero reference) */
+  --radius-micro: 2px;
+  --radius-xs: 3px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  /* Motion curves (Emil Design Eng + REA-extracted lukebaffait.fr roll) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-roll: cubic-bezier(0.87, 0, 0.13, 1);
+
+  --duration-press: 160ms;
+  --duration-hover: 200ms;
+  --duration-roll: 600ms;
+  --duration-enter: 520ms;
+
+  /* Typography */
+  --font-display: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* --- LAYER 2: SEMANTIC -------------------------------------------------- */
+  --surface-page: var(--prim-obsidian-950);
+  --surface-elevated: var(--prim-obsidian-900);
+  --surface-elevated-hover: var(--prim-obsidian-850);
+  --surface-light: var(--prim-white-100);
+  --surface-accent: var(--prim-ember-500);
+
+  --ink-primary: var(--prim-white-100);
+  --ink-secondary: var(--prim-white-88);
+  --ink-muted: var(--prim-white-62);
+  --ink-on-light: var(--prim-ink-dark);
+  --ink-on-light-muted: var(--prim-ink-dark-muted);
+
+  --border-subtle: var(--prim-white-12);
+  --border-interactive: var(--prim-white-22);
+
+  --shadow-card-float: 0 22px 48px -12px rgba(10, 4, 2, 0.56);
+  --shadow-card-dark: 0 20px 44px -10px rgba(0, 0, 0, 0.62);
+
+  /* --- LAYER 3: COMPONENT TOKENS ------------------------------------------ */
+  --hero-padding-x: clamp(1.25rem, 4.4vw, 4.25rem);
+  --hero-padding-y: clamp(1.25rem, 3.2vh, 2.5rem);
+  --hero-editorial-gap: clamp(8rem, calc(46svh - 7.125rem), 24rem);
+  /* Locked to portfolio Obsidian page surface so hero-exit columns merge seamlessly into SectionShells */
+  --hero-exit-wipe-bg: var(--surface-page);
+
+  --nav-link-color: var(--prim-white-88);
+  --nav-link-hover-color: var(--prim-white-100);
+  --nav-stagger-step: 28ms;
+
+  --showcase-card-bg: var(--surface-light);
+  --showcase-card-radius: var(--radius-sm);
+  --showcase-card-image-radius: var(--radius-micro);
+  --showcase-card-shadow: var(--shadow-card-float);
+
+  --contact-card-bg: var(--surface-elevated);
+  --contact-card-radius: var(--radius-md);
+  --contact-card-avatar-radius: var(--radius-xs);
+  --contact-card-action-radius: var(--radius-micro);
+  --contact-card-shadow: var(--shadow-card-dark);
+
+  --obsidian-cta-bg: var(--contact-card-bg);
+  --obsidian-cta-bg-hover: var(--surface-elevated-hover);
+  --obsidian-cta-radius: var(--radius-xs);
+  --obsidian-cta-tile-bg: var(--surface-light);
+  --obsidian-cta-tile-ink: var(--ink-on-light);
+  --obsidian-cta-tile-radius: var(--contact-card-action-radius);
+}
