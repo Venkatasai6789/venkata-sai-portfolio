@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cinematic Red-Orange Glow — Wavy Effect Preview</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-1 space-y-2 min-w-0">
+    <div class="relative w-full overflow-hidden rounded-lg border border-[var(--card-border)]" style="aspect-ratio: 16 / 9; max-height: 360px;">
+      <canvas id="glCanvas" class="block w-full h-full"></canvas>
+      <div id="fallback" class="hidden absolute inset-0 flex items-center justify-center text-xs text-[var(--muted-foreground)] bg-[var(--card)]">
+        WebGL2 preview unavailable in this browser; open the exported MP4 video directly.
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 pt-1 text-xs">
+      <div class="flex items-center gap-2">
+        <button id="toggleBtn" type="button" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:opacity-85 transition font-medium cursor-pointer">
+          Pause
+        </button>
+        <label class="inline-flex items-center gap-1.5 text-[var(--muted-foreground)] cursor-pointer select-none">
+          <input id="mouseMode" type="checkbox" class="accent-[var(--primary)]" />
+          Mouse drift
+        </label>
+      </div>
+      <div class="flex items-center gap-3 text-[var(--muted-foreground)] font-mono tabular-nums">
+        <span id="timeReadout">00.0s / 12.0s</span>
+        <span>1920×1080 · 60fps loop</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const IMG_B64 = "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";
+
+    const canvas = document.getElementById("glCanvas");
+    const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
+    if (!gl) {
+      document.getElementById("fallback").classList.remove("hidden");
+    } else {
+      const VS = `#version 300 es
+      precision mediump float;
+      in vec2 aPos;
+      out vec2 vTextureCoord;
+      void main() {
+        vTextureCoord = aPos * 0.5 + 0.5;
+        gl_Position = vec4(aPos, 0.0, 1.0);
+      }`;
+
+      const FS_FLOW = `#version 300 es
+      precision highp float;
+      in vec2 vTextureCoord;
+      uniform sampler2D uTexture;
+      uniform float uTimeVal;
+      uniform vec2 uInvPos;
+      uniform vec2 uResolution;
+      vec3 hash33(vec3 p3) {
+        p3 = fract(p3 * vec3(0.1031, 0.11369, 0.13787));
+        p3 += dot(p3, p3.yxz + 19.19);
+        return -1.0 + 2.0 * fract(vec3(
+          (p3.x + p3.y) * p3.z,
+          (p3.x + p3.z) * p3.y,
+          (p3.y + p3.z) * p3.x
+        ));
+      }
+      float perlin_noise(vec3 p) {
+        vec3 pi = floor(p);
+        vec3 pf = p - pi;
+        vec3 w = pf * pf * (3.0 - 2.0 * pf);
+        float n000 = dot(pf - vec3(0.0, 0.0, 0.0), hash33(pi + vec3(0.0, 0.0, 0.0)));
+        float n100 = dot(pf - vec3(1.0, 0.0, 0.0), hash33(pi + vec3(1.0, 0.0, 0.0)));
+        float n010 = dot(pf - vec3(0.0, 1.0, 0.0), hash33(pi + vec3(0.0, 1.0, 0.0)));
+        float n110 = dot(pf - vec3(1.0, 1.0, 0.0), hash33(pi + vec3(1.0, 1.0, 0.0)));
+        float n001 = dot(pf - vec3(0.0, 0.0, 1.0), hash33(pi + vec3(0.0, 0.0, 1.0)));
+        float n101 = dot(pf - vec3(1.0, 0.0, 1.0), hash33(pi + vec3(1.0, 0.0, 1.0)));
+        float n011 = dot(pf - vec3(0.0, 1.0, 1.0), hash33(pi + vec3(0.0, 1.0, 1.0)));
+        float n111 = dot(pf - vec3(1.0, 1.0, 1.0), hash33(pi + vec3(1.0, 1.0, 1.0)));
+        float nx00 = mix(n000, n100, w.x);
+        float nx01 = mix(n001, n101, w.x);
+        float nx10 = mix(n010, n110, w.x);
+        float nx11 = mix(n011, n111, w.x);
+        return mix(mix(nx00, nx10, w.y), mix(nx01, nx11, w.y), w.z);
+      }
+      const float PI = 3.14159265359;
+      out vec4 fragColor;
+      void main() {
+        vec2 uv = vTextureCoord;
+        vec2 st = uv;
+        float aspectRatio = uResolution.x / max(uResolution.y, 0.001);
+        vec2 aspectVec = vec2(aspectRatio, 1.0);
+        float sprd = (0.1580 + 0.01) / ((aspectRatio + 1.0) * 0.5);
+        float freq = 5.0 * sprd;
+        float rad = (360.0 * (0.9990 * 6.0)) * PI / 180.0;
+        for (int i = 0; i < 8; i++) {
+          vec2 clampedSt = clamp(st, -1.0, 2.0);
+          vec2 scaled = (clampedSt - 0.5) * aspectVec + uInvPos;
+          float perlin = perlin_noise(vec3((scaled - 0.5) * freq, uTimeVal)) - 0.5;
+          float ang = perlin * rad;
+          st += vec2(cos(ang), sin(ang)) * 0.02;
+        }
+        fragColor = texture(uTexture, mix(uv, clamp(st, 0.0, 1.0), 0.5100));
+      }`;
+
+      const FS_BLUR = `#version 300 es
+      precision highp float;
+      precision highp int;
+      in vec2 vTextureCoord;
+      uniform sampler2D uTexture;
+      uniform vec2 uResolution;
+      uniform int uPass;
+      uvec2 pcg2d(uvec2 v) {
+        v = v * 1664525u + 1013904223u;
+        v.x += v.y * v.y * 1664525u + 1013904223u;
+        v.y += v.x * v.x * 1664525u + 1013904223u;
+        v ^= v >> 16;
+        v.x += v.y * v.y * 1664525u + 1013904223u;
+        v.y += v.x * v.x * 1664525u + 1013904223u;
+        return v;
+      }
+      float deband() {
+        uvec2 v = pcg2d(floatBitsToUint(gl_FragCoord.xy));
+        return (float(v.x ^ v.y) / float(0xffffffffu) - 0.5) / 255.0;
+      }
+      float gw(int i) {
+        const float w[36] = float[36](
+          0.00094768,0.00151965,0.00237008,0.00359517,0.00530410,0.00761097,
+          0.01062197,0.01441804,0.01903459,0.02444090,0.03052299,0.03707432,
+          0.04379813,0.05032389,0.05623791,0.06112521,0.06461716,0.06643724,
+          0.06643724,0.06461716,0.06112521,0.05623791,0.05032389,0.04379813,
+          0.03707432,0.03052299,0.02444090,0.01903459,0.01441804,0.01062197,
+          0.00761097,0.00530410,0.00359517,0.00237008,0.00151965,0.00094768
+        );
+        return w[i];
+      }
+      out vec4 fragColor;
+      void main() {
+        vec2 uv = vTextureCoord;
+        float inner = distance(uv, vec2(0.5));
+        float outer = max(0.0, 1.0 - inner);
+        float amt = uPass == 1 ? 6.0 : 11.0;
+        float amount = (0.5 * amt) * mix(inner, outer, 1.32);
+        float stepV = amount * 0.001 * (uResolution.x / uResolution.y);
+        vec4 col = vec4(0.0);
+        float wsum = 0.0;
+        for (int i = 0; i < 36; i++) {
+          float w = gw(i);
+          col += texture(uTexture, clamp(vec2(uv.x, uv.y + float(i - 18) * stepV), 0.0, 1.0)) * w;
+          wsum += w;
+        }
+        col /= wsum;
+        if (uPass == 3) col.rgb += deband();
+        fragColor = col;
+      }`;
+
+      function makeProg(fsSrc) {
+        const s1 = gl.createShader(gl.VERTEX_SHADER);
+        gl.shaderSource(s1, VS); gl.compileShader(s1);
+        const s2 = gl.createShader(gl.FRAGMENT_SHADER);
+        gl.shaderSource(s2, fsSrc); gl.compileShader(s2);
+        const p = gl.createProgram();
+        gl.attachShader(p, s1); gl.attachShader(p, s2); gl.linkProgram(p);
+        return p;
+      }
+
+      const progFlow = makeProg(FS_FLOW);
+      const progBlur = makeProg(FS_BLUR);
+      const vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+      for (const p of [progFlow, progBlur]) {
+        const loc = gl.getAttribLocation(p, "aPos");
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      }
+
+      function makeFBO(w, h) {
+        const tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        const fbo = gl.createFramebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+        return { fbo, tex, w, h };
+      }
+
+      const fboFlow = makeFBO(320, 180);
+      const fboB1 = makeFBO(320, 180);
+      const imgTex = gl.createTexture();
+
+      let playing = true;
+      let mouseEnabled = false;
+      let mouseX = 0.5, mouseY = 0.5;
+      let smoothMX = 0.5, smoothMY = 0.5;
+      let elapsed = 0;
+      let lastTs = null;
+      const DURATION = 12.0;
+      const RADIUS = 0.22;
+      const FREQ = 5.0 * (0.168 / ((16/9 + 1) * 0.5));
+
+      const toggleBtn = document.getElementById("toggleBtn");
+      const mouseBox = document.getElementById("mouseMode");
+      const timeReadout = document.getElementById("timeReadout");
+
+      toggleBtn.addEventListener("click", () => {
+        playing = !playing;
+        toggleBtn.textContent = playing ? "Pause" : "Play";
+        if (playing) lastTs = performance.now();
+      });
+      mouseBox.addEventListener("change", () => {
+        mouseEnabled = mouseBox.checked;
+      });
+      canvas.addEventListener("pointermove", (e) => {
+        const r = canvas.getBoundingClientRect();
+        mouseX = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+        mouseY = Math.max(0, Math.min(1, 1 - (e.clientY - r.top) / r.height));
+      });
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(320, Math.round(canvas.clientWidth * dpr));
+        const h = Math.max(180, Math.round(canvas.clientHeight * dpr));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+      }
+
+      function frame(ts) {
+        if (lastTs === null) lastTs = ts;
+        const dt = Math.min(0.1, (ts - lastTs) / 1000);
+        lastTs = ts;
+        if (playing) elapsed = (elapsed + dt) % DURATION;
+        smoothMX += (mouseX - smoothMX) * 0.06;
+        smoothMY += (mouseY - smoothMY) * 0.06;
+
+        resize();
+        const theta = (2 * Math.PI * elapsed) / DURATION;
+        const tVal = 0.95 + RADIUS * Math.sin(theta);
+        let invX = 0.5 + (RADIUS / FREQ) * Math.cos(theta);
+        let invY = 0.5 + (RADIUS * 0.25 / FREQ) * Math.sin(theta);
+        if (mouseEnabled) {
+          invX += (0.5 - smoothMX) * 0.85;
+          invY += (0.5 - smoothMY) * 0.85;
+        }
+
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fboFlow.fbo);
+        gl.viewport(0, 0, fboFlow.w, fboFlow.h);
+        gl.useProgram(progFlow);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, imgTex);
+        gl.uniform1i(gl.getUniformLocation(progFlow, "uTexture"), 0);
+        gl.uniform1f(gl.getUniformLocation(progFlow, "uTimeVal"), tVal);
+        gl.uniform2f(gl.getUniformLocation(progFlow, "uInvPos"), invX, invY);
+        gl.uniform2f(gl.getUniformLocation(progFlow, "uResolution"), 1920, 1080);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fboB1.fbo);
+        gl.viewport(0, 0, fboB1.w, fboB1.h);
+        gl.useProgram(progBlur);
+        gl.bindTexture(gl.TEXTURE_2D, fboFlow.tex);
+        gl.uniform1i(gl.getUniformLocation(progBlur, "uTexture"), 0);
+        gl.uniform2f(gl.getUniformLocation(progBlur, "uResolution"), 1920, 1080);
+        gl.uniform1i(gl.getUniformLocation(progBlur, "uPass"), 1);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.bindTexture(gl.TEXTURE_2D, fboB1.tex);
+        gl.uniform1i(gl.getUniformLocation(progBlur, "uPass"), 3);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+        timeReadout.textContent = `${elapsed.toFixed(1).padStart(4, "0")}s / ${DURATION.toFixed(1)}s`;
+        requestAnimationFrame(frame);
+      }
+
+      const img = new Image();
+      img.onload = () => {
+        gl.bindTexture(gl.TEXTURE_2D, imgTex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        requestAnimationFrame(frame);
+      };
+      img.src = "data:image/jpeg;base64," + IMG_B64;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+# ==============================================================================
+# PART 1: MAIN PORTFOLIO WEBSITE CONTENT BLUEPRINT
+# ==============================================================================
+
+## HERO SECTION
+Name: Ponaka Venkata Sai
+Headline: Software, Backend & Applied AI Developer | B.Tech Cyber Security
+Subheadline: Building tested Python/FastAPI backends, RAG & LLM agent systems with safety guardrails, full-stack web/mobile apps, and security-first software.
+Status: Open to Software Engineering, Backend, AI/LLM, Full-Stack & Cyber Security Internships (Remote or Hybrid across India)
+Location: Nellore, Andhra Pradesh, India
+
+## PRIMARY LINKS & CONTACT
+Email: p.venkatasai07@gmail.com
+Mailto: mailto:p.venkatasai07@gmail.com
+Phone: +91 7416186789
+GitHub: https://github.com/Venkatasai6789
+LinkedIn: https://linkedin.com/in/ponaka-venkata-sai
+Resume PDF: /resume/Ponaka-Venkata-Sai-Resume.pdf  # Upload output/cv-ponaka-venkata-sai-portfolio-2026-12-11.pdf here
+
+## QUICK PROOF METRICS (HERO STRIP)
+- CGPA 8.86/10 — B.Tech Cyber Security (2024 - 2028)
+- 4 Hackathon Prizes (Two 1st Places)
+- 1 Published Indian Patent Application (No. 202541057483 A)
+- 50+ to 285 Automated Tests Across Core Projects
+
+## FEATURED PROJECTS (ORDERED 01 -> 06)
+
+[01] AI-Driven Incident Response System
+Role: AI & Backend Systems Developer
+Year: 2026
+Summary: Autonomous SRE agent pipeline ingesting Prometheus, Grafana, and Datadog alerts with SHA-256 deduplication, Gemini 2.5 Flash remediation planning, 768-dim pgvector HNSW RAG runbook search, regex/prompt-injection guardrails, Telegram human-in-the-loop approvals, and a React 19 WebSocket dashboard.
+Highlight: 20 FastAPI routes | 59 pytest chaos & security tests
+Stack: Python, FastAPI, PostgreSQL, pgvector, Gemini 2.5 Flash, React 19, WebSockets, n8n
+GitHub (Backend): https://github.com/Venkatasai6789/Ai_Driven_Incident_Response
+GitHub (Frontend): https://github.com/Venkatasai6789/Ai_driven_frontend
+Live Demo: https://ai-driven-incident-response.vercel.app
+
+[02] Aprixia - Speech Disorder Screening Platform
+Role: ML, Backend & Embedded IoT Developer
+Year: 2026
+Summary: Privacy-local clinical speech-risk screening platform fusing 88 openSMILE acoustic features and 768-dim HuBERT embeddings with calibrated Logistic Regression, a 30+ endpoint FastAPI/SQLAlchemy API, a React/TypeScript dashboard, and ESP32 I2S audio capture.
+Highlight: 94.48% LOSO balanced accuracy | 86 backend tests
+Stack: Python, FastAPI, PyTorch, scikit-learn, HuBERT, SQLAlchemy, React, TypeScript, ESP32 (C++)
+GitHub: https://github.com/Venkatasai6789/Apraxia
+
+[03] Sentinel Forensics - Mobile Forensics & Endpoint Security Suite
+Role: Android Security & Edge-AI Developer
+Year: 2026
+Summary: 16-module native Android digital forensics and security suite built in Kotlin and Jetpack Compose for offline deepfake, phishing URL, scam message, and malicious APK analysis using SRM noise residuals, 2D DCT spectral checks, YCbCr analysis, and 12 bundled TensorFlow Lite models.
+Highlight: 16 Kotlin modules | 12 on-device TFLite models (Android SDK 26-34)
+Stack: Kotlin, Jetpack Compose, TensorFlow Lite, Hilt, Room, Android SDK
+GitHub: https://github.com/Venkatasai6789/Sentinel-Forensics
+
+[04] Klyro - Secure Assessment Browser
+Role: Desktop Systems & Security Developer
+Year: 2026
+Summary: Modular Windows kiosk browser for high-stakes examinations built in C#/.NET 8, WinUI 3, and WebView2 featuring OS-level security controls, 4-probe network monitoring, and 3-layer remote-access detection.
+Highlight: 4 modular projects | 285 passing automated tests
+Stack: C#, .NET 8, WinUI 3, WebView2
+GitHub: https://github.com/Venkatasai6789/Klyro
+
+[05] FlowSense-AI - Adaptive Traffic Signal Control
+Role: Computer Vision & Full-Stack Developer
+Year: 2026
+Summary: Real-time adaptive traffic control pipeline using YOLOv4-tiny detection and ByteTrack multi-object tracking, streaming state over WebSockets at 10 Hz to a React 19 dashboard with a pytest-verified finite state machine for signal safety.
+Highlight: ~50 ms/frame (40x faster than YOLOv3 CPU baseline) | 10 Hz WebSocket stream
+Stack: Python, FastAPI, OpenCV, YOLOv4-tiny, ByteTrack, React 19, WebSockets
+GitHub: https://github.com/Venkatasai6789/FlowSense-AI
+
+[06] MARGAURA - Civic Road Safety & Hazard Intelligence Platform
+Role: Mobile & Backend Developer
+Year: 2026
+Summary: Cross-platform Flutter mobile application backed by Node.js/Express and PostgreSQL delivering dynamic color-coded safety risk segments, nearby road-hazard alerts, and semantic haptic guidance adapted for walking, cycling, and driving.
+Highlight: 1st Place - Future 6.0 (CII Yi YUVA Finale) | StartupTN Certificate
+Stack: Flutter, Dart, Node.js, Express, PostgreSQL
+GitHub: https://github.com/Venkatasai6789/Margaura
+
+## MORE PROJECTS (COMPACT / FILTERABLE ARCHIVE 07 -> 13)
+
+[07] Pulse - Pollinator Health Monitoring Mobile App | Role: Flutter & Embedded Firmware Developer | Year: 2026
+Summary: Offline-first Flutter app (78 Dart files, SQLite + Firebase, Gemini multimodal advisory) paired with ESP32 soil/DHT11 PlatformIO firmware streaming sensor readings every 600 ms via mDNS/SoftAP; 100+ unit and widget tests.
+GitHub: https://github.com/Venkatasai6789/Pulse
+
+[08] ReGiVe - AI Food Rescue Platform | Role: Full-Stack & AI Developer | Year: 2026
+Summary: CLIP + FAISS donation-matching platform behind 4-role RBAC, Argon2id password hashing, rate limiting, and a 12-stage E2E integration test suite.
+GitHub: https://github.com/Venkatasai6789/ReGive
+
+[09] MediConnect - Hospital & Clinical Operations Platform | Role: Full-Stack Developer | Year: 2026
+Summary: 3-role (Patient/Doctor/Admin) React 18/TypeScript, Node.js/Express, and Supabase Postgres (RLS) platform with Leaflet maps, Recharts, English/Tamil i18n, and Jest/Supertest tests. Won 2nd Prize at INNOVATRON 2026.
+GitHub: https://github.com/Venkatasai6789/MediConnect
+
+[10] KICKS - Interactive E-Commerce Experience | Role: Frontend Developer | Year: 2026
+Summary: Responsive footwear storefront in React 19, TypeScript, Tailwind CSS, and Vite with animated transitions and global cart management. Won 1st Place at UI-DOPPELGANGER 2026.
+GitHub: https://github.com/Venkatasai6789/Kicks
+Live Demo: https://kicks-drab-two.vercel.app
+
+[11] Smart AI-Powered Parking Management System | Role: Computer Vision & Full-Stack Developer | Year: 2026
+Summary: Real-time parking occupancy classifier (675 image features/slot + SVM) connected to 8 FastAPI endpoints, WebSocket live slot mapping, and conflict handling. Won 3rd Place at CHRONOVERSE '26.
+GitHub: https://github.com/Venkatasai6789/Smart-Parking-Slot
+
+[12] Kalasalingam Community Radio Station | Role: Backend & Full-Stack Developer | Year: 2026
+Summary: University radio platform featuring 48 FastAPI route handlers across 6 routers, email OTP 2FA, JWT sessions, RBAC, audit logging, live streaming, and episode discovery.
+GitHub: https://github.com/Venkatasai6789/Kalasalingam_Radio_Station
+
+[13] Digital Forensics Tooling Portfolio | Role: Cyber Security / Digital Forensics | Year: 2026
+Summary: 10 documented hands-on digital forensics investigations across Ghidra, FTK Imager, Autopsy, Sleuth Kit, TestDisk, Wireshark, AFLogical, steganography, and Windows process analysis.
+GitHub: https://github.com/Venkatasai6789/DF-LAB-EXPERIMENTS
+
+## TECHNICAL SKILLS (GROUPED FOR PORTFOLIO WEBSITE)
+- Languages: Python, TypeScript, JavaScript (ES6+), C#, C++, Kotlin, Dart, SQL
+- Backend & APIs: FastAPI, Django, Django REST Framework (DRF), Node.js, Express, Flask, REST APIs, WebSockets, SSE, SQLAlchemy, Pydantic, Celery, JWT, RBAC, Argon2id
+- AI, LLM & Machine Learning: RAG Pipelines, LLM Agent Workflows, pgvector, FAISS, ChromaDB, Google Gemini API, Anthropic SDK, Groq, PyTorch, scikit-learn, OpenCV, YOLOv4-tiny, YOLO11, ByteTrack, CLIP, HuBERT, TensorFlow Lite, TensorFlow.js, MediaPipe
+- Frontend & Mobile: React 19, Next.js, TypeScript, Tailwind CSS, Vite, Shadcn UI, Radix UI, Recharts, Leaflet, Framer Motion, GSAP, PWA, Flutter, Jetpack Compose (Android)
+- Databases, DevOps & Testing: PostgreSQL, Redis, Supabase, Firebase/Firestore, SQLite, MongoDB, Docker, Docker Compose, Git, GitHub Actions CI/CD, pytest, Playwright, Jest, Supertest, Locust, Vercel, Render
+- Security & Embedded IoT: Prompt-Injection Guardrails, AES-256 Client-Side Encryption, Ghidra, Autopsy, Sleuth Kit, Wireshark, FTK Imager, .NET 8 / WinUI 3 / WebView2, ESP32 (C++/PlatformIO, I2S/I2C, mDNS/SoftAP)
+
+## EXPERIENCE & LEADERSHIP
+- KARE ACM Student Chapter | Webmaster & Technical Event Organizer | 2024 - Present | Tamil Nadu, India
+  Organized 4 hackathons and 2 technical workshops supporting student innovation; built official chapter & event platforms.
+  Live Chapter Site: https://acm-website-kare.vercel.app (Repo: https://github.com/Venkatasai6789/ACM-WEBSITE-KARE)
+  Live Hackathon Portal: https://dsfrutar-2-k26.vercel.app (Repo: https://github.com/Venkatasai6789/DSFRUTAR-2K26)
+- Scorecraft Club | Secretary | 2024 - Present | Tamil Nadu, India
+  Organized 2 hackathons, 2 workshops, and 2 competitive GATE exams promoting collaborative learning and technical participation.
+
+## PATENT, AWARDS & EDUCATION
+- Patent Application Publication: Smart IR Hub — Indian Patent Office, Publication/Application No. 202541057483 A
+- 1st Place: Future 6.0, CII Yi YUVA Finale (Road Safety) — MARGAURA (StartupTN Certificate)
+- 1st Place: UI-DOPPELGANGER 2026 — KICKS
+- 2nd Prize: INNOVATRON 2026, Karunya University — MediConnect
+- 3rd Place: CHRONOVERSE '26 — Smart AI-Powered Parking Management System
+- Education:
+  1. B.Tech in Cyber Security, Kalasalingam Academy of Research and Education (Aug 2024 - Present, Expected 2028) | CGPA: 8.86/10
+  2. Full-Stack Web Development (Ongoing), NxtWave Academy (Present)
+  3. Class 12 (MPC), Krishna Chaitanya Junior College (2022 - 2024) | 92.0%
+
+
+# ==============================================================================
+# PART 2: MAIN PORTFOLIO ATS-FRIENDLY RESUME (PLAIN TEXT WITH ALL LINKS & EMAIL)
+# ==============================================================================
+
+PONAKA VENKATA SAI
+Software, Backend & Applied AI Intern | Cyber Security
+Location: Nellore, Andhra Pradesh, India
+Phone: +91 7416186789
+Email: p.venkatasai07@gmail.com
+LinkedIn: https://linkedin.com/in/ponaka-venkata-sai
+GitHub: https://github.com/Venkatasai6789
+
+PROFESSIONAL SUMMARY
+B.Tech Cyber Security student (CGPA 8.86/10, expected graduation 2028) at Kalasalingam Academy of Research and Education targeting Software Engineering, Python Backend, Applied AI/LLM, Full-Stack, and Cyber Security Internships (Remote or Hybrid across India). Builds production-style FastAPI services, RAG pipelines with vector embeddings (pgvector, FAISS, Google Gemini), LLM agent workflows with safety guardrails, PyTorch ML models, React/TypeScript applications, and C#/.NET desktop security systems. Winner of 4 hackathon prizes (two 1st places) with a published Indian patent application.
+
+EDUCATION
+Bachelor of Technology in Cyber Security, Kalasalingam Academy of Research and Education | Tamil Nadu, India | Aug 2024 - Present
+CGPA: 8.86/10 (Expected graduation: 2028)
+
+Full-Stack Web Development (Ongoing), NxtWave Academy | Present
+Currently learning Full-Stack Web Development
+
+Class 12 (MPC), Krishna Chaitanya Junior College | Andhra Pradesh, India | 2022 - 2024
+Maths, Physics, Chemistry | 92.0%
+
+SKILLS
+Languages: Python, JavaScript (ES6+), TypeScript, C#, C++, Kotlin, Dart, SQL
+Backend & APIs: FastAPI, Django, Django REST Framework (DRF), Node.js/Express, Flask, REST APIs, WebSockets, SSE, SQLAlchemy, Pydantic, Celery, JWT, RBAC, Argon2id
+AI, LLM & ML: LLM Agent Workflows, RAG, pgvector, FAISS, ChromaDB, Google Gemini API, PyTorch, scikit-learn, OpenCV, YOLOv4-tiny, YOLO11, ByteTrack, CLIP, HuBERT, TensorFlow Lite
+Frontend, Mobile & IoT: React 19, Next.js, TypeScript, Tailwind CSS, Flutter, Jetpack Compose, PWA, Vite, ESP32, PlatformIO, I2S/I2C sensors
+Databases, DevOps & Security: PostgreSQL, Redis, Supabase, Firebase/Firestore, SQLite, Docker, Docker Compose, Git, GitHub Actions CI/CD, pytest, Playwright, AES-256, Ghidra, Wireshark, Autopsy
+
+PROJECTS
+AI-Driven Incident Response System | Python, FastAPI, pgvector, Gemini, React 19
+GitHub: https://github.com/Venkatasai6789/Ai_Driven_Incident_Response | Live: https://ai-driven-incident-response.vercel.app
+- Built an autonomous SRE agent pipeline that ingests Prometheus, Grafana, and Datadog alerts with SHA-256 fingerprints, Gemini 2.5 Flash remediation planning, and pgvector HNSW RAG runbook search (768-dimension embeddings, 0.60 relevance threshold).
+- Designed agent safety controls: regex allowlist/blocklist command guard, prompt-injection filtering, write-action budgets, and Telegram human-in-the-loop approval before destructive actions.
+- Exposed 20 FastAPI routes including a WebSocket event stream for a React 19 operator dashboard; validated with 59 pytest tests (chaos, prompt-injection, and multi-scenario suites) and n8n workflow integration.
+
+Aprixia - Speech Disorder Screening Platform | Python, FastAPI, scikit-learn, PyTorch, ESP32
+GitHub: https://github.com/Venkatasai6789/Apraxia
+- Trained a multimodal speech-risk classifier on an 856-dimension feature space (88 openSMILE eGeMAPSv02 acoustic features plus 768-dimension HuBERT layer-9 embeddings) with calibrated Logistic Regression, reaching 94.48% leave-one-speaker-out balanced accuracy.
+- Developed a FastAPI and SQLAlchemy backend with 30+ REST endpoints, secure audio ingestion, thread-safe inference, and fully local processing to protect patient audio privacy.
+- Built ESP32 firmware (C++, INMP441 I2S microphone) for 16 kHz audio capture over a Wi-Fi REST API, integrated with a React/TypeScript clinical dashboard; verified with 86 backend tests.
+
+FlowSense-AI - Adaptive Traffic Signal Control | Python, FastAPI, OpenCV, YOLOv4-tiny, React 19, WebSockets
+GitHub: https://github.com/Venkatasai6789/FlowSense-AI
+- Built a real-time pipeline with YOLOv4-tiny detection at about 50 ms per frame (40x faster than a YOLOv3 CPU baseline) and ByteTrack multi-object tracking.
+- Streamed live state over WebSockets at 10 Hz to a React dashboard and enforced signal safety with a finite state machine covered by pytest suites.
+
+Klyro - Secure Assessment Browser | C#, .NET 8, WinUI 3, WebView2
+GitHub: https://github.com/Venkatasai6789/Klyro
+- Developed a Windows kiosk assessment browser structured into 4 modular application projects with OS-level security controls.
+- Implemented 4-probe network monitoring and 3-layer remote-access detection; repository documentation reports 285 passing automated tests.
+
+EXPERIENCE
+KARE ACM Student Chapter | Webmaster & Technical Event Organizer | Tamil Nadu, India | 2024 - Present
+- Currently serving as Webmaster; organized 4 hackathons and 2 technical workshops, supporting student innovation and technical engagement.
+
+Scorecraft Club | Secretary | Tamil Nadu, India | 2024 - Present
+- Serving as Secretary; organized 2 hackathons, 2 workshops, and 2 competitive GATE exams, promoting collaborative learning and technical participation.
+
+AWARDS & PUBLICATION
+- Patent Application Publication - Smart IR Hub | Indian Patent Office, No. 202541057483 A
+- 1st Place - Future 6.0, CII Yi YUVA Finale (Road Safety) | MARGAURA platform; StartupTN Certificate
+- 1st Place - UI-DOPPELGANGER 2026 | KICKS interactive footwear e-commerce experience
+- 2nd Prize - INNOVATRON 2026, Karunya University | MediConnect healthcare platform
+- 3rd Place - CHRONOVERSE '26 | Smart AI-Powered Parking Management System

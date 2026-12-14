@@ -1,6 +1,12 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PORTFOLIO } from '../data/portfolio';
-import { ArrowDiagonalIcon, ArrowDownIcon } from './ArrowDiagonalIcon';
+import {
+  ArrowDiagonalIcon,
+  ArrowDownShaftIcon,
+  ArrowDownTrayIcon,
+  CheckConfirmIcon,
+} from './ArrowDiagonalIcon';
 
 export type KineticArrowDirection = 'ne' | 'down';
 
@@ -8,6 +14,7 @@ interface KineticArrowTileProps {
   direction?: KineticArrowDirection;
   className?: string;
   iconSize?: number;
+  confirmed?: boolean;
 }
 
 /** White square tile hosting kinetic dual-glyph arrow transitions on hover/focus. */
@@ -15,15 +22,43 @@ export function KineticArrowTile({
   direction = 'ne',
   className = '',
   iconSize = 15,
+  confirmed = false,
 }: KineticArrowTileProps) {
-  const Icon = direction === 'down' ? ArrowDownIcon : ArrowDiagonalIcon;
-  const outClass = direction === 'down' ? 'cta-arrow-down-out' : 'cta-arrow-ne-out';
-  const inClass = direction === 'down' ? 'cta-arrow-down-in' : 'cta-arrow-ne-in';
+  if (direction === 'down') {
+    return (
+      <span
+        className={`cta-arrow-stage cta-arrow-stage--down ${className}`.trim()}
+        data-confirmed={confirmed ? 'true' : undefined}
+        aria-hidden="true"
+      >
+        <span className="cta-download-layer">
+          <span className="cta-download-shaft-clip">
+            <ArrowDownShaftIcon className="cta-arrow-glyph cta-arrow-down-out" size={iconSize} />
+            <ArrowDownShaftIcon className="cta-arrow-glyph cta-arrow-down-in" size={iconSize} />
+          </span>
+          <ArrowDownTrayIcon className="cta-arrow-tray" size={iconSize} />
+        </span>
+        <CheckConfirmIcon className="cta-confirm-glyph" size={iconSize} />
+      </span>
+    );
+  }
 
   return (
     <span className={`cta-arrow-stage ${className}`.trim()} aria-hidden="true">
-      <Icon className={`cta-arrow-glyph ${outClass}`} size={iconSize} />
-      <Icon className={`cta-arrow-glyph ${inClass}`} size={iconSize} />
+      <ArrowDiagonalIcon className="cta-arrow-glyph cta-arrow-ne-out" size={iconSize} />
+      <ArrowDiagonalIcon className="cta-arrow-glyph cta-arrow-ne-in" size={iconSize} />
+    </span>
+  );
+}
+
+/** Dual-layer masked label that rolls cleanly upward on hover and keyboard focus. */
+function KineticButtonLabel({ label }: { label: string }) {
+  return (
+    <span className="cta-label-stage">
+      <span className="cta-label-out">{label}</span>
+      <span className="cta-label-in" aria-hidden="true">
+        {label}
+      </span>
     </span>
   );
 }
@@ -58,20 +93,46 @@ export function LetsTalkActionButton({
   className = '',
   onClick,
 }: LetsTalkActionButtonProps) {
+  const [downloadConfirmed, setDownloadConfirmed] = useState(false);
+  const confirmTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (confirmTimerRef.current !== null) {
+        window.clearTimeout(confirmTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleActionClick = () => {
+    if (download) {
+      setDownloadConfirmed(true);
+      if (confirmTimerRef.current !== null) {
+        window.clearTimeout(confirmTimerRef.current);
+      }
+      confirmTimerRef.current = window.setTimeout(() => {
+        setDownloadConfirmed(false);
+        confirmTimerRef.current = null;
+      }, 1400);
+    }
+    onClick?.();
+  };
+
   const sizeClass =
     size === 'compact'
       ? 'obsidian-cta--compact'
       : size === 'lg'
         ? 'obsidian-cta--lg'
         : '';
-  const iconSize = size === 'compact' ? 14 : 15;
+  const iconSize = size === 'compact' ? 14 : size === 'lg' ? 16 : 15;
   const classes = `obsidian-cta ${sizeClass} ${className}`.trim();
 
   const content = (
     <>
-      <span>{label}</span>
+      <KineticButtonLabel label={label} />
       <KineticArrowTile
         direction={direction}
+        confirmed={downloadConfirmed}
         className="obsidian-cta-tile"
         iconSize={iconSize}
       />
@@ -84,7 +145,7 @@ export function LetsTalkActionButton({
         to={to}
         aria-label={ariaLabel}
         className={classes}
-        onClick={onClick}
+        onClick={handleActionClick}
       >
         {content}
       </Link>
@@ -100,7 +161,7 @@ export function LetsTalkActionButton({
         rel={rel}
         aria-label={ariaLabel}
         className={classes}
-        onClick={onClick}
+        onClick={handleActionClick}
       >
         {content}
       </a>
@@ -112,7 +173,7 @@ export function LetsTalkActionButton({
       type={type}
       aria-label={ariaLabel}
       className={classes}
-      onClick={onClick}
+      onClick={handleActionClick}
     >
       {content}
     </button>
@@ -125,7 +186,7 @@ export function LetsTalkCard({ className = '' }: { className?: string }) {
     <Link
       to={PORTFOLIO.letsTalkCard.href}
       aria-label="Let's Talk — Navigate to Contact page"
-      className={`contact-card press-tactile ${className}`.trim()}
+      className={`contact-card ${className}`.trim()}
     >
       <div className="contact-card-avatar">
         <img
@@ -134,13 +195,13 @@ export function LetsTalkCard({ className = '' }: { className?: string }) {
           aria-hidden="true"
           width={1448}
           height={1086}
-          className="h-full w-full scale-[1.14] object-cover object-[51%_12%]"
+          className="contact-card-avatar-img h-full w-full object-cover object-[51%_12%]"
         />
       </div>
 
       <div className="min-w-0 flex-1 pr-1">
         <p className="text-[0.78rem] font-normal leading-snug text-white/70">
-          {PORTFOLIO.letsTalkCard.eyebrow}
+          <KineticButtonLabel label={PORTFOLIO.letsTalkCard.eyebrow} />
         </p>
         <p
           translate="no"
