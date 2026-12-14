@@ -7,6 +7,7 @@ export interface WavyHeroOptions {
   mouseMomentum?: number;
   loopDuration?: number;
   radius?: number;
+  onReady?: () => void;
 }
 
 export interface WavyHeroHandle {

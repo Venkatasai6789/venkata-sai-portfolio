@@ -7,9 +7,17 @@ export function initWavyHero({
   mouseMomentum = 0.06,   // Lower = silkier inertia (0.04–0.10)
   loopDuration = 12.0,    // Seamless loop cycle in seconds
   radius = 0.22,
+  onReady,
 } = {}) {
   const el = typeof container === "string" ? document.querySelector(container) : container;
   if (!el) throw new Error("WavyHero: container not found");
+
+  let readyNotified = false;
+  const notifyReady = () => {
+    if (readyNotified) return;
+    readyNotified = true;
+    onReady?.();
+  };
 
   el.style.position = el.style.position || "relative";
   el.style.overflow = "hidden";
@@ -30,7 +38,7 @@ export function initWavyHero({
   if (!gl) {
     // Automatic MP4 video + smooth CSS parallax mouse-drift fallback
     canvas.remove();
-    return initVideoParallaxFallback(el, videoFallbackSrc, mouseDrift, mouseMomentum);
+    return initVideoParallaxFallback(el, videoFallbackSrc, mouseDrift, mouseMomentum, 28, notifyReady);
   }
 
   const VS = `#version 300 es
@@ -188,10 +196,11 @@ export function initWavyHero({
   window.addEventListener("pointermove", onPointerMove, { passive: true });
   el.addEventListener("pointerleave", onPointerLeave, { passive: true });
 
-  let rafId = 0, lastTs = null, elapsed = 0;
+  let rafId = 0, lastTs = null, elapsed = 0, destroyed = false;
   const FREQ = 5.0 * (0.168 / ((16 / 9 + 1) * 0.5));
 
   const render = (ts) => {
+    if (destroyed) return;
     if (lastTs === null) lastTs = ts;
     elapsed = (elapsed + Math.min(0.1, (ts - lastTs) / 1000)) % loopDuration;
     lastTs = ts;
@@ -242,12 +251,14 @@ export function initWavyHero({
     gl.uniform1i(gl.getUniformLocation(progBlur, "uPass"), 3);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
+    notifyReady();
     rafId = requestAnimationFrame(render);
   };
 
   const img = new Image();
   img.crossOrigin = "anonymous";
   img.onload = () => {
+    if (destroyed) return;
     gl.bindTexture(gl.TEXTURE_2D, imgTex);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
@@ -257,11 +268,15 @@ export function initWavyHero({
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     rafId = requestAnimationFrame(render);
   };
+  img.onerror = () => {
+    notifyReady();
+  };
   img.src = imageSrc;
 
   return {
     setMouseDrift(enabled) { mouseDrift = Boolean(enabled); },
     destroy() {
+      destroyed = true;
       cancelAnimationFrame(rafId);
       window.removeEventListener("pointermove", onPointerMove);
       el.removeEventListener("pointerleave", onPointerLeave);
@@ -271,7 +286,7 @@ export function initWavyHero({
 }
 
 // Option B: Pure MP4 Video + Smooth Parallax Mouse Drift (also used as WebGL2 fallback)
-export function initVideoParallaxFallback(el, videoSrc, mouseDrift = true, momentum = 0.06, maxShiftPx = 28) {
+export function initVideoParallaxFallback(el, videoSrc, mouseDrift = true, momentum = 0.06, maxShiftPx = 28, onReady) {
   const video = document.createElement("video");
   video.src = videoSrc;
   video.autoplay = true;
@@ -290,6 +305,16 @@ export function initVideoParallaxFallback(el, videoSrc, mouseDrift = true, momen
     zIndex: "0",
   });
   el.prepend(video);
+
+  let fallbackNotified = false;
+  const finishReady = () => {
+    if (fallbackNotified) return;
+    fallbackNotified = true;
+    onReady?.();
+  };
+  video.addEventListener("loadeddata", finishReady, { once: true });
+  video.addEventListener("error", finishReady, { once: true });
+  const readyGuardId = window.setTimeout(finishReady, 450);
 
   let tx = 0, ty = 0, cx = 0, cy = 0, rafId = 0;
   const onMove = (e) => {
@@ -310,6 +335,7 @@ export function initVideoParallaxFallback(el, videoSrc, mouseDrift = true, momen
   return {
     setMouseDrift(enabled) { mouseDrift = Boolean(enabled); },
     destroy() {
+      window.clearTimeout(readyGuardId);
       cancelAnimationFrame(rafId);
       window.removeEventListener("pointermove", onMove);
       video.remove();

@@ -36,6 +36,7 @@ export function HeroHeader() {
           <Link
             to="/"
             translate="no"
+            data-hero-brand
             className="inline-flex min-h-[44px] items-center text-[1.35rem] font-bold tracking-[-0.03em] text-white no-underline transition-opacity duration-200 hover:opacity-85 md:text-[1.5rem]"
           >
             {PORTFOLIO.brandMark}
@@ -44,15 +45,21 @@ export function HeroHeader() {
 
         <nav
           aria-label="Primary navigation"
-          className="hidden items-center justify-center gap-6 md:flex lg:gap-10 xl:gap-12"
+          className="hidden items-center justify-center gap-5 md:flex lg:gap-8 xl:gap-11"
         >
           {PORTFOLIO.navItems.map((item) => (
-            <KineticNavLink
+            <span
               key={item.href}
-              label={item.label}
-              href={item.href}
-              className="text-[0.9375rem] font-medium tracking-[-0.005em]"
-            />
+              className="-my-1 inline-block overflow-hidden py-1"
+            >
+              <span data-hero-nav-item className="inline-block">
+                <KineticNavLink
+                  label={item.label}
+                  href={item.href}
+                  className="text-[0.9375rem] font-medium tracking-[-0.005em]"
+                />
+              </span>
+            </span>
           ))}
         </nav>
 
@@ -80,7 +87,7 @@ export function HeroHeader() {
           </button>
         </div>
 
-        <div className="hidden justify-self-end md:block">
+        <div className="hidden justify-self-end md:block" data-hero-nav-cta>
           <LetsTalkActionButton
             to={PORTFOLIO.navCta.href}
             label={PORTFOLIO.navCta.label}

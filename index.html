@@ -6,15 +6,55 @@
     <meta name="theme-color" content="#0A0808" />
     <meta
       name="description"
-      content="Ponaka Venkata Sai — Software, Backend, Applied AI, Cyber Security & Embedded IoT Developer."
+      content="Ponaka Venkata Sai — Full-Stack Developer building AI integrations, security applications, and embedded IoT systems."
     />
-    <title>Venkata Sai — Software, Applied AI, Security &amp; Embedded IoT</title>
+    <title>Venkata Sai — Full-Stack Developer · AI, Security &amp; IoT</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap"
     />
+    <link
+      rel="preload"
+      as="image"
+      href="/assets/Cinematic_Red-Orange_Glow_Gradient.png"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="/assets/portrait-hero.png"
+      fetchpriority="high"
+    />
+    <script>
+      (function () {
+        try {
+          var p = window.location.pathname;
+          var isHome = p === '/' || p === '';
+          var reduced =
+            window.matchMedia &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (isHome && !reduced) {
+            document.documentElement.dataset.preloaderPending = '1';
+            window.setTimeout(function () {
+              delete document.documentElement.dataset.preloaderPending;
+            }, 3400);
+          }
+        } catch (_) {}
+      })();
+    </script>
+    <noscript>
+      <style>
+        html[data-preloader-pending='1'] .hero-viewport > *:not(.hero-bg) {
+          visibility: visible !important;
+        }
+      </style>
+    </noscript>
   </head>
   <body>
     <div id="root"></div>

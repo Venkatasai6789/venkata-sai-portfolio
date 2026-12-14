@@ -2,6 +2,10 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PORTFOLIO } from '../data/portfolio';
+import {
+  clearPreloaderPendingGuard,
+  registerMelonEases,
+} from '../lib/preloader-readiness';
 import { initWavyHero } from '../lib/wavy-hero.js';
 import { HeroHeader } from './HeroHeader';
 import { LetsTalkActionButton, LetsTalkCard } from './LetsTalkCard';
@@ -10,7 +14,15 @@ gsap.registerPlugin(ScrollTrigger);
 
 const DEPTH_WORDMARK_CHARS = Array.from(PORTFOLIO.depthWordmark);
 
-export function HeroSection() {
+export interface HeroSectionProps {
+  gateMode?: 'waiting' | 'revealing' | 'ready';
+  onGateSignal?: (gate: 'shader' | 'portrait') => void;
+}
+
+export function HeroSection({
+  gateMode = 'ready',
+  onGateSignal,
+}: HeroSectionProps) {
   const heroRef = useRef<HTMLElement>(null);
   const depthScrollRef = useRef<HTMLDivElement>(null);
   const depthPointerRef = useRef<HTMLDivElement>(null);
@@ -22,6 +34,10 @@ export function HeroSection() {
   const cardPointerRef = useRef<HTMLDivElement>(null);
   const bottomScrollRef = useRef<HTMLDivElement>(null);
   const heroBgRef = useRef<HTMLDivElement>(null);
+
+  const onGateSignalRef = useRef(onGateSignal);
+  onGateSignalRef.current = onGateSignal;
+  const introCompletedRef = useRef(false);
 
   useEffect(() => {
     const el = heroRef.current;
@@ -37,6 +53,7 @@ export function HeroSection() {
       mouseMomentum: 0.06,
       loopDuration: 12.0,
       radius: 0.22,
+      onReady: () => onGateSignalRef.current?.('shader'),
     });
 
     const handleMotionChange = (event: MediaQueryListEvent) => {
@@ -51,6 +68,43 @@ export function HeroSection() {
     };
   }, []);
 
+  useEffect(() => {
+    const img = portraitImgRef.current;
+    if (!img) {
+      onGateSignalRef.current?.('portrait');
+      return;
+    }
+
+    let cancelled = false;
+    const notifyPortrait = () => {
+      if (!cancelled) {
+        onGateSignalRef.current?.('portrait');
+      }
+    };
+
+    const decodeAndNotify = () => {
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {}).finally(notifyPortrait);
+      } else {
+        notifyPortrait();
+      }
+    };
+
+    if (img.complete) {
+      decodeAndNotify();
+    } else {
+      img.addEventListener('load', decodeAndNotify, { once: true });
+      img.addEventListener('error', notifyPortrait, { once: true });
+    }
+
+    return () => {
+      cancelled = true;
+      img.removeEventListener('load', decodeAndNotify);
+      img.removeEventListener('error', notifyPortrait);
+    };
+  }, []);
+
+  // Scroll-driven depth parallax, pointer quickTo & 5-column scroll exit wipe
   useLayoutEffect(() => {
     const el = heroRef.current;
     if (!el) return;
@@ -59,89 +113,7 @@ export function HeroSection() {
       const mm = gsap.matchMedia();
 
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        // 1. Entry choreography: depth character mask reveal + portrait parallax rise + hero UI presence
-        const introTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-
-        introTl
-          .from(
-            '.hero-depth-char',
-            {
-              yPercent: 112,
-              opacity: 0,
-              duration: 0.95,
-              stagger: 0.045,
-              ease: 'power4.out',
-              clearProps: 'transform,opacity',
-            },
-            0.04
-          )
-          .from(
-            portraitImgRef.current,
-            {
-              y: 38,
-              scale: 1.035,
-              opacity: 0,
-              duration: 1.05,
-              ease: 'power3.out',
-              clearProps: 'transform,opacity',
-            },
-            0.1
-          )
-          .from(
-            '[data-hero-header]',
-            {
-              y: -14,
-              opacity: 0,
-              duration: 0.65,
-              clearProps: 'transform,opacity',
-            },
-            0.1
-          )
-          .from(
-            '[data-hero-rule]',
-            {
-              scaleX: 0,
-              transformOrigin: 'left center',
-              duration: 0.55,
-              clearProps: 'transform',
-            },
-            0.24
-          )
-          .from(
-            '[data-hero-line]',
-            {
-              yPercent: 108,
-              opacity: 0,
-              duration: 0.72,
-              stagger: 0.06,
-              clearProps: 'transform,opacity',
-            },
-            0.28
-          )
-          .from(
-            '[data-hero-card]',
-            {
-              y: 28,
-              scale: 0.97,
-              opacity: 0,
-              duration: 0.78,
-              clearProps: 'transform,opacity',
-            },
-            0.34
-          )
-          .from(
-            '[data-hero-bottom]',
-            {
-              y: 22,
-              opacity: 0,
-              duration: 0.72,
-              stagger: 0.08,
-              clearProps: 'transform,opacity',
-            },
-            0.38
-          );
-
-        // 2. Scroll-driven multi-plane depth parallax across hero layers
+        // Scroll-driven multi-plane depth parallax across hero layers
         const scrollTl = gsap.timeline({
           scrollTrigger: {
             trigger: el,
@@ -199,7 +171,7 @@ export function HeroSection() {
           );
       });
 
-      // 3. Subtle desktop pointer depth parallax via quickTo
+      // Subtle desktop pointer depth parallax via quickTo
       mm.add(
         '(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)',
         () => {
@@ -260,7 +232,7 @@ export function HeroSection() {
         }
       );
 
-      // 4. Oxnod hero-exit 5-column stepped scroll wipe (desktop >= 992px, locked to Obsidian surface)
+      // Oxnod hero-exit 5-column stepped scroll wipe (desktop >= 992px, locked to Obsidian surface)
       mm.add('(min-width: 992px) and (prefers-reduced-motion: no-preference)', () => {
         const heroBg = heroBgRef.current;
         if (!heroBg) return;
@@ -285,10 +257,300 @@ export function HeroSection() {
     return () => ctx.revert();
   }, []);
 
+  // Synchronized 5-layer entrance choreography (staged during 'waiting', triggered on 'revealing' or immediate 'ready')
+  useLayoutEffect(() => {
+    const el = heroRef.current;
+    if (!el) return;
+
+    registerMelonEases();
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    if (gateMode === 'waiting') {
+      const ctx = gsap.context(() => {
+        if (reducedMotion) {
+          gsap.set(el, { opacity: 0 });
+        } else {
+          gsap.set('.hero-depth-char', { yPercent: 112, opacity: 0 });
+          gsap.set(portraitImgRef.current, { y: 44, scale: 1.045, opacity: 0 });
+          gsap.set('[data-hero-brand]', { y: -10, opacity: 0 });
+          gsap.set('[data-hero-nav-item]', { yPercent: 115, opacity: 0 });
+          gsap.set('[data-hero-nav-cta]', { y: -10, opacity: 0 });
+          gsap.set('[data-hero-rule]', {
+            scaleX: 0,
+            transformOrigin: 'left center',
+          });
+          gsap.set('[data-hero-line]', { yPercent: 108, opacity: 0 });
+          gsap.set('[data-hero-card]', { y: 28, scale: 0.97, opacity: 0 });
+          gsap.set('[data-hero-bottom]', { y: 24, opacity: 0 });
+        }
+        clearPreloaderPendingGuard();
+      }, heroRef);
+
+      return () => ctx.revert();
+    }
+
+    clearPreloaderPendingGuard();
+    if (introCompletedRef.current) return;
+
+    const ctx = gsap.context(() => {
+      if (reducedMotion) {
+        if (gateMode === 'revealing') {
+          gsap.fromTo(
+            el,
+            { opacity: 0 },
+            {
+              opacity: 1,
+              duration: 0.3,
+              ease: 'power1.out',
+              clearProps: 'opacity',
+              onComplete: () => {
+                introCompletedRef.current = true;
+              },
+            }
+          );
+        } else {
+          gsap.set(el, { clearProps: 'opacity' });
+          introCompletedRef.current = true;
+        }
+        return;
+      }
+
+      const canvas = el.querySelector<HTMLCanvasElement>(':scope > canvas');
+      const introTl = gsap.timeline({
+        defaults: { ease: 'reveal' },
+        onComplete: () => {
+          introCompletedRef.current = true;
+        },
+      });
+
+      if (gateMode === 'revealing') {
+        if (canvas) {
+          introTl.fromTo(
+            canvas,
+            { scale: 1.07 },
+            {
+              scale: 1,
+              duration: 1.1,
+              ease: 'reveal',
+              clearProps: 'transform',
+            },
+            0
+          );
+        }
+        introTl
+          .to(
+            '.hero-depth-char',
+            {
+              yPercent: 0,
+              opacity: 1,
+              duration: 0.95,
+              stagger: 0.045,
+              ease: 'reveal',
+              clearProps: 'transform,opacity',
+            },
+            0.02
+          )
+          .to(
+            portraitImgRef.current,
+            {
+              y: 0,
+              scale: 1,
+              opacity: 1,
+              duration: 1.05,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity',
+            },
+            0.06
+          )
+          .to(
+            '[data-hero-brand]',
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.55,
+              clearProps: 'transform,opacity',
+            },
+            0.08
+          )
+          .to(
+            '[data-hero-nav-item]',
+            {
+              yPercent: 0,
+              opacity: 1,
+              duration: 0.65,
+              stagger: 0.045,
+              clearProps: 'transform,opacity',
+            },
+            0.1
+          )
+          .to(
+            '[data-hero-nav-cta]',
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.55,
+              clearProps: 'transform,opacity',
+            },
+            0.14
+          )
+          .to(
+            '[data-hero-rule]',
+            {
+              scaleX: 1,
+              duration: 0.55,
+              clearProps: 'transform',
+            },
+            0.18
+          )
+          .to(
+            '[data-hero-line]',
+            {
+              yPercent: 0,
+              opacity: 1,
+              duration: 0.72,
+              stagger: 0.06,
+              clearProps: 'transform,opacity',
+            },
+            0.22
+          )
+          .to(
+            '[data-hero-card]',
+            {
+              y: 0,
+              scale: 1,
+              opacity: 1,
+              duration: 0.78,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity',
+            },
+            0.28
+          )
+          .to(
+            '[data-hero-bottom]',
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.72,
+              stagger: 0.08,
+              clearProps: 'transform,opacity',
+            },
+            0.32
+          );
+      } else {
+        // Immediate entrance when arriving via internal route navigation
+        introTl
+          .from(
+            '.hero-depth-char',
+            {
+              yPercent: 112,
+              opacity: 0,
+              duration: 0.9,
+              stagger: 0.045,
+              ease: 'reveal',
+              clearProps: 'transform,opacity',
+            },
+            0.04
+          )
+          .from(
+            portraitImgRef.current,
+            {
+              y: 38,
+              scale: 1.035,
+              opacity: 0,
+              duration: 1.0,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity',
+            },
+            0.08
+          )
+          .from(
+            '[data-hero-brand]',
+            {
+              y: -10,
+              opacity: 0,
+              duration: 0.55,
+              clearProps: 'transform,opacity',
+            },
+            0.08
+          )
+          .from(
+            '[data-hero-nav-item]',
+            {
+              yPercent: 115,
+              opacity: 0,
+              duration: 0.62,
+              stagger: 0.04,
+              clearProps: 'transform,opacity',
+            },
+            0.1
+          )
+          .from(
+            '[data-hero-nav-cta]',
+            {
+              y: -10,
+              opacity: 0,
+              duration: 0.55,
+              clearProps: 'transform,opacity',
+            },
+            0.14
+          )
+          .from(
+            '[data-hero-rule]',
+            {
+              scaleX: 0,
+              transformOrigin: 'left center',
+              duration: 0.55,
+              clearProps: 'transform',
+            },
+            0.22
+          )
+          .from(
+            '[data-hero-line]',
+            {
+              yPercent: 108,
+              opacity: 0,
+              duration: 0.72,
+              stagger: 0.06,
+              clearProps: 'transform,opacity',
+            },
+            0.26
+          )
+          .from(
+            '[data-hero-card]',
+            {
+              y: 28,
+              scale: 0.97,
+              opacity: 0,
+              duration: 0.78,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity',
+            },
+            0.32
+          )
+          .from(
+            '[data-hero-bottom]',
+            {
+              y: 22,
+              opacity: 0,
+              duration: 0.72,
+              stagger: 0.08,
+              clearProps: 'transform,opacity',
+            },
+            0.36
+          );
+      }
+    }, heroRef);
+
+    return () => ctx.revert();
+  }, [gateMode]);
+
   return (
     <section
       ref={heroRef}
       aria-label="Introduction"
+      data-hero-state={gateMode}
       style={{ position: 'relative', overflow: 'hidden' }}
       className="hero-viewport flex min-h-[100svh] flex-col"
     >
