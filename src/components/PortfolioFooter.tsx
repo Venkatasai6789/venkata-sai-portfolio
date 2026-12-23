@@ -104,6 +104,7 @@ function FooterRowArrow({
 
 function FooterNavLink({ item }: { item: FooterLinkItem }) {
   const { pathname } = useLocation();
+  const { navigateToSection } = useCurtainTransition();
   const isDownload = Boolean(item.download);
   const [downloadConfirmed, setDownloadConfirmed] = useState(false);
   const confirmTimerRef = useRef<number | null>(null);
@@ -166,9 +167,7 @@ function FooterNavLink({ item }: { item: FooterLinkItem }) {
       if (!el) return;
 
       event.preventDefault();
-      window.history.replaceState(null, '', `/#${targetId}`);
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      scrollToTarget(el, reduced);
+      navigateToSection(`#${targetId}`, item.label);
     };
 
     return (
