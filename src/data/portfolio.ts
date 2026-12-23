@@ -53,58 +53,28 @@ export interface ProjectSummary {
   verificationNotes: string[];
 }
 
-export interface ExperienceTimelinePhase {
+export interface MilestoneLogo {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
+export interface MelonMilestoneItem {
   id: string;
-  stepLabel: string;
-  timeframe: string;
-  tocTitle: string;
-  heading: string;
-  roleSnapshot: string;
-  focusArea: string;
+  title: string;
   summary: string;
-  highlights: string[];
-  media: ProjectScreenshot;
-}
-
-export interface ExperienceLeadershipPillar {
-  label: string;
-  title: string;
-  detail: string;
-}
-
-export interface ExperienceAchievementItem {
-  id: string;
-  indexLabel: string;
-  kind:
-    | 'Leadership & Portals'
-    | 'Platform Delivery'
-    | 'Leadership & Events'
-    | '1st Place Wins'
-    | 'Hackathon Podiums'
-    | 'Published Patent';
-  title: string;
-  organization: string;
-  role: string;
   period: string;
-  location: string;
-  highlightMetric: string;
-  summary: string;
-  heroHeadline: string;
-  heroLead: string;
-  deliverables: string[];
-  previewImage: ProjectScreenshot;
-  timelinePhases: ExperienceTimelinePhase[];
-  leadershipPillars: ExperienceLeadershipPillar[];
-  links?: { label: string; url: string }[];
+  logo: MilestoneLogo;
 }
 
 export type SkillCategoryId =
-  | 'languages'
-  | 'backend'
-  | 'ai-ml'
   | 'frontend'
-  | 'data-devops'
-  | 'security-iot';
+  | 'backend'
+  | 'databases'
+  | 'ai-llm'
+  | 'iot'
+  | 'tools';
 
 export interface SkillGroup {
   id: SkillCategoryId;
@@ -134,28 +104,30 @@ export type FooterChannelIconId =
 
 export interface FooterLinkItem {
   label: string;
-  meta?: string;
   to?: string;
   href?: string;
+  download?: string;
   external?: boolean;
+  ariaLabel?: string;
   icon?: FooterChannelIconId;
+  meta?: string;
+}
+
+export interface FooterSocialItem {
+  label: string;
+  href: string;
+  ariaLabel?: string;
 }
 
 export interface FooterColumn {
   id: 'explore' | 'connect';
   heading: string;
-  mobileLabel: string;
   items: FooterLinkItem[];
 }
 
 export interface FooterConfig {
-  headlineLines: readonly [string, string];
-  lede: string;
-  availabilityLabel: string;
-  cardTaglineLines: readonly [string, string];
-  cardProofLine: string;
   columns: FooterColumn[];
-  locationMeta: string;
+  socials: FooterSocialItem[];
   copyright: string;
 }
 
@@ -169,7 +141,7 @@ export interface GalleryItem {
   category: GalleryCategory;
   year: string;
   caption: string;
-  detailRoute: string;
+  detailRoute?: string;
   image: {
     src: string;
     alt: string;
@@ -222,6 +194,7 @@ export const PORTFOLIO = {
     github: 'https://github.com/Venkatasai6789',
     githubHandle: '@Venkatasai6789',
     linkedin: 'https://linkedin.com/in/ponaka-venkata-sai',
+    instagram: 'https://www.instagram.com/venkata_sai6789?evlk=MXFxM3BhbmZldG10dA==',
   },
   navItems: [
     { label: 'About', href: '#about' },
@@ -388,6 +361,7 @@ export const PORTFOLIO = {
       stack: ['Python', 'PyTorch', 'HuBERT', 'FastAPI', 'React 19', 'ESP32 C++'],
       github: 'https://github.com/Venkatasai6789/Apraxia',
       previewLayout: 'desktop',
+      framelessStage: true,
       screenshots: [
         {
           src: '/assets/projects/aprixia-dashboard.png',
@@ -395,6 +369,7 @@ export const PORTFOLIO = {
           width: 1024,
           height: 640,
           caption: 'Clinical overview dashboard tracking screenings and elevated CAS flags',
+          frameless: true,
         },
         {
           src: '/assets/projects/aprixia-results.png',
@@ -402,6 +377,7 @@ export const PORTFOLIO = {
           width: 1024,
           height: 640,
           caption: 'Multimodal risk stratification & 3-domain acoustic radar breakdown',
+          frameless: true,
         },
         {
           src: '/assets/projects/aprixia-audio.png',
@@ -409,6 +385,7 @@ export const PORTFOLIO = {
           width: 1024,
           height: 640,
           caption: 'Audio laboratory waveform inspector and ESP32 I2S device gateway',
+          frameless: true,
         },
       ],
       architectureHighlights: [
@@ -566,6 +543,7 @@ export const PORTFOLIO = {
       stack: ['C#', '.NET 8', 'WinUI 3', 'WebView2'],
       github: 'https://github.com/Venkatasai6789/Klyro',
       previewLayout: 'desktop',
+      framelessStage: true,
       screenshots: [
         {
           src: '/assets/projects/klyro-welcome.png',
@@ -573,6 +551,7 @@ export const PORTFOLIO = {
           width: 1514,
           height: 1013,
           caption: 'Pre-exam posture verification & diagnostic welcome interface',
+          frameless: true,
         },
         {
           src: '/assets/projects/klyro-invigilator.png',
@@ -580,6 +559,7 @@ export const PORTFOLIO = {
           width: 1514,
           height: 1013,
           caption: 'Offline exam hall invigilator PIN authorization overlay',
+          frameless: true,
         },
         {
           src: '/assets/projects/klyro-test.png',
@@ -587,6 +567,7 @@ export const PORTFOLIO = {
           width: 1536,
           height: 1024,
           caption: 'Dual-WebView isolated assessment surface with OS kiosk enforcement',
+          frameless: true,
         },
       ],
       architectureHighlights: [
@@ -956,9 +937,6 @@ export const PORTFOLIO = {
           height: 1326,
           caption: 'Full desktop hero and drop grid aligned beside the end-to-end mobile responsive storefront flow',
           frameless: true,
-          fit: 'contain',
-          stageBackground:
-            'radial-gradient(54% 40% at 16% 5%, rgba(170, 165, 248, 0.96) 0%, rgba(190, 188, 240, 0.62) 44%, rgba(215, 218, 229, 0) 88%), linear-gradient(180deg, #d5d8e2 0%, #d9dce7 50%, #d2d5e0 100%)',
         },
         {
           src: '/assets/projects/kicks-prize.jpeg',
@@ -1080,947 +1058,102 @@ export const PORTFOLIO = {
       ],
     },
   ] satisfies ProjectSummary[],
-  experienceAchievements: [
+  experiences: [
     {
-      id: 'kare-acm-portals',
-      indexLabel: '01',
-      kind: 'Leadership & Portals',
-      title: 'KARE ACM Portals',
-      organization: 'KARE ACM Student Chapter',
-      role: 'Webmaster & Technical Event Organizer',
-      period: '2025 – 2026',
-      location: 'Tamil Nadu, India',
-      highlightMetric: '4 Hackathons · 2 Live Portals',
-      summary:
-        'Joined as Web Developer in 2025, organized campus events, then promoted to Webmaster in 2026 shipping two live portals.',
-      heroHeadline: 'From chapter developer to Webmaster.',
-      heroLead:
-        'Joined KARE ACM Student Chapter as a Web Developer in 2025, ran campus hackathons and workshops, and stepped up as Webmaster in 2026 to engineer the chapter website and DSFRUTAR registration portal.',
-      deliverables: [
-        'Official KARE ACM Student Chapter web platform deployed on Vercel',
-        'DSFRUTAR 2K26 hackathon registration forms, team onboarding & schedule portal',
-        'Organized 4 campus hackathons and 2 hands-on technical workshops',
-      ],
-      previewImage: {
-        src: '/assets/experience/kare-acm-portals/phase-4.jpg',
-        alt: 'KARE ACM Student Chapter website and hackathon registration portal preview',
-        width: 1280,
-        height: 800,
-        caption: 'ACM Chapter & Event Registration Portals',
+      id: 'kare-acm',
+      title: 'KARE ACM Student Chapter',
+      summary: 'Web Developer → Webmaster · Conducted 4 hackathons & 2 workshops',
+      period: 'Nov 2025 – Present',
+      logo: {
+        src: '/assets/experience/logos/kare-acm.png',
+        alt: 'KARE ACM Student Chapter logo',
+        width: 300,
+        height: 300,
       },
-      timelinePhases: [
-        {
-          id: 'acm-2025-onboarding',
-          stepLabel: '01',
-          timeframe: '2025 · Joined Team',
-          tocTitle: 'Web Developer',
-          heading: 'Joined as Web Developer',
-          roleSnapshot: 'Web Developer · KARE ACM',
-          focusArea: 'Frontend & Chapter Tooling',
-          summary:
-            'Joined the KARE ACM Student Chapter technical wing in 2025, building reusable UI modules, event announcement pages, and student onboarding workflows.',
-          highlights: [
-            'Built modular React & Tailwind page sections for chapter announcements',
-            'Streamlined member onboarding & digital event check-in sheets',
-            'Collaborated with core chapter leads on technical program schedules',
-          ],
-          media: {
-            src: '/assets/experience/kare-acm-portals/phase-1.jpg',
-            alt: 'KARE ACM 2025 Web Developer onboarding and component architecture preview',
-            width: 1280,
-            height: 800,
-          },
-        },
-        {
-          id: 'acm-2025-events',
-          stepLabel: '02',
-          timeframe: '2025 · Event Ops',
-          tocTitle: 'Campus Events',
-          heading: 'Hackathon & Workshop Operations',
-          roleSnapshot: 'Technical Event Organizer',
-          focusArea: '4 Hackathons · 2 Workshops',
-          summary:
-            'Scaled chapter execution across technical workshops and hackathons—coordinating problem tracks, registration intake, mentoring desks, and judging rubrics.',
-          highlights: [
-            'Organized 4 campus hackathons supporting student engineering teams',
-            'Delivered 2 hands-on workshops covering full-stack & applied AI workflows',
-            'Automated participant registration validation and schedule updates',
-          ],
-          media: {
-            src: '/assets/experience/kare-acm-portals/phase-2.jpg',
-            alt: 'KARE ACM campus hackathon and technical workshop coordination dashboard',
-            width: 1280,
-            height: 800,
-          },
-        },
-        {
-          id: 'acm-2026-webmaster',
-          stepLabel: '03',
-          timeframe: '2026 · Promotion',
-          tocTitle: 'Promoted to Webmaster',
-          heading: 'Promoted to Webmaster',
-          roleSnapshot: 'Webmaster · KARE ACM',
-          focusArea: 'Architecture & Live Releases',
-          summary:
-            'Promoted to Chapter Webmaster in 2026, taking end-to-end ownership of web architecture, branding consistency, deployment pipelines, and event portals.',
-          highlights: [
-            'Led frontend architecture and CI/CD deployment on Vercel',
-            'Standardized design tokens, responsive navigation, and mobile performance',
-            'Mentored junior web developers contributing to event microsites',
-          ],
-          media: {
-            src: '/assets/experience/kare-acm-portals/phase-3.jpg',
-            alt: 'KARE ACM 2026 Webmaster chapter platform architecture showcase',
-            width: 1280,
-            height: 800,
-          },
-        },
-        {
-          id: 'acm-2026-portals',
-          stepLabel: '04',
-          timeframe: '2026 · Two Live Sites',
-          tocTitle: 'Two Shipped Portals',
-          heading: 'Chapter Site & DSFRUTAR 2K26',
-          roleSnapshot: 'Lead Builder & Webmaster',
-          focusArea: 'acm-website-kare · dsfrutar-2-k26',
-          summary:
-            'Shipped two live production websites: the official KARE ACM Student Chapter platform and the DSFRUTAR 2K26 hackathon registration forms and schedule portal.',
-          highlights: [
-            'Shipped acm-website-kare.vercel.app as the official chapter hub',
-            'Launched dsfrutar-2-k26.vercel.app handling team registrations & forms',
-            'Maintained high-traffic reliability during live campus event sign-ups',
-          ],
-          media: {
-            src: '/assets/experience/kare-acm-portals/phase-4.jpg',
-            alt: 'Live KARE ACM website and DSFRUTAR 2K26 registration portal showcase',
-            width: 1280,
-            height: 800,
-          },
-        },
-      ],
-      leadershipPillars: [
-        {
-          label: '01 · Role Progression',
-          title: 'Developer → Webmaster',
-          detail: 'Advanced from 2025 Web Developer to Chapter Webmaster in 2026 owning all web releases.',
-        },
-        {
-          label: '02 · Events Led',
-          title: '4 Hackathons · 2 Workshops',
-          detail: 'Organized multi-track student hackathons and hands-on technical bootcamps across campus.',
-        },
-        {
-          label: '03 · Sites Shipped',
-          title: '2 Production Portals',
-          detail: 'Delivered both the KARE ACM chapter site and the DSFRUTAR 2K26 registration portal.',
-        },
-        {
-          label: '04 · Tech Stack',
-          title: 'React · Tailwind · Vercel',
-          detail: 'Built responsive, fast-loading event interfaces with clean form validation and open repos.',
-        },
-      ],
-      links: [
-        { label: 'Live Chapter Site', url: 'https://acm-website-kare.vercel.app' },
-        { label: 'Registration Portal', url: 'https://dsfrutar-2-k26.vercel.app' },
-        { label: 'Portal Repo', url: 'https://github.com/Venkatasai6789/DSFRUTAR-2K26' },
-      ],
-    },
-    {
-      id: 'kalasalingam-radio',
-      indexLabel: '02',
-      kind: 'Platform Delivery',
-      title: 'Kalasalingam Radio',
-      organization: 'University Radio Platform',
-      role: 'Backend & Full-Stack Developer',
-      period: '2026',
-      location: 'Tamil Nadu, India',
-      highlightMetric: '48 FastAPI Routes · OTP 2FA',
-      summary:
-        'University radio station platform with 48 FastAPI routes across 6 routers, email OTP 2FA, RBAC, and live streaming.',
-      heroHeadline: 'Campus broadcast, engineered with 48 routes.',
-      heroLead:
-        'Architected and delivered the Kalasalingam Community Radio Station web platform—pairing a 6-router FastAPI backend, email OTP 2FA, and audit logging with live streaming and episode discovery.',
-      deliverables: [
-        '48 FastAPI route handlers organized across 6 domain routers',
-        'Email OTP 2FA, JWT session lifecycle, RBAC & structured audit logging',
-        'Live broadcast audio streaming, show schedules & episode archive discovery',
-      ],
-      previewImage: {
-        src: '/assets/experience/kalasalingam-radio/phase-3.jpg',
-        alt: 'Kalasalingam Community Radio Station streaming and episode discovery interface preview',
-        width: 1280,
-        height: 800,
-        caption: '48 FastAPI Routes · Live Stream & Episodes',
-      },
-      timelinePhases: [
-        {
-          id: 'radio-auth-rbac',
-          stepLabel: '01',
-          timeframe: 'Phase 01 · Security',
-          tocTitle: 'OTP 2FA & RBAC',
-          heading: 'Identity, OTP 2FA & RBAC',
-          roleSnapshot: 'Backend Security Lead',
-          focusArea: 'Email OTP · JWT · RBAC',
-          summary:
-            'Established security-first authentication before opening broadcast endpoints—implementing email OTP two-factor verification, signed JWT sessions, and role-based permissions.',
-          highlights: [
-            'Email OTP 2FA verification flow with expiry and replay guards',
-            'Role-based access control separating listeners, RJs, and station admins',
-            'Stateless JWT session rotation and protected admin mutation gates',
-          ],
-          media: {
-            src: '/assets/experience/kalasalingam-radio/phase-1.jpg',
-            alt: 'Email OTP 2FA and RBAC authentication flow preview',
-            width: 1280,
-            height: 800,
-          },
-        },
-        {
-          id: 'radio-fastapi-core',
-          stepLabel: '02',
-          timeframe: 'Phase 02 · Backend',
-          tocTitle: '48 FastAPI Routes',
-          heading: '6-Router FastAPI Core',
-          roleSnapshot: 'API Systems Architect',
-          focusArea: '48 Route Handlers · 6 Routers',
-          summary:
-            'Structured the backend into six clean FastAPI domain routers covering auth, shows, episodes, live streams, moderation, and analytics—totalling 48 documented routes.',
-          highlights: [
-            '48 FastAPI endpoints cleanly separated across 6 domain routers',
-            'Pydantic schema validation and typed error contracts across endpoints',
-            'Modular service layer decoupling business rules from database queries',
-          ],
-          media: {
-            src: '/assets/experience/kalasalingam-radio/phase-2.jpg',
-            alt: '48 FastAPI routes across 6 routers architecture preview',
-            width: 1280,
-            height: 800,
-          },
-        },
-        {
-          id: 'radio-streaming-ui',
-          stepLabel: '03',
-          timeframe: 'Phase 03 · Streaming',
-          tocTitle: 'Live Stream & UI',
-          heading: 'Live Broadcast & Episode Discovery',
-          roleSnapshot: 'Full-Stack Developer',
-          focusArea: 'Audio Stream · Show Queue',
-          summary:
-            'Built the listener-facing radio web interface supporting live campus broadcasts, real-time show schedules, episode playback queues, and campus podcast search.',
-          highlights: [
-            'Continuous live broadcast player with active show metadata',
-            'Searchable episode archive and category-filtered show schedules',
-            'Responsive dark-mode player controls tailored for desktop and mobile',
-          ],
-          media: {
-            src: '/assets/experience/kalasalingam-radio/phase-3.jpg',
-            alt: 'Kalasalingam Community Radio Station live player and episode queue UI',
-            width: 1280,
-            height: 800,
-          },
-        },
-        {
-          id: 'radio-audit-ops',
-          stepLabel: '04',
-          timeframe: 'Phase 04 · Audit',
-          tocTitle: 'Audit & Delivery',
-          heading: 'Audit Logging & Station Ops',
-          roleSnapshot: 'Full-Stack & Security Engineer',
-          focusArea: 'Structured Audit Trail',
-          summary:
-            'Hardened station operations with structured audit logging on sensitive administrative actions, ensuring full accountability across broadcast scheduling and user management.',
-          highlights: [
-            'Immutable audit logs tracking admin schedule edits & role changes',
-            'Clean operator workflows for uploading episodes and managing live slots',
-            'Published full source architecture on GitHub for campus handover',
-          ],
-          media: {
-            src: '/assets/experience/kalasalingam-radio/phase-4.jpg',
-            alt: 'Broadcast audit log and live stream telemetry console preview',
-            width: 1280,
-            height: 800,
-          },
-        },
-      ],
-      leadershipPillars: [
-        {
-          label: '01 · Ownership',
-          title: 'End-to-End Platform',
-          detail: 'Sole backend and full-stack builder taking the university station from schema to live UI.',
-        },
-        {
-          label: '02 · API Scale',
-          title: '48 Routes · 6 Routers',
-          detail: 'Clean modular FastAPI architecture across auth, schedules, streams, episodes, and audit.',
-        },
-        {
-          label: '03 · Security First',
-          title: 'OTP 2FA & Audit Logs',
-          detail: 'Protected campus broadcast controls with email OTP 2FA, JWT sessions, and RBAC.',
-        },
-        {
-          label: '04 · Tech Stack',
-          title: 'FastAPI · Python · Web UI',
-          detail: 'High-throughput REST services paired with live broadcast playback and episode indexing.',
-        },
-      ],
-      links: [
-        {
-          label: 'GitHub Repository',
-          url: 'https://github.com/Venkatasai6789/Kalasalingam_Radio_Station',
-        },
-      ],
     },
     {
       id: 'scorecraft-club',
-      indexLabel: '03',
-      kind: 'Leadership & Events',
       title: 'Scorecraft Club',
-      organization: 'Scorecraft Club',
-      role: 'Secretary',
-      period: '2024 – Present',
-      location: 'Tamil Nadu, India',
-      highlightMetric: '2 Hackathons · 2 GATE Exams',
-      summary:
-        'Secretary leading 2 hackathons, 2 technical workshops, and 2 competitive GATE mock examinations for student builders.',
-      heroHeadline: 'Leading peer engineering at Scorecraft.',
-      heroLead:
-        'Served as Secretary of Scorecraft Club, scaling peer technical culture across campus through competitive hackathons, hands-on engineering workshops, and structured GATE mock examinations.',
-      deliverables: [
-        'Coordinated 2 competitive hackathons with full participant registration & support',
-        'Delivered 2 hands-on technical workshops for undergraduate engineering cohorts',
-        'Conducted 2 competitive GATE mock examinations and technical review sessions',
-      ],
-      previewImage: {
-        src: '/assets/experience/scorecraft-club/phase-4.jpg',
-        alt: 'Scorecraft Club technical workshops and competitive hackathon operations preview',
-        width: 1280,
-        height: 800,
-        caption: 'Secretary · Hackathons, Workshops & GATE',
+      summary: 'UI/UX Designer · Organized 1 hackathon & 2 competitive GATE exams',
+      period: 'Sep 2025 – Jul 2026',
+      logo: {
+        src: '/assets/experience/logos/scorecraft.png',
+        alt: 'Scorecraft Club logo',
+        width: 256,
+        height: 256,
       },
-      timelinePhases: [
-        {
-          id: 'scorecraft-2024-foundation',
-          stepLabel: '01',
-          timeframe: '2024 · Core Team',
-          tocTitle: 'Club Onboarding',
-          heading: 'Joined Core Operations',
-          roleSnapshot: 'Technical Coordinator',
-          focusArea: 'Peer Learning Cadence',
-          summary:
-            'Joined Scorecraft Club in 2024 to structure peer-led coding sessions, technical event logistics, and student community engagement.',
-          highlights: [
-            'Established recurring peer programming and problem-solving sessions',
-            'Designed clear participant registration and scoring workflows',
-            'Aligned semester calendar around practical engineering deliverables',
-          ],
-          media: {
-            src: '/assets/experience/scorecraft-club/phase-1.jpg',
-            alt: 'Scorecraft Club peer engineering onboarding preview',
-            width: 1280,
-            height: 800,
-          },
-        },
-        {
-          id: 'scorecraft-secretary',
-          stepLabel: '02',
-          timeframe: '2025 · Leadership',
-          tocTitle: 'Appointed Secretary',
-          heading: 'Served as Club Secretary',
-          roleSnapshot: 'Secretary · Scorecraft Club',
-          focusArea: 'Program Direction & Ops',
-          summary:
-            'Took charge as Club Secretary, overseeing cross-year volunteer teams, faculty coordination, event budgeting, and technical quality control.',
-          highlights: [
-            'Managed volunteer teams across registration, logistics, and evaluation',
-            'Coordinated technical speakers, problem statements, and judging panels',
-            'Maintained active participation across multiple engineering departments',
-          ],
-          media: {
-            src: '/assets/experience/scorecraft-club/phase-2.jpg',
-            alt: 'Scorecraft Club Secretary operations and team coordination view',
-            width: 1280,
-            height: 800,
-          },
-        },
-        {
-          id: 'scorecraft-workshops',
-          stepLabel: '03',
-          timeframe: '2025 – 2026 · Build',
-          tocTitle: 'Workshops & Hackathons',
-          heading: '2 Hackathons & 2 Workshops',
-          roleSnapshot: 'Secretary & Lead Organizer',
-          focusArea: 'Hands-On Engineering Sprints',
-          summary:
-            'Organized two campus hackathons and two technical workshops focused on turning classroom fundamentals into working, demo-ready applications.',
-          highlights: [
-            'Executed 2 full-cycle hackathons with team brackets and live demos',
-            'Ran 2 interactive technical workshops for undergraduate builders',
-            'Provided direct participant troubleshooting and technical support',
-          ],
-          media: {
-            src: '/assets/experience/scorecraft-club/phase-3.jpg',
-            alt: 'Scorecraft Club technical workshops and hackathon bracket interface',
-            width: 1280,
-            height: 800,
-          },
-        },
-        {
-          id: 'scorecraft-gate',
-          stepLabel: '04',
-          timeframe: '2026 · Competitive Prep',
-          tocTitle: '2 GATE Mock Exams',
-          heading: 'Competitive GATE Examinations',
-          roleSnapshot: 'Secretary & Exam Coordinator',
-          focusArea: '2 Full-Length GATE Mocks',
-          summary:
-            'Organized two competitive GATE mock examinations with structured scoring and post-exam review sessions to strengthen core CS fundamentals.',
-          highlights: [
-            'Conducted 2 timed competitive GATE mock exams under exam discipline',
-            'Tracked subject mastery across core Computer Science fundamentals',
-            'Hosted peer breakdown sessions reviewing key algorithmic problems',
-          ],
-          media: {
-            src: '/assets/experience/scorecraft-club/phase-4.jpg',
-            alt: 'Scorecraft Club GATE mock exam analytics and hackathon leaderboard UI',
-            width: 1280,
-            height: 800,
-          },
-        },
-      ],
-      leadershipPillars: [
-        {
-          label: '01 · Office Held',
-          title: 'Club Secretary',
-          detail: 'Directed operational planning, volunteer coordination, and event execution at Scorecraft.',
-        },
-        {
-          label: '02 · Competitive Sprints',
-          title: '2 Hackathons Run',
-          detail: 'Managed registration, live troubleshooting, and judging flow across two campus hackathons.',
-        },
-        {
-          label: '03 · Skill Building',
-          title: '2 Technical Workshops',
-          detail: 'Facilitated hands-on workshops helping students ship full-stack and applied projects.',
-        },
-        {
-          label: '04 · Academic Rigor',
-          title: '2 GATE Mock Exams',
-          detail: 'Organized competitive GATE-style assessments and post-exam technical reviews.',
-        },
-      ],
     },
     {
-      id: 'hackathons-first-place',
-      indexLabel: '04',
-      kind: '1st Place Wins',
-      title: '1st Place Hackathons',
-      organization: 'CII Yi YUVA Finale · StartupTN · UI-DOPPELGANGER',
-      role: 'Lead Mobile & Frontend Engineer',
+      id: 'kalasalingam-radio',
+      title: 'Kalasalingam Community Radio',
+      summary: 'Full-Stack Developer · Built 88.4 MHz campus radio platform & FastAPI CMS',
       period: '2026',
-      location: 'India',
-      highlightMetric: 'Two 1st Place Trophies',
-      summary:
-        '1st Place at Future 6.0 (MARGAURA + StartupTN Certificate) and 1st Place at UI-DOPPELGANGER ’26 (KICKS).',
-      heroHeadline: 'Two 1st-place finishes under pressure.',
-      heroLead:
-        'Captured two 1st-place trophies in 2026: winning the Future 6.0 CII Yi YUVA Finale with MARGAURA (receiving a StartupTN Certificate) and taking 1st Place at UI-DOPPELGANGER 2026 with KICKS.',
-      deliverables: [
-        'Future 6.0 1st Place & StartupTN Certificate — MARGAURA Flutter road-safety platform',
-        'UI-DOPPELGANGER 2026 1st Place — KICKS React 19 + Tailwind CSS interactive storefront',
-        'Rapid prototype-to-pitch execution under live finale judging constraints',
-      ],
-      previewImage: {
-        src: '/assets/experience/hackathons-first-place/phase-4.jpg',
-        alt: 'First place hackathon showcase for MARGAURA and KICKS interactive storefront',
-        width: 1280,
-        height: 800,
-        caption: 'Two 1st Place Finishes · StartupTN Certified',
+      logo: {
+        src: '/assets/experience/logos/kalasalingam-radio.png',
+        alt: 'Kalasalingam Community Radio 88.4 MHz logo',
+        width: 256,
+        height: 256,
       },
-      timelinePhases: [
-        {
-          id: 'first-margaura-safety',
-          stepLabel: '01',
-          timeframe: '2026 · Future 6.0',
-          tocTitle: 'MARGAURA Routing',
-          heading: 'Civic Road Safety Intelligence',
-          roleSnapshot: 'Mobile & Backend Lead',
-          focusArea: 'Flutter · Node.js · PostgreSQL',
-          summary:
-            'Designed MARGAURA for Future 6.0 to score road segments dynamically by safety risk and provide mode-specific guidance for walking, cycling, and driving.',
-          highlights: [
-            'Built color-coded safety risk segment maps in cross-platform Flutter',
-            'Integrated Node.js/Express and PostgreSQL spatial safety persistence',
-            'Tailored route alerts across walking, cycling, and driving modes',
-          ],
-          media: {
-            src: '/assets/experience/hackathons-first-place/phase-1.jpg',
-            alt: 'MARGAURA mobile road safety navigation and haptic guidance screens',
-            width: 1280,
-            height: 800,
-          },
-        },
-        {
-          id: 'first-margaura-win',
-          stepLabel: '02',
-          timeframe: '2026 · CII Yi Finale',
-          tocTitle: 'Future 6.0 1st Place',
-          heading: '1st Place & StartupTN Certificate',
-          roleSnapshot: '1st Place Winner',
-          focusArea: 'Semantic Haptics · Live Pitch',
-          summary:
-            'Added semantic haptic patterns for eyes-free hazard alerts and won 1st Place at the CII Yi YUVA Future 6.0 Finale along with official StartupTN recognition.',
-          highlights: [
-            'Won 1st Place at Future 6.0 (CII Yi YUVA Finale — Road Safety)',
-            'Awarded StartupTN Certificate recognizing civic innovation impact',
-            'Demonstrated live hazard reporting and haptic guidance to finale jury',
-          ],
-          media: {
-            src: '/assets/experience/hackathons-first-place/phase-2.jpg',
-            alt: 'MARGAURA live hazard detection and road safety mobile screens',
-            width: 1280,
-            height: 800,
-          },
-        },
-        {
-          id: 'first-kicks-craft',
-          stepLabel: '03',
-          timeframe: '2026 · UI-DOPPELGANGER',
-          tocTitle: 'KICKS Storefront',
-          heading: 'High-Craft Motion E-Commerce',
-          roleSnapshot: 'Frontend Developer',
-          focusArea: 'React 19 · TypeScript · Tailwind',
-          summary:
-            'Engineered KICKS for UI-DOPPELGANGER 2026—a responsive footwear storefront prioritizing crisp visual hierarchy, fluid micro-interactions, and global cart state.',
-          highlights: [
-            'Built pixel-accurate responsive storefront in React 19 & TypeScript',
-            'Implemented animated product transitions and persistent cart drawer',
-            'Delivered zero-lag tactile controls across desktop and mobile viewports',
-          ],
-          media: {
-            src: '/assets/experience/hackathons-first-place/phase-3.jpg',
-            alt: 'KICKS interactive sneaker e-commerce storefront UI showcase',
-            width: 1280,
-            height: 800,
-          },
-        },
-        {
-          id: 'first-kicks-trophy',
-          stepLabel: '04',
-          timeframe: '2026 · Winner Ship',
-          tocTitle: 'UI-DOPPELGANGER 1st',
-          heading: '1st Place & Live Deployment',
-          roleSnapshot: '1st Place Winner',
-          focusArea: 'kicks-drab-two.vercel.app',
-          summary:
-            'Secured 1st Place at UI-DOPPELGANGER 2026 and shipped KICKS publicly on Vercel as a live interactive frontend showcase.',
-          highlights: [
-            'Won 1st Place at UI-DOPPELGANGER 2026 against competing UI teams',
-            'Deployed live production storefront at kicks-drab-two.vercel.app',
-            'Open-sourced full frontend codebase on GitHub',
-          ],
-          media: {
-            src: '/assets/experience/hackathons-first-place/phase-4.jpg',
-            alt: 'Dual 1st-place hackathon showcase for MARGAURA and KICKS',
-            width: 1280,
-            height: 800,
-          },
-        },
-      ],
-      leadershipPillars: [
-        {
-          label: '01 · Future 6.0',
-          title: '1st Place + StartupTN',
-          detail: 'Top prize at CII Yi YUVA Finale for MARGAURA civic road safety with StartupTN certificate.',
-        },
-        {
-          label: '02 · UI-DOPPELGANGER',
-          title: '1st Place Storefront',
-          detail: 'Won 1st Place in 2026 building KICKS with React 19, TypeScript, and fluid UI motion.',
-        },
-        {
-          label: '03 · Build Speed',
-          title: 'Prototype to Live Pitch',
-          detail: 'Led mobile, backend, and frontend execution from architecture to live jury demo.',
-        },
-        {
-          label: '04 · Tech Stack',
-          title: 'Flutter · React 19 · Node',
-          detail: 'Combined cross-platform mobile haptics, PostgreSQL APIs, and modern web animation.',
-        },
-      ],
-      links: [
-        { label: 'KICKS Live Demo', url: 'https://kicks-drab-two.vercel.app' },
-        { label: 'MARGAURA Repo', url: 'https://github.com/Venkatasai6789/Margaura' },
-      ],
+    },
+  ] satisfies MelonMilestoneItem[],
+  achievements: [
+    {
+      id: 'future-6-national',
+      title: 'Future 6.0 National Hackathon',
+      summary: '1st Place Winner · National hackathon in Hosur (MARGAURA road safety)',
+      period: '2026',
+      logo: {
+        src: '/assets/experience/logos/future-6.jpg',
+        alt: 'YUVA Future 6.0 logo',
+        width: 512,
+        height: 512,
+      },
     },
     {
-      id: 'hackathons-podiums',
-      indexLabel: '05',
-      kind: 'Hackathon Podiums',
-      title: 'National Podiums',
-      organization: 'Karunya University · CHRONOVERSE ’26',
-      role: 'Full-Stack & Computer Vision Developer',
+      id: 'karunya-innovatron',
+      title: 'Karunya University, Coimbatore',
+      summary: '2nd Prize (₹5,000 Cash Prize) · INNOVATRON ’26 healthcare platform',
       period: '2026',
-      location: 'India',
-      highlightMetric: '2nd & 3rd Place Prizes',
-      summary:
-        '2nd Prize at INNOVATRON ’26 for MediConnect and 3rd Place at CHRONOVERSE ’26 for Smart AI Parking.',
-      heroHeadline: 'Clinical ops & real-time CV on national podiums.',
-      heroLead:
-        'Earned 2nd Prize at INNOVATRON 2026 (Karunya University) for MediConnect and 3rd Place at CHRONOVERSE ’26 for Smart AI-Powered Parking Management—each backed by automated tests and live telemetry.',
-      deliverables: [
-        'INNOVATRON 2026 (2nd Prize) — MediConnect with Leaflet maps, Recharts & Supabase RLS',
-        'CHRONOVERSE ’26 (3rd Place) — 675-feature SVM parking classifier + 8 FastAPI endpoints',
-        'Verified with Jest/Supertest suites and live WebSocket slot conflict handling',
-      ],
-      previewImage: {
-        src: '/assets/experience/hackathons-podiums/phase-2.jpg',
-        alt: 'MediConnect clinical operations and Smart AI Parking WebSocket dashboard preview',
-        width: 1280,
-        height: 800,
-        caption: 'MediConnect (2nd) & Smart AI Parking (3rd)',
+      logo: {
+        src: '/assets/experience/logos/karunya.png',
+        alt: 'Karunya University emblem',
+        width: 512,
+        height: 512,
       },
-      timelinePhases: [
-        {
-          id: 'podium-mediconnect-arch',
-          stepLabel: '01',
-          timeframe: '2026 · INNOVATRON',
-          tocTitle: 'Clinical RBAC',
-          heading: '3-Role Clinical Architecture',
-          roleSnapshot: 'Full-Stack Developer',
-          focusArea: 'Supabase RLS · React 18',
-          summary:
-            'Architected MediConnect around strict Patient, Doctor, and Admin isolation using Supabase Postgres Row-Level Security and an Express API layer.',
-          highlights: [
-            '3-role clinical portal enforcing Supabase Postgres RLS policies',
-            'English & Tamil i18n accessibility for regional hospital operators',
-            'Interactive clinic maps via Leaflet and operational Recharts analytics',
-          ],
-          media: {
-            src: '/assets/experience/hackathons-podiums/phase-1.jpg',
-            alt: 'MediConnect 3-role clinical RBAC and Supabase RLS dashboard preview',
-            width: 1280,
-            height: 800,
-          },
-        },
-        {
-          id: 'podium-innovatron-win',
-          stepLabel: '02',
-          timeframe: '2026 · 2nd Prize',
-          tocTitle: 'INNOVATRON ’26',
-          heading: '2nd Prize at Karunya University',
-          roleSnapshot: '2nd Prize Winner',
-          focusArea: 'Jest · Supertest · Clinical UI',
-          summary:
-            'Validated the MediConnect API surface with Jest and Supertest suites and won 2nd Prize at INNOVATRON 2026, Karunya University.',
-          highlights: [
-            'Secured 2nd Prize at INNOVATRON 2026, Karunya University',
-            'Automated API integration tests verified via Jest and Supertest',
-            'Delivered unified clinical triage and hospital capacity visibility',
-          ],
-          media: {
-            src: '/assets/experience/hackathons-podiums/phase-2.jpg',
-            alt: 'INNOVATRON 2026 and CHRONOVERSE 26 national podium builds collage',
-            width: 1280,
-            height: 800,
-          },
-        },
-        {
-          id: 'podium-parking-cv',
-          stepLabel: '03',
-          timeframe: '2026 · CHRONOVERSE',
-          tocTitle: 'CV Slot Classifier',
-          heading: '675-Feature SVM Occupancy Engine',
-          roleSnapshot: 'Computer Vision Developer',
-          focusArea: 'OpenCV · scikit-learn · FastAPI',
-          summary:
-            'Built a real-time parking occupancy classifier extracting 675 visual features per parking slot fed into a calibrated SVM over 8 FastAPI endpoints.',
-          highlights: [
-            '675 image features extracted per slot for SVM occupancy classification',
-            '8 FastAPI REST endpoints managing lot state and slot reservations',
-            'Zero-conflict booking checks guarding simultaneous driver claims',
-          ],
-          media: {
-            src: '/assets/experience/hackathons-podiums/phase-3.jpg',
-            alt: 'Smart AI Parking 675-feature computer vision slot detection pipeline preview',
-            width: 1280,
-            height: 800,
-          },
-        },
-        {
-          id: 'podium-chronoverse-win',
-          stepLabel: '04',
-          timeframe: '2026 · 3rd Place',
-          tocTitle: 'CHRONOVERSE ’26',
-          heading: '3rd Place Live WebSocket Grid',
-          roleSnapshot: '3rd Place Winner',
-          focusArea: 'WebSockets · Conflict Handling',
-          summary:
-            'Streamed live parking slot transitions over WebSockets to an operator map and won 3rd Place at CHRONOVERSE ’26.',
-          highlights: [
-            'Won 3rd Place at CHRONOVERSE ’26 national hackathon',
-            'Real-time WebSocket map updating occupied and available bays live',
-            'Published complete CV and FastAPI codebase on GitHub',
-          ],
-          media: {
-            src: '/assets/experience/hackathons-podiums/phase-4.jpg',
-            alt: 'Live WebSocket smart parking slot grid dashboard preview',
-            width: 1280,
-            height: 800,
-          },
-        },
-      ],
-      leadershipPillars: [
-        {
-          label: '01 · INNOVATRON ’26',
-          title: '2nd Prize (Karunya)',
-          detail: 'Awarded 2nd Prize for MediConnect clinical operations with English/Tamil i18n.',
-        },
-        {
-          label: '02 · CHRONOVERSE ’26',
-          title: '3rd Place (AI Parking)',
-          detail: 'Won 3rd Place combining a 675-feature SVM classifier with live WebSocket slot mapping.',
-        },
-        {
-          label: '03 · Verification',
-          title: 'Jest & FastAPI Tested',
-          detail: 'Backed clinical routes with Jest/Supertest and parking slots with conflict handling.',
-        },
-        {
-          label: '04 · Tech Stack',
-          title: 'React · Supabase · OpenCV',
-          detail: 'Bridged full-stack web dashboards with real-time computer vision inference.',
-        },
-      ],
-      links: [
-        { label: 'MediConnect Repo', url: 'https://github.com/Venkatasai6789/MediConnect' },
-        { label: 'Smart Parking Repo', url: 'https://github.com/Venkatasai6789/Smart-Parking-Slot' },
-      ],
+    },
+    {
+      id: 'kare-internal-hackathons',
+      title: 'Kalasalingam University (KARE)',
+      summary: '3× Internal Hackathon Winner · Campus engineering competition podiums',
+      period: '2025 – 2026',
+      logo: {
+        src: '/assets/experience/logos/kare-university.png',
+        alt: 'Kalasalingam Academy of Research and Education emblem',
+        width: 256,
+        height: 256,
+      },
     },
     {
       id: 'smart-ir-patent',
-      indexLabel: '06',
-      kind: 'Published Patent',
-      title: 'Smart IR Patent',
-      organization: 'Indian Patent Office',
-      role: 'Co-Inventor & Systems Architect',
+      title: 'Smart IR Hub — Indian Patent',
+      summary: 'Published Co-Inventor · Indian Patent Application No. 202541057483 A',
       period: '2025',
-      location: 'India',
-      highlightMetric: 'No. 202541057483 A',
-      summary:
-        'Published Indian Patent Application No. 202541057483 A for the Smart IR Hub hardware-automation system.',
-      heroHeadline: 'Hardware automation, published as patent.',
-      heroLead:
-        'Co-invented the Smart IR Hub architecture bridging embedded infrared control with networked automation, culminating in official publication by the Indian Patent Office (Application No. 202541057483 A).',
-      deliverables: [
-        'Official publication in the Indian Patent Journal (Application No. 202541057483 A)',
-        'Hardware-software architecture for low-latency infrared device orchestration',
-      ],
-      previewImage: {
-        src: '/assets/experience/smart-ir-patent/phase-2.jpg',
-        alt: 'Smart IR Hub Indian Patent Application 202541057483 A technical showcase preview',
-        width: 1280,
-        height: 800,
-        caption: 'Indian Patent Office · No. 202541057483 A',
+      logo: {
+        src: '/assets/experience/logos/ipindia-patents.png',
+        alt: 'Intellectual Property India Patents emblem',
+        width: 256,
+        height: 256,
       },
-      timelinePhases: [
-        {
-          id: 'patent-problem-framing',
-          stepLabel: '01',
-          timeframe: 'Phase 01 · Research',
-          tocTitle: 'IR Control Gap',
-          heading: 'Legacy Infrared Fragmentation',
-          roleSnapshot: 'Systems Researcher',
-          focusArea: 'Legacy Appliance Telemetry',
-          summary:
-            'Identified the interoperability gap between standalone infrared-controlled appliances and modern networked automation without requiring expensive appliance replacement.',
-          highlights: [
-            'Analyzed multi-protocol IR carrier frequencies and line-of-sight limits',
-            'Designed a unified hub concept bridging legacy IR receivers with IP control',
-            'Defined low-latency command dispatch requirements for multi-device rooms',
-          ],
-          media: {
-            src: '/assets/experience/smart-ir-patent/phase-1.jpg',
-            alt: 'Smart IR Hub infrared signal mapping and architectural schematic preview',
-            width: 1280,
-            height: 800,
-          },
-        },
-        {
-          id: 'patent-hub-architecture',
-          stepLabel: '02',
-          timeframe: 'Phase 02 · Architecture',
-          tocTitle: 'Smart IR Hub',
-          heading: 'Embedded Hub Architecture',
-          roleSnapshot: 'Co-Inventor & Architect',
-          focusArea: 'Embedded IoT · IR Matrix',
-          summary:
-            'Architected the Smart IR Hub hardware-software stack combining compact omnidirectional infrared emission with deterministic command scheduling.',
-          highlights: [
-            '360-degree infrared emitter array housing for reliable room coverage',
-            'Deterministic signal encoding and command queuing across appliances',
-            'Modular firmware interface built for smart campus and home automation',
-          ],
-          media: {
-            src: '/assets/experience/smart-ir-patent/phase-2.jpg',
-            alt: 'Smart IR Hub hardware unit and exploded schematic blueprint render',
-            width: 1280,
-            height: 800,
-          },
-        },
-        {
-          id: 'patent-claims-filing',
-          stepLabel: '03',
-          timeframe: 'Phase 03 · Filing',
-          tocTitle: 'Claims & Drafting',
-          heading: 'Specification & Claim Drafting',
-          roleSnapshot: 'Co-Inventor',
-          focusArea: 'Technical Drawings & Claims',
-          summary:
-            'Authored technical system diagrams, operational flow specifications, and novelty claims detailing the Smart IR Hub control architecture for patent examination.',
-          highlights: [
-            'Documented hardware topology, block diagrams, and signal flow states',
-            'Structured independent and dependent claims covering hub orchestration',
-            'Submitted complete patent application to the Indian Patent Office',
-          ],
-          media: {
-            src: '/assets/experience/smart-ir-patent/phase-3.jpg',
-            alt: 'Patent specification diagram and technical claims blueprint preview',
-            width: 1280,
-            height: 800,
-          },
-        },
-        {
-          id: 'patent-journal-published',
-          stepLabel: '04',
-          timeframe: '2025 · Published',
-          tocTitle: 'Patent Published',
-          heading: 'Published · No. 202541057483 A',
-          roleSnapshot: 'Published Co-Inventor',
-          focusArea: 'Indian Patent Office',
-          summary:
-            'Officially published in the Indian Patent Journal under Application/Publication No. 202541057483 A, validating the Smart IR Hub technical contribution.',
-          highlights: [
-            'Official Indian Patent Journal Publication No. 202541057483 A',
-            'Verified public record of hardware-software IoT systems invention',
-            'Complements hands-on ESP32 and embedded firmware portfolio builds',
-          ],
-          media: {
-            src: '/assets/experience/smart-ir-patent/phase-4.jpg',
-            alt: 'Indian Patent Journal publication record showcase for 202541057483 A',
-            width: 1280,
-            height: 800,
-          },
-        },
-      ],
-      leadershipPillars: [
-        {
-          label: '01 · Publication No.',
-          title: '202541057483 A',
-          detail: 'Published in the official Indian Patent Office Journal for Smart IR Hub.',
-        },
-        {
-          label: '02 · Contribution',
-          title: 'Co-Inventor & Architect',
-          detail: 'Co-designed the hardware-software architecture, signal flow, and technical claims.',
-        },
-        {
-          label: '03 · Domain',
-          title: 'Embedded IR Automation',
-          detail: 'Bridges legacy infrared hardware with low-latency networked orchestration.',
-        },
-        {
-          label: '04 · Continuity',
-          title: 'Hardware to Cloud',
-          detail: 'Pairs directly with ESP32 I2S/I2C firmware builds in Aprixia and P.U.L.S.E.',
-        },
-      ],
     },
-  ] satisfies ExperienceAchievementItem[],
+  ] satisfies MelonMilestoneItem[],
   skills: [
     {
-      id: 'languages',
-      indexLabel: '01',
-      category: 'Languages',
-      posterTitle: 'Polyglot Core',
-      posterThesis: 'Strongly typed systems, async APIs, and cross-platform native logic.',
-      posterAccentTag: '8 Core Languages',
-      posterTone: 'obsidian',
-      posterImage: {
-        src: '/assets/skills/languages.webp',
-        alt: 'Sculptural matte stone architectural code brackets sliced by an ember laser line on obsidian',
-        width: 960,
-        height: 1200,
-      },
-      featuredItems: ['Python', 'TypeScript', 'C#', 'Kotlin'],
-      items: ['Python', 'TypeScript', 'JavaScript (ES6+)', 'C#', 'C++', 'Kotlin', 'Dart', 'SQL'],
-    },
-    {
-      id: 'backend',
-      indexLabel: '02',
-      category: 'Backend & APIs',
-      posterTitle: 'Resilient APIs',
-      posterThesis: 'Tested FastAPI, Django & Node services built with strict auth and real-time streams.',
-      posterAccentTag: 'REST · WebSockets · Auth',
-      posterTone: 'crimson',
-      posterImage: {
-        src: '/assets/skills/backend.webp',
-        alt: 'Minimalist plaster modular server node blocks and conduit channels on deep crimson',
-        width: 960,
-        height: 1200,
-      },
-      featuredItems: ['FastAPI', 'Django / DRF', 'WebSockets', 'Argon2id'],
-      items: [
-        'FastAPI',
-        'Django / DRF',
-        'Node.js',
-        'Express',
-        'Flask',
-        'WebSockets',
-        'SQLAlchemy',
-        'Pydantic',
-        'RBAC & JWT',
-        'Argon2id',
-      ],
-    },
-    {
-      id: 'ai-ml',
-      indexLabel: '03',
-      category: 'AI, LLM & ML',
-      posterTitle: 'Guarded Intelligence',
-      posterThesis: 'RAG retrieval, acoustic transformers, vision tracking, and quantized edge models.',
-      posterAccentTag: 'RAG · Vision · Edge AI',
-      posterTone: 'obsidian',
-      posterImage: {
-        src: '/assets/skills/ai-ml.webp',
-        alt: 'Sculptural matte plaster neural tensor prism intersected by a glowing vermilion scan plane on obsidian',
-        width: 960,
-        height: 1200,
-      },
-      featuredItems: ['RAG Pipelines', 'pgvector', 'PyTorch', 'TensorFlow Lite'],
-      items: [
-        'RAG Pipelines',
-        'LLM Agents',
-        'pgvector',
-        'FAISS',
-        'Gemini API',
-        'PyTorch',
-        'OpenCV',
-        'YOLOv4 / YOLO11',
-        'HuBERT',
-        'TensorFlow Lite',
-      ],
-    },
-    {
       id: 'frontend',
-      indexLabel: '04',
-      category: 'Frontend, UI & Motion',
+      indexLabel: '01',
+      category: 'Frontend, Mobile & Motion',
       posterTitle: 'Kinetic Interfaces',
-      posterThesis: 'Accessible React, Next.js & mobile UI paired with hardware-accelerated GSAP motion.',
-      posterAccentTag: 'Web · Flutter · Android',
+      posterThesis: 'Responsive web and Flutter UI paired with component systems and smooth motion.',
+      posterAccentTag: 'Web · Flutter · Motion',
       posterTone: 'crimson',
       posterImage: {
         src: '/assets/skills/frontend-motion.webp',
@@ -2028,26 +1161,49 @@ export const PORTFOLIO = {
         width: 960,
         height: 1200,
       },
-      featuredItems: ['React 19', 'Tailwind CSS', 'Flutter', 'GSAP'],
+      featuredItems: ['React', 'Flutter', 'GSAP', 'shadcn/ui'],
       items: [
-        'React 19',
-        'Next.js',
-        'Tailwind CSS',
-        'Vite',
-        'Flutter',
-        'Jetpack Compose',
+        'HTML',
+        'CSS',
+        'JavaScript',
+        'React',
+        'shadcn/ui',
         'GSAP',
         'Framer Motion',
-        'Radix / Shadcn UI',
+        'Flutter',
+        'ingotUI',
       ],
     },
     {
-      id: 'data-devops',
-      indexLabel: '05',
-      category: 'Databases, DevOps & Testing',
-      posterTitle: 'Verified Delivery',
-      posterThesis: 'Relational & offline-first stores backed by containerized CI and automated test suites.',
-      posterAccentTag: 'Data · CI/CD · QA',
+      id: 'backend',
+      indexLabel: '02',
+      category: 'Backend & Load Balancing',
+      posterTitle: 'Resilient APIs',
+      posterThesis: 'Python APIs, real-time WebSockets, ML app interfaces, and Nginx load balancing.',
+      posterAccentTag: 'APIs · WebSockets · Nginx',
+      posterTone: 'crimson',
+      posterImage: {
+        src: '/assets/skills/backend.webp',
+        alt: 'Minimalist plaster modular server node blocks and conduit channels on deep crimson',
+        width: 960,
+        height: 1200,
+      },
+      featuredItems: ['FastAPI', 'Flask', 'WebSockets', 'Nginx'],
+      items: [
+        'FastAPI',
+        'Flask',
+        'WebSockets',
+        'Gradio',
+        'Nginx',
+      ],
+    },
+    {
+      id: 'databases',
+      indexLabel: '03',
+      category: 'Databases & Vector Stores',
+      posterTitle: 'Structured & Vector Data',
+      posterThesis: 'Relational, document, cloud-synced, and vector databases for apps and RAG.',
+      posterAccentTag: 'SQL · NoSQL · Vector DB',
       posterTone: 'obsidian',
       posterImage: {
         src: '/assets/skills/databases-devops.webp',
@@ -2055,27 +1211,44 @@ export const PORTFOLIO = {
         width: 960,
         height: 1200,
       },
-      featuredItems: ['PostgreSQL', 'Docker', 'pytest', 'Playwright'],
+      featuredItems: ['SQL', 'MongoDB', 'Supabase', 'ChromaDB'],
       items: [
-        'PostgreSQL',
-        'Redis',
-        'Supabase',
-        'Firebase / Firestore',
-        'SQLite',
+        'SQL',
         'MongoDB',
-        'Docker',
-        'GitHub Actions',
-        'pytest',
-        'Playwright',
+        'Supabase',
+        'Firebase',
+        'ChromaDB',
       ],
     },
     {
-      id: 'security-iot',
-      indexLabel: '06',
-      category: 'Security & Embedded IoT',
-      posterTitle: 'Silicon To Guardrails',
-      posterThesis: 'Forensics tooling, OS kiosk isolation, prompt defense, and ESP32 I2S/I2C firmware.',
-      posterAccentTag: 'Forensics · Kiosk · ESP32',
+      id: 'ai-llm',
+      indexLabel: '04',
+      category: 'LLMs & Applied AI',
+      posterTitle: 'Grounded Intelligence',
+      posterThesis: 'Retrieval-augmented workflows, semantic embeddings, and reusable agentic skills.',
+      posterAccentTag: 'RAG · LangChain · Agents',
+      posterTone: 'obsidian',
+      posterImage: {
+        src: '/assets/skills/ai-ml.webp',
+        alt: 'Sculptural matte plaster neural tensor prism intersected by a glowing vermilion scan plane on obsidian',
+        width: 960,
+        height: 1200,
+      },
+      featuredItems: ['RAG', 'Embeddings', 'LangChain', 'Agentic Skills Builder'],
+      items: [
+        'RAG',
+        'Embeddings',
+        'LangChain',
+        'Agentic Skills Builder',
+      ],
+    },
+    {
+      id: 'iot',
+      indexLabel: '05',
+      category: 'Embedded Systems & IoT',
+      posterTitle: 'Hardware To Software',
+      posterThesis: 'Direct ESP and Arduino Uno integration with local communication and Blynk control.',
+      posterAccentTag: 'ESP · Uno · Integration',
       posterTone: 'crimson',
       posterImage: {
         src: '/assets/skills/security-iot.webp',
@@ -2083,80 +1256,96 @@ export const PORTFOLIO = {
         width: 960,
         height: 1200,
       },
-      featuredItems: ['Prompt-Injection Guardrails', 'Ghidra', '.NET 8 / WinUI 3', 'ESP32 / PlatformIO'],
+      featuredItems: ['ESP32 / ESP Boards', 'Arduino Uno', 'Blynk'],
       items: [
-        'Prompt-Injection Guardrails',
-        'AES-256 Encryption',
-        'Ghidra',
-        'Wireshark',
-        'Autopsy',
-        '.NET 8 / WinUI 3',
-        'ESP32 / PlatformIO',
-        'I2S / I2C / SoftAP',
+        'ESP32 / ESP Boards',
+        'Arduino Uno',
+        'Direct Hardware–Software Integration',
+        'Local REST / SoftAP Telemetry',
+        'Blynk',
+      ],
+    },
+    {
+      id: 'tools',
+      indexLabel: '06',
+      category: 'Tools & Design Workflow',
+      posterTitle: 'Build & Design Stack',
+      posterThesis: 'Version control, AI-assisted coding environments, and rapid UI design tools.',
+      posterAccentTag: 'Dev · AI · Design',
+      posterTone: 'obsidian',
+      posterImage: {
+        src: '/assets/skills/languages.webp',
+        alt: 'Sculptural matte stone architectural code brackets sliced by an ember laser line on obsidian',
+        width: 960,
+        height: 1200,
+      },
+      featuredItems: ['Git', 'VS Code', 'Figma', 'Google Stitch'],
+      items: [
+        'Git',
+        'VS Code',
+        'Antigravity',
+        'Codex',
+        'Figma',
+        'Google Stitch',
+        'Canva',
       ],
     },
   ] satisfies SkillGroup[],
   footer: {
-    headlineLines: [
-      'Systems Engineered',
-      'From Silicon To Cloud.',
-    ],
-    lede: 'B.Tech Cyber Security undergraduate building tested Python/FastAPI backends, guarded LLM agents, Android forensics, and ESP32 IoT hardware — built to ship cleanly from prototype to production.',
-    availabilityLabel: 'Open to SWE, Backend, Applied AI & Security Internships · India',
-    cardTaglineLines: [
-      'Engineering Guarded AI,',
-      'Security & IoT Systems.',
-    ],
-    cardProofLine: '55+ Builds · 5+ Hackathon Wins · Indian Patent 202541057483 A',
     columns: [
       {
         id: 'explore',
-        heading: 'Navigate',
-        mobileLabel: 'Navigate',
+        heading: 'EXPLORE',
         items: [
-          { label: 'About', meta: '01', href: '/#about' },
-          { label: 'Selected Projects', meta: '02', href: '/#projects' },
-          { label: 'Experience & Awards', meta: '03', href: '/#experience' },
-          { label: 'Technical Skills', meta: '04', href: '/#skills' },
-          { label: 'Gallery Archive', meta: '05', href: '/#gallery' },
+          { label: 'About', href: '/#about' },
+          { label: 'Projects', href: '/#projects' },
+          { label: 'Experience', href: '/#experience' },
+          { label: 'Skills', href: '/#skills' },
+          { label: 'Gallery', href: '/#gallery' },
         ],
       },
       {
         id: 'connect',
-        heading: 'Connect',
-        mobileLabel: 'Connect',
+        heading: 'CONNECT',
         items: [
+          { label: 'Contact', to: '/contact' },
           {
-            label: 'GitHub',
-            meta: '@Venkatasai6789',
-            href: 'https://github.com/Venkatasai6789',
-            external: true,
-            icon: 'github',
-          },
-          {
-            label: 'LinkedIn',
-            meta: 'ponaka-venkata-sai',
-            href: 'https://linkedin.com/in/ponaka-venkata-sai',
-            external: true,
-            icon: 'linkedin',
+            label: 'Resume',
+            href: '/resume/Ponaka-Venkata-Sai-Resume.pdf',
+            download: 'Ponaka-Venkata-Sai-Resume.pdf',
+            ariaLabel: 'Download Resume PDF',
           },
           {
             label: 'Email',
-            meta: 'p.venkatasai07@gmail.com',
             href: 'mailto:p.venkatasai07@gmail.com',
-            icon: 'mail',
+            ariaLabel: 'Email p.venkatasai07@gmail.com',
           },
           {
             label: 'Phone',
-            meta: '+91 7416186789',
             href: 'tel:+917416186789',
-            icon: 'phone',
+            ariaLabel: 'Call +91 7416186789',
           },
         ],
       },
     ],
-    locationMeta: 'Nellore, Andhra Pradesh, India · B.Tech Cyber Security',
-    copyright: '©2026 Ponaka Venkata Sai. All rights reserved.',
+    socials: [
+      {
+        label: 'GitHub',
+        href: 'https://github.com/Venkatasai6789',
+        ariaLabel: 'GitHub profile',
+      },
+      {
+        label: 'LinkedIn',
+        href: 'https://linkedin.com/in/ponaka-venkata-sai',
+        ariaLabel: 'LinkedIn profile',
+      },
+      {
+        label: 'Instagram',
+        href: 'https://www.instagram.com/venkata_sai6789?evlk=MXFxM3BhbmZldG10dA==',
+        ariaLabel: 'Instagram profile',
+      },
+    ],
+    copyright: '© Ponaka Venkata Sai, 2026',
   } satisfies FooterConfig,
   gallery: {
     phrase: 'Every event and build is a chance to explore, lead and ship.',
@@ -2170,7 +1359,6 @@ export const PORTFOLIO = {
         year: '2026',
         caption:
           'Awarded 1st Place and official StartupTN Certificate for MARGAURA civic road-safety routing and eyes-free semantic haptics.',
-        detailRoute: '/experience/hackathons-first-place',
         image: {
           src: '/assets/experience/hackathons-first-place.jpg',
           alt: 'First place hackathon trophy showcase featuring MARGAURA mobile navigation and KICKS storefront',
@@ -2188,7 +1376,6 @@ export const PORTFOLIO = {
         year: '2026',
         caption:
           'Promoted from Web Developer to Webmaster—shipping the official KARE ACM chapter hub and DSFRUTAR 2K26 registration portal.',
-        detailRoute: '/experience/kare-acm-portals',
         image: {
           src: '/assets/experience/kare-acm-portals/phase-4.jpg',
           alt: 'Official KARE ACM chapter platform and DSFRUTAR 2K26 registration portal screens',
@@ -2206,7 +1393,6 @@ export const PORTFOLIO = {
         year: '2026',
         caption:
           'Secured 2nd Prize at INNOVATRON 2026 (MediConnect) and 3rd Place at CHRONOVERSE ’26 (Smart AI Parking) with verified test suites.',
-        detailRoute: '/experience/hackathons-podiums',
         image: {
           src: '/assets/experience/hackathons-podiums/phase-2.jpg',
           alt: 'INNOVATRON 2026 and CHRONOVERSE 26 national hackathon podium showcase',
@@ -2224,7 +1410,6 @@ export const PORTFOLIO = {
         year: '2025',
         caption:
           'Published Indian Patent Application No. 202541057483 A bridging omnidirectional embedded infrared arrays with networked automation.',
-        detailRoute: '/experience/smart-ir-patent',
         image: {
           src: '/assets/experience/smart-ir-patent/phase-2.jpg',
           alt: 'Smart IR Hub embedded hardware architecture and technical patent render',
@@ -2260,7 +1445,6 @@ export const PORTFOLIO = {
         year: '2025',
         caption:
           'Coordinated 2 competitive hackathons and 2 hands-on engineering workshops helping undergraduate teams turn classroom theory into demos.',
-        detailRoute: '/experience/scorecraft-club',
         image: {
           src: '/assets/experience/scorecraft-club/phase-3.jpg',
           alt: 'Scorecraft Club competitive build sprints and technical workshop portal',
@@ -2296,7 +1480,6 @@ export const PORTFOLIO = {
         year: '2026',
         caption:
           'University community radio web platform engineered with 6 FastAPI routers, email OTP 2FA, RBAC, audit logs, and live audio streaming.',
-        detailRoute: '/experience/kalasalingam-radio',
         image: {
           src: '/assets/experience/kalasalingam-radio/phase-3.jpg',
           alt: 'Kalasalingam Community Radio live streaming interface and episode queue',
@@ -2332,7 +1515,6 @@ export const PORTFOLIO = {
         year: '2026',
         caption:
           'Captured 1st Place at UI-DOPPELGANGER 2026 by crafting an interactive React 19 & Tailwind CSS footwear storefront under finale time limits.',
-        detailRoute: '/experience/hackathons-first-place',
         image: {
           src: '/assets/experience/hackathons-first-place/phase-3.jpg',
           alt: 'KICKS interactive sneaker storefront awarded 1st place at UI-DOPPELGANGER 2026',
@@ -2386,7 +1568,6 @@ export const PORTFOLIO = {
         year: '2025',
         caption:
           'Organized four campus hackathons and two technical bootcamps—coordinating participant check-ins, mentoring desks, and judging tracks.',
-        detailRoute: '/experience/kare-acm-portals',
         image: {
           src: '/assets/experience/kare-acm-portals/phase-2.jpg',
           alt: 'Campus hackathon and workshop check-in operations dashboard',
@@ -2404,7 +1585,6 @@ export const PORTFOLIO = {
         year: '2026',
         caption:
           'Conducted two full-length competitive GATE mock examinations and peer problem-breakdown sessions across core Computer Science fundamentals.',
-        detailRoute: '/experience/scorecraft-club',
         image: {
           src: '/assets/experience/scorecraft-club/phase-4.jpg',
           alt: 'Scorecraft Club GATE mock examination analytics and review interface',

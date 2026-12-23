@@ -16,6 +16,7 @@ gsap.registerPlugin(ScrollTrigger);
  */
 export function SkillsSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const skillsBgRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
@@ -68,6 +69,38 @@ export function SkillsSection() {
       peekRef.current = null;
       fills?.destroy();
       cleanupLiquid?.();
+    };
+  }, []);
+
+  // 5-Column Stepped Scroll Wipe bridging Dark Skills into Light Gallery (desktop >= 992px, synced to --f-bg)
+  useLayoutEffect(() => {
+    const sectionEl = sectionRef.current;
+    const skillsBg = skillsBgRef.current;
+    if (!sectionEl || !skillsBg) return;
+
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+
+      mm.add('(min-width: 992px) and (prefers-reduced-motion: no-preference)', () => {
+        const q = gsap.utils.selector(skillsBg);
+        const skillsExitTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: sectionEl,
+            start: 'bottom bottom',
+            end: 'bottom 32%',
+            scrub: true,
+          },
+        });
+
+        skillsExitTl
+          .to(q('[data-item-1]'), { height: '28rem', duration: 1, ease: 'none' }, 0)
+          .to(q('[data-item-2]'), { height: '38rem', duration: 1, ease: 'none' }, 0)
+          .to(q('[data-item-3]'), { height: '52rem', duration: 1, ease: 'none' }, 0);
+      });
+    }, sectionRef);
+
+    return () => {
+      ctx.revert();
     };
   }, []);
 
@@ -176,8 +209,9 @@ export function SkillsSection() {
     <section
       ref={sectionRef}
       id="skills"
+      data-tone-section="dark"
       aria-labelledby="skills-heading"
-      className="section-anchor relative z-10 -mt-px w-full bg-[var(--skills-bg)] text-[var(--skills-ink)]"
+      className="skills-dark-stage section-anchor relative z-10 -mt-px w-full text-[var(--skills-ink)]"
     >
       <div className="skills-grid mx-auto max-w-[1440px]">
         {/* Melon Header Row: Pure Monumental Heading with SVG Liquid Reveal */}
@@ -297,6 +331,15 @@ export function SkillsSection() {
             <span className="skills-rule" />
           </li>
         </ol>
+      </div>
+
+      {/* 5-Column Stepped Scroll Wipe bridging Dark Skills into Light Gallery */}
+      <div ref={skillsBgRef} className="skills-bg" aria-hidden="true">
+        <div data-item-1="" className="bg-item" />
+        <div data-item-2="" className="bg-item" />
+        <div data-item-3="" className="bg-item" />
+        <div data-item-2="" className="bg-item" />
+        <div data-item-1="" className="bg-item" />
       </div>
     </section>
   );

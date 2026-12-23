@@ -140,7 +140,15 @@ export function initWavyHero({
       wsum += W[i];
     }
     col /= wsum;
-    if (uPass == 3) col.rgb += deband();
+    if (uPass == 3) {
+      col.rgb += deband();
+      // Subtle GPU-composited edge attenuation and lower vignette for editorial legibility (Zero-Gradient CSS compliant)
+      float edgeDist = distance(uv, vec2(0.5, 0.44));
+      float radialShade = smoothstep(0.32, 0.85, edgeDist) * 0.34;
+      float bottomShade = smoothstep(0.36, 0.0, uv.y) * 0.42;
+      float shade = clamp(max(radialShade, bottomShade), 0.0, 0.62);
+      col.rgb = mix(col.rgb, vec3(0.0392, 0.0314, 0.0314), shade);
+    }
     fragColor = col;
   }`;
 

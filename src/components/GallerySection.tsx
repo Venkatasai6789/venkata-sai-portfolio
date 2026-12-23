@@ -195,11 +195,10 @@ export function GallerySection() {
     <section
       ref={sectionRef}
       id="gallery"
+      data-tone-section="light"
       aria-labelledby="gallery-heading"
-      className={`section-anchor gallery-track${showFallbackGrid ? ' gallery-track--static' : ''}`}
+      className={`section-anchor relative z-10 -mt-px gallery-track${showFallbackGrid ? ' gallery-track--static' : ''}`}
     >
-      {/* Seamless transition wash from Skills (#1b100e) into pure Obsidian (#0a0808) */}
-      <div className="gallery-top-seam" aria-hidden="true" />
 
       <h2 id="gallery-heading" className="sr-only">
         Event &amp; Project Archive Gallery
@@ -207,7 +206,7 @@ export function GallerySection() {
 
       {showFallbackGrid ? (
         <div className="mx-auto max-w-[1440px] px-[var(--hero-padding-x)] py-20 md:py-28">
-          <p className="mx-auto max-w-[680px] text-center text-[clamp(1.625rem,3vw,2.65rem)] font-semibold leading-[1.22] tracking-[-0.03em] text-white text-balance">
+          <p className="mx-auto max-w-[680px] text-center text-[clamp(1.625rem,3vw,2.65rem)] font-semibold leading-[1.22] tracking-[-0.03em] text-[var(--f-fg)] text-balance">
             {PORTFOLIO.gallery.phrase}
           </p>
 
@@ -219,7 +218,7 @@ export function GallerySection() {
                 onClick={() => setSelectedIndex(idx)}
                 className="gallery-fallback-card group text-left"
               >
-                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[var(--radius-xs)] bg-[#060404]">
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--prim-hero-stone)]">
                   <img
                     src={item.image.src}
                     alt={item.image.alt}
@@ -227,15 +226,17 @@ export function GallerySection() {
                     height={item.image.height}
                     loading="lazy"
                     decoding="async"
-                    className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                    className="h-full w-full object-cover transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-[1.022]"
                   />
                 </div>
-                <p className="mt-3 text-[1.05rem] font-bold tracking-[-0.02em] text-white">
-                  {item.title}
-                </p>
-                <p className="mt-1 text-[0.84375rem] leading-snug text-white/65">
-                  {item.eventContext}
-                </p>
+                <div className="p-4">
+                  <p className="text-[1.05rem] font-bold tracking-[-0.02em] text-[var(--f-fg)]">
+                    {item.title}
+                  </p>
+                  <p className="mt-1 text-[0.84375rem] leading-snug text-[var(--f-fg2)]">
+                    {item.eventContext}
+                  </p>
+                </div>
               </button>
             ))}
           </div>

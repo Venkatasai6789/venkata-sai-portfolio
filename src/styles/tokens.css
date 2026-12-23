@@ -37,6 +37,25 @@
   --prim-ink-dark: #151212;
   --prim-ink-dark-muted: #524846;
 
+  /* Hero-Fitted Warm Light Paper Palette (Derived from --prim-hero-cream #FFE0C6) */
+  --prim-hero-alabaster: #faf1ea;
+  --prim-hero-stone: #efe4da;
+  --prim-hero-stone-hover: #e7d8cb;
+  --prim-hero-card: #ffffff;
+  --prim-hero-espresso: #160d0b;
+
+  /* Melon Dynamic Scroll Theme Tokens (OKLab interpolates .f-page backdrop) */
+  --f-bg: var(--prim-obsidian-950);
+  --f-fg: var(--prim-white-100);
+  --f-fg2: var(--prim-white-72);
+  --f-fg3: var(--prim-white-62);
+  --f-rule: rgba(255, 224, 198, 0.14);
+  --f-card-bg: var(--prim-obsidian-900);
+  --f-stage-bg: #14100f;
+  --f-chip-bg: rgba(255, 224, 198, 0.08);
+  --f-chip-ink: rgba(255, 255, 255, 0.88);
+  --f-inv: 0;
+
   /* Architectural micro-radius scale (measured from hero reference) */
   --radius-micro: 2px;
   --radius-xs: 3px;
@@ -63,30 +82,30 @@
   --surface-page: var(--prim-obsidian-950);
   --surface-elevated: var(--prim-obsidian-900);
   --surface-elevated-hover: var(--prim-obsidian-850);
-  --surface-light: var(--prim-white-100);
+  --surface-light: var(--prim-hero-alabaster);
+  --surface-light-card: var(--prim-hero-card);
+  --surface-light-matte: var(--prim-hero-stone);
   --surface-accent: var(--prim-ember-500);
 
   --ink-primary: var(--prim-white-100);
   --ink-secondary: var(--prim-white-88);
   --ink-muted: var(--prim-white-62);
-  --ink-on-light: var(--prim-ink-dark);
+  --ink-on-light: var(--prim-hero-espresso);
   --ink-on-light-muted: var(--prim-ink-dark-muted);
 
   --border-subtle: var(--prim-white-12);
   --border-interactive: var(--prim-white-22);
 
-  --shadow-card-float: 0 22px 48px -12px rgba(10, 4, 2, 0.56);
-  --shadow-card-dark: 0 20px 44px -10px rgba(0, 0, 0, 0.62);
-  --shadow-card-dark-hover:
-    0 26px 54px -12px rgba(0, 0, 0, 0.8),
-    0 8px 22px -4px rgba(10, 4, 2, 0.52);
+  --shadow-card-float: none;
+  --shadow-card-dark: none;
+  --shadow-card-dark-hover: none;
 
   /* --- LAYER 3: COMPONENT TOKENS ------------------------------------------ */
   --hero-padding-x: clamp(1.25rem, 4.4vw, 4.25rem);
   --hero-padding-y: clamp(1.25rem, 3.2vh, 2.5rem);
   --hero-editorial-gap: clamp(8rem, calc(46svh - 7.125rem), 24rem);
-  /* Locked to portfolio Obsidian page surface so hero-exit columns merge seamlessly into SectionShells */
-  --hero-exit-wipe-bg: var(--surface-page);
+  /* Synced dynamically to live --f-bg so the 5-column Hero exit curtain matches incoming About pixels seamlessly at every frame */
+  --hero-exit-wipe-bg: var(--f-bg);
 
   --nav-link-color: var(--prim-white-88);
   --nav-link-hover-color: var(--prim-white-100);
@@ -98,163 +117,89 @@
   --showcase-card-shadow: var(--shadow-card-float);
 
   --contact-card-bg: var(--surface-elevated);
-  --contact-card-bg-hover: var(--surface-elevated-hover);
+  --contact-card-bg-hover: var(--contact-card-bg);
   --contact-card-radius: var(--radius-md);
   --contact-card-avatar-radius: var(--radius-xs);
   --contact-card-action-radius: var(--radius-xs);
-  --contact-card-shadow: var(--shadow-card-dark);
-  --contact-card-shadow-hover: var(--shadow-card-dark-hover);
+  --contact-card-shadow: none;
+  --contact-card-shadow-hover: none;
 
   --obsidian-cta-bg: var(--contact-card-bg);
-  --obsidian-cta-bg-hover: var(--contact-card-bg-hover);
+  --obsidian-cta-bg-hover: var(--obsidian-cta-bg);
   --obsidian-cta-radius: var(--contact-card-radius);
   --obsidian-cta-tile-bg: var(--surface-light);
   --obsidian-cta-tile-ink: var(--ink-on-light);
   --obsidian-cta-tile-radius: var(--contact-card-action-radius);
 
-  /* About Section Tokens — Derived from Hero Background Pixels + Depth Wordmark */
-  --about-surface: var(--surface-page);
-  --about-eyebrow-ink: rgba(255, 224, 198, 0.72);
-  --about-statement-ink: var(--prim-white-100);
-  --about-stat-label-ink: rgba(255, 224, 198, 0.68);
-  --about-stat-value-ink: var(--prim-white-100);
+  /* About Section Tokens — Adaptive to OKLab Theme Engine (#FAF1EA Warm Alabaster) */
+  --about-surface: var(--f-bg);
+  --about-eyebrow-ink: var(--f-fg2);
+  --about-statement-ink: var(--f-fg);
+  --about-stat-label-ink: var(--f-fg3);
+  --about-stat-value-ink: var(--f-fg);
   --about-plus-ink: var(--prim-hero-scarlet);
 
-  /* Selected Projects Sticky Deck & Glassmorphism Hover Cursor (Hero-Derived Palette) */
-  --project-card-base-odd: #0d0605;
-  --project-card-base-even: #140806;
-  --project-card-bg-odd:
-    radial-gradient(
-      92% 118% at 92% 18%,
-      rgba(236, 65, 7, 0.24) 0%,
-      rgba(183, 17, 2, 0.18) 32%,
-      rgba(106, 12, 3, 0.16) 58%,
-      transparent 88%
-    );
-  --project-card-bg-even:
-    radial-gradient(
-      92% 118% at 8% 88%,
-      rgba(228, 24, 2, 0.24) 0%,
-      rgba(183, 17, 2, 0.18) 32%,
-      rgba(106, 12, 3, 0.18) 58%,
-      transparent 88%
-    );
-  --project-stage-base: #100604;
-  --project-stage-bg-odd:
-    radial-gradient(
-      95% 105% at 68% 36%,
-      rgba(236, 65, 7, 0.42) 0%,
-      rgba(228, 24, 2, 0.28) 34%,
-      rgba(106, 12, 3, 0.34) 64%,
-      transparent 94%
-    );
-  --project-stage-bg-even:
-    radial-gradient(
-      95% 105% at 32% 66%,
-      rgba(228, 24, 2, 0.40) 0%,
-      rgba(183, 17, 2, 0.28) 36%,
-      rgba(106, 12, 3, 0.32) 66%,
-      transparent 94%
-    );
-  --project-ink-muted: var(--about-eyebrow-ink);
-  --project-ink-body: rgba(255, 242, 232, 0.88);
-  --project-metric-label-ink: var(--about-stat-label-ink);
-  --project-metric-value-ink: var(--about-stat-value-ink);
-  --project-tag-bg: rgba(255, 224, 198, 0.085);
-  --project-tag-ink: rgba(255, 224, 198, 0.9);
-  --project-card-radius: var(--radius-md);
-  --project-card-media-radius: var(--radius-xs);
-  --project-tag-radius: var(--radius-xs);
-  --project-card-shadow: 0 30px 70px -16px rgba(10, 4, 2, 0.85);
-  --project-card-sticky-top: 84px;
+  /* Selected Projects Minimal Flat Cards (Zero Gradient Cells — Hairline + Matte Stage) */
+  --project-card-base-odd: var(--f-card-bg);
+  --project-card-base-even: var(--f-card-bg);
+  --project-stage-base: var(--f-stage-bg);
+  --project-ink-muted: var(--f-fg2);
+  --project-ink-body: var(--f-fg2);
+  --project-metric-label-ink: var(--f-fg3);
+  --project-metric-value-ink: var(--f-fg);
+  --project-tag-bg: var(--f-chip-bg);
+  --project-tag-ink: var(--f-chip-ink);
+  --project-card-radius: 16px;
+  --project-card-media-radius: 0px;
+  --project-tag-radius: 4px;
+  --project-card-shadow: none;
+  --project-card-shadow-hover: none;
+  --project-card-sticky-top: 88px;
 
-  --project-cursor-size: 94px;
-  --project-cursor-bg: rgba(29, 10, 8, 0.56);
-  --project-cursor-highlight: rgba(255, 224, 198, 0.16);
-  --project-cursor-border: rgba(255, 224, 198, 0.28);
+  --project-cursor-size: 92px;
+  --project-cursor-bg: rgba(16, 12, 11, 0.78);
 
-  /* Experience & Achievements — Hero Cream (--about-eyebrow-ink) + Crimson/Scarlet + Obsidian */
-  --exp-list-top-border: rgba(255, 255, 255, 0.22);
-  --exp-row-border: rgba(255, 255, 255, 0.11);
-  --exp-hl-bg: var(--prim-hero-crimson);
-  --exp-accent-red: var(--prim-hero-scarlet);
-  --exp-desc-ink: var(--about-eyebrow-ink);
-  --exp-desc-active-ink: rgba(255, 242, 232, 0.96);
-  --exp-row-drawer-bg: #100605;
-  --exp-prev-width: clamp(250px, 21vw, 344px);
-  --exp-prev-height: clamp(156px, 13.125vw, 215px);
-  --exp-prev-border: rgba(255, 224, 198, 0.22);
-  --exp-prev-shadow:
-    0 28px 64px -14px rgba(0, 0, 0, 0.9),
-    0 0 0 1px rgba(228, 24, 2, 0.18);
+  /* Experience & Achievements — Melon Studio Split & Square White Logo Tiles */
+  --exp-tile-bg: var(--prim-white-100);
+  --exp-tile-size: 72px;
+  --exp-tile-size-mobile: 52px;
 
-  /* Contact Lead-Funnel & 3D U-Curve Track Tokens (Locked Obsidian + Ember Palette) */
-  --funnel-horizon-glow:
-    radial-gradient(
-      68% 46% at 50% 82%,
-      rgba(183, 17, 2, 0.2) 0%,
-      rgba(106, 12, 3, 0.12) 48%,
-      transparent 82%
-    );
-  --funnel-heading-primary: var(--ink-primary);
-  --funnel-heading-secondary: var(--about-eyebrow-ink);
-  --funnel-heading-blur: 10px;
-  --funnel-heading-dim-opacity: 0.22;
-  --funnel-input-placeholder: rgba(255, 224, 198, 0.28);
-  --funnel-icon-idle-bg: rgba(255, 224, 198, 0.14);
-  --funnel-icon-idle-ink: rgba(255, 224, 198, 0.45);
-  --funnel-icon-active-bg: var(--prim-white-100);
-  --funnel-icon-active-ink: var(--prim-ink-dark);
-  --funnel-pill-bg: var(--surface-elevated-hover);
-  --funnel-pill-bg-hover: #211917;
-  --funnel-pill-border: var(--border-interactive);
-  --funnel-pill-border-hover: rgba(246, 118, 36, 0.55);
-  --funnel-chip-bg: rgba(255, 224, 198, 0.065);
-  --funnel-chip-bg-hover: rgba(246, 118, 36, 0.16);
-  --funnel-chip-border: rgba(255, 224, 198, 0.14);
-  --funnel-utrack-card-bg: #100604;
-  --funnel-utrack-card-border: rgba(255, 224, 198, 0.16);
-  --funnel-utrack-card-border-hover: rgba(246, 118, 36, 0.62);
+  /* Contact Lead-Funnel & Bottom Image Strip Tokens (Light Alabaster #FAF1EA, Zero Orange) */
+  --funnel-heading-primary: var(--prim-hero-espresso);
+  --funnel-heading-secondary: rgba(22, 13, 11, 0.48);
+  --funnel-heading-blur: 4px;
+  --funnel-heading-dim-opacity: 0.34;
+  --funnel-input-placeholder: rgba(22, 13, 11, 0.28);
+  --funnel-icon-idle-bg: var(--prim-hero-stone);
+  --funnel-icon-idle-ink: rgba(22, 13, 11, 0.52);
+  --funnel-icon-active-bg: var(--prim-hero-espresso);
+  --funnel-icon-active-ink: var(--prim-hero-alabaster);
+  --funnel-chip-bg: var(--prim-hero-stone);
+  --funnel-chip-bg-hover: var(--prim-hero-stone-hover);
+  --funnel-chip-selected-bg: var(--prim-hero-espresso);
+  --funnel-chip-selected-ink: var(--prim-hero-alabaster);
+  --funnel-error-ink: #8f1d1d;
+  --funnel-utrack-card-bg: var(--prim-hero-stone);
 
-  /* Cinematic Portfolio Footer Tokens (Locked Obsidian + Hero Red-Orange/Ember Palette) */
-  --footer-surface: var(--surface-page);
-  --footer-card-bg: var(--prim-obsidian-950);
-  --footer-card-seam: rgba(255, 224, 198, 0.22);
-  --footer-card-glow:
-    radial-gradient(
-      62% 72% at 18% 0%,
-      rgba(236, 65, 7, 0.16) 0%,
-      rgba(183, 17, 2, 0.08) 46%,
-      transparent 78%
-    );
-  --footer-scrim:
-    linear-gradient(
-      180deg,
-      rgba(10, 4, 2, 0.72) 0%,
-      rgba(10, 4, 2, 0.24) 48%,
-      rgba(10, 4, 2, 0.56) 100%
-    ),
-    radial-gradient(
-      ellipse 80% 72% at 50% 45%,
-      transparent 45%,
-      rgba(10, 4, 2, 0.36) 100%
-    );
-  --footer-link-ink: var(--about-eyebrow-ink);
-  --footer-link-hover: var(--prim-ember-400);
-  --footer-meta-ink: rgba(255, 224, 198, 0.52);
-  --footer-rule: rgba(255, 255, 255, 0.1);
-  --footer-signature-ink: rgba(255, 224, 198, 0.085);
+  /* Atmospheric Dark Portfolio Footer Tokens (Home Wavy Video + Zero-Gradient Solid Scrim) */
+  --footer-surface: var(--prim-obsidian-950);
+  --footer-scrim-solid: rgba(10, 4, 2, 0.42);
+  --footer-heading-ink: var(--prim-white-100);
+  --footer-link-ink: var(--prim-white-72);
+  --footer-link-hover: var(--prim-white-100);
+  --footer-meta-ink: var(--prim-white-72);
+  --footer-rule: rgba(255, 224, 198, 0.22);
+  --footer-rule-hover: var(--prim-white-100);
 
-  /* Experience-to-Skills Stepped Wipe & Warm Ember-Obsidian Skills Surface */
-  --skills-surface: #1b100e;
-  --exp-exit-wipe-bg: var(--skills-surface);
+  /* Obsidian Skills Surface (Unified with Dark Theme #0A0808 — Zero Reddish Wash) */
+  --skills-surface: var(--prim-obsidian-950);
 
-  /* Skills Section — Melon WebGL Burn + Luke Baffait Accordion (Obsidian & Hero Scarlet/Ember) */
+  /* Skills Section — Melon WebGL Burn + Accordion (Unified Obsidian #0A0808 Dark Theme) */
   --skills-bg: var(--skills-surface);
-  --skills-ink: var(--ink-primary);
-  --skills-ink-muted: var(--about-eyebrow-ink);
-  --skills-ink-dim: rgba(255, 224, 198, 0.58);
-  --skills-rule: rgba(255, 224, 198, 0.16);
+  --skills-ink: var(--f-fg);
+  --skills-ink-muted: var(--f-fg2);
+  --skills-ink-dim: var(--f-fg3);
+  --skills-rule: var(--f-rule);
   --skills-fill-bg: var(--prim-hero-crimson);
   --skills-fill-border: var(--prim-hero-scarlet);
   --skills-frame-bg: var(--prim-obsidian-950);
@@ -264,24 +209,91 @@
   --skills-chip-hover-border: rgba(246, 118, 36, 0.54);
   --skills-liquid-from: var(--prim-hero-scarlet);
 
-  /* Gallery 3D Helix Stage & Curtain-Reveal Footer Tokens (Locked Obsidian + Ember) */
-  --gallery-surface: var(--prim-obsidian-950);
-  --gallery-seam-from: var(--skills-surface);
+  /* Gallery 3D Helix Stage & Curtain-Reveal Footer Tokens (Light #FAF1EA Alabaster) */
+  --gallery-surface: var(--prim-hero-alabaster);
   --gallery-band-h: clamp(44px, 6.5svh, 76px);
-  --gallery-quote-ink: var(--ink-primary);
+  --gallery-quote-ink: var(--prim-hero-espresso);
   --gallery-quote-dim-opacity: 0.16;
-  --gallery-grid-line: rgba(255, 224, 198, 0.085);
-  --gallery-card-border: rgba(255, 224, 198, 0.22);
+  --gallery-grid-line: rgba(22, 13, 11, 0.085);
   --gallery-cursor-bg: var(--project-cursor-bg);
-  --footer-curtain-shadow: 0 28px 80px rgba(0, 0, 0, 0.92);
+  /* Soft upward shadow shade as light Gallery curtain lifts cleanly over Footer */
+  --footer-curtain-shadow: 0 28px 44px -28px rgba(22, 13, 11, 0.24);
 
-  /* Preloader Editorial Stage & 5-Column Stepped Curtain Tokens (About-Section Obsidian) */
-  --preloader-bg: var(--about-surface);
-  --preloader-curtain: var(--about-surface);
-  --preloader-ink: var(--about-statement-ink);
+  /* Preloader Editorial Stage & 5-Column Stepped Curtain Tokens */
+  --preloader-bg: var(--prim-obsidian-950);
+  --preloader-curtain: var(--prim-obsidian-950);
+  --preloader-ink: var(--prim-white-100);
   --preloader-ghost: rgba(255, 224, 198, 0.14);
-  --preloader-muted: var(--about-eyebrow-ink);
+  --preloader-muted: rgba(255, 224, 198, 0.72);
   --preloader-bar-track: rgba(255, 224, 198, 0.08);
   --preloader-bar-color: var(--prim-hero-crimson);
   --preloader-bar-height: 2px;
+}
+
+/* Declarative Section Tone Fallbacks (Static & Reduced Motion Safe) */
+[data-tone-section] {
+  background-color: var(--f-bg);
+  color: var(--f-fg);
+}
+
+[data-tone-section='dark']#hero {
+  background-color: var(--prim-obsidian-950);
+}
+
+[data-tone-section='light'] {
+  --f-bg: var(--prim-hero-alabaster);
+  --f-fg: var(--prim-hero-espresso);
+  --f-fg2: rgba(22, 13, 11, 0.72);
+  --f-fg3: rgba(22, 13, 11, 0.56);
+  --f-rule: rgba(22, 13, 11, 0.14);
+  --f-card-bg: var(--prim-hero-card);
+  --f-stage-bg: var(--prim-hero-stone);
+  --f-chip-bg: var(--prim-hero-stone);
+  --f-chip-ink: var(--prim-hero-espresso);
+  --f-inv: 1;
+}
+
+[data-tone-section='dark'] {
+  --f-bg: var(--prim-obsidian-950);
+  --f-fg: var(--prim-white-100);
+  --f-fg2: var(--prim-white-72);
+  --f-fg3: var(--prim-white-62);
+  --f-rule: rgba(255, 224, 198, 0.14);
+  --f-card-bg: #130f0e;
+  --f-stage-bg: #14100f;
+  --f-chip-bg: rgba(255, 224, 198, 0.08);
+  --f-chip-ink: var(--prim-white-88);
+  --f-inv: 0;
+}
+
+[data-tone-section='ember'] {
+  --f-bg: var(--prim-obsidian-950);
+  --f-fg: var(--prim-white-100);
+  --f-fg2: var(--prim-white-72);
+  --f-fg3: var(--prim-white-62);
+  --f-rule: rgba(255, 224, 198, 0.14);
+  --f-card-bg: #130f0e;
+  --f-stage-bg: #14100f;
+  --f-chip-bg: rgba(255, 224, 198, 0.08);
+  --f-chip-ink: var(--prim-white-88);
+  --f-inv: 0;
+}
+
+/* When OKLab scroll backdrop (.f-page) is live inside body, sections yield their background cleanly to the fixed page stage */
+html.motion-theme-live body:has(.f-page) [data-tone-section] {
+  --f-bg: inherit;
+  --f-fg: inherit;
+  --f-fg2: inherit;
+  --f-fg3: inherit;
+  --f-rule: inherit;
+  --f-card-bg: inherit;
+  --f-stage-bg: inherit;
+  --f-chip-bg: inherit;
+  --f-chip-ink: inherit;
+  --f-inv: inherit;
+  background-color: transparent;
+}
+
+html.motion-theme-live body:has(.f-page) [data-tone-section='dark']#hero {
+  background-color: transparent;
 }

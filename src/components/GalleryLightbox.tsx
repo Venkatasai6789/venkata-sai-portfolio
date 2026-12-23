@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { GalleryItem } from '../data/portfolio';
+import { setSmoothScrollPaused } from '../lib/smooth-scroll';
 import { LetsTalkActionButton } from './LetsTalkCard';
 
 interface GalleryLightboxProps {
@@ -13,7 +14,7 @@ interface GalleryLightboxProps {
 /**
  * Accessible native <dialog> lightbox modal for inspecting any Gallery item
  * with keyboard navigation (Escape, ArrowLeft, ArrowRight), focus restoration,
- * and direct route linking to the full Experience or Project case study.
+ * and optional route linking to featured Project case studies.
  */
 export function GalleryLightbox({
   item,
@@ -30,11 +31,14 @@ export function GalleryLightbox({
     if (!dialog) return;
 
     if (item) {
+      setSmoothScrollPaused(true);
       if (!dialog.open) {
         previousFocusRef.current = document.activeElement as HTMLElement | null;
         dialog.showModal();
       }
-      return;
+      return () => {
+        setSmoothScrollPaused(false);
+      };
     }
 
     if (dialog.open) {
@@ -73,6 +77,7 @@ export function GalleryLightbox({
           onClose();
         }
       }}
+      data-lenis-prevent
       className="gallery-dialog"
     >
       {item && (
@@ -111,14 +116,14 @@ export function GalleryLightbox({
           </div>
 
           {/* Media Stage */}
-          <div className="relative flex max-h-[56svh] min-h-[240px] w-full items-center justify-center overflow-hidden bg-[#060404] p-4 sm:p-6">
+          <div className="relative flex max-h-[56svh] min-h-[240px] w-full items-center justify-center overflow-hidden bg-[#060404]">
             <img
               src={item.image.src}
               alt={item.image.alt}
               width={item.image.width}
               height={item.image.height}
               decoding="async"
-              className="max-h-[48svh] w-auto max-w-full rounded-[var(--radius-xs)] border border-white/10 object-contain shadow-[0_24px_60px_rgba(0,0,0,0.85)]"
+              className="max-h-[52svh] w-auto max-w-full object-contain"
             />
           </div>
 
@@ -140,15 +145,17 @@ export function GalleryLightbox({
                 </p>
               </div>
 
-              <div className="shrink-0">
-                <LetsTalkActionButton
-                  to={item.detailRoute}
-                  label="Explore Milestone"
-                  direction="ne"
-                  size="default"
-                  onClick={onClose}
-                />
-              </div>
+              {item.detailRoute ? (
+                <div className="shrink-0">
+                  <LetsTalkActionButton
+                    to={item.detailRoute}
+                    label="Explore Milestone"
+                    direction="ne"
+                    size="default"
+                    onClick={onClose}
+                  />
+                </div>
+              ) : null}
             </div>
 
             <div className="flex items-center justify-between border-t border-white/10 pt-4">

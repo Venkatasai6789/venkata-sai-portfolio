@@ -1,11 +1,13 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { scrollToTarget } from '../lib/scroll';
 
 interface KineticNavLinkProps {
   label: string;
   href: string;
   className?: string;
-  onClick?: () => void;
+  ariaCurrent?: 'page' | 'location';
+  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
 }
 
 function StarGlyph() {
@@ -29,7 +31,7 @@ function KineticGlyph({ char }: { char: string }) {
   return <>{char}</>;
 }
 
-function KineticCharacters({ label }: { label: string }) {
+export function KineticCharacters({ label }: { label: string }) {
   const chars = Array.from(label);
   const srText = label.replace(/[✦🞣]/g, '').trim();
 
@@ -64,6 +66,7 @@ export function KineticNavLink({
   label,
   href,
   className = '',
+  ariaCurrent,
   onClick,
 }: KineticNavLinkProps) {
   const isRoute = href.startsWith('/');
@@ -75,6 +78,7 @@ export function KineticNavLink({
         to={href}
         className={combinedClass}
         aria-label={label}
+        aria-current={ariaCurrent}
         onClick={onClick}
       >
         <KineticCharacters label={label} />
@@ -82,12 +86,28 @@ export function KineticNavLink({
     );
   }
 
+  const handleAnchorClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    onClick?.(event);
+    if (event.defaultPrevented) return;
+    if (href.startsWith('#')) {
+      const targetEl = document.getElementById(href.slice(1));
+      if (targetEl) {
+        event.preventDefault();
+        if (window.location.hash !== href) {
+          window.history.pushState(null, '', href);
+        }
+        scrollToTarget(targetEl);
+      }
+    }
+  };
+
   return (
     <a
       href={href}
       className={combinedClass}
       aria-label={label}
-      onClick={onClick}
+      aria-current={ariaCurrent}
+      onClick={handleAnchorClick}
     >
       <KineticCharacters label={label} />
     </a>

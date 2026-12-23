@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useCurtainTransition } from '../components/CurtainTransitionProvider';
+import { HeroHeader } from '../components/HeroHeader';
 import { HeroSection } from '../components/HeroSection';
 import { PreloaderOverlay } from '../components/PreloaderOverlay';
 import { SectionShells } from '../components/SectionShells';
+import { ThemeBackdrop } from '../components/ThemeBackdrop';
 import {
   clearPreloaderPendingGuard,
   createReadinessTracker,
@@ -12,6 +15,7 @@ import {
   type PreloaderVisitKind,
   resolveVisitKind,
 } from '../lib/preloader-readiness';
+import { scrollToTarget } from '../lib/scroll';
 
 export interface HomePageProps {
   allowPreloader?: boolean;
@@ -40,6 +44,7 @@ export function HomePage({ allowPreloader = false }: HomePageProps) {
     () => visitKind !== 'skip'
   );
   const [snapshot, setSnapshot] = useState<GateSnapshot>(INITIAL_SNAPSHOT);
+  const { isTransitioning, navigateToSection } = useCurtainTransition();
 
   const trackerRef = useRef<ReturnType<typeof createReadinessTracker> | null>(
     null
@@ -121,15 +126,7 @@ export function HomePage({ allowPreloader = false }: HomePageProps) {
     const targetId = decodeURIComponent(rawHash.slice(1));
     const el = document.getElementById(targetId);
     if (!el) return;
-    const root = document.documentElement;
-    const prev = root.style.scrollBehavior;
-    if (behavior === 'auto') {
-      root.style.scrollBehavior = 'auto';
-    }
-    el.scrollIntoView({ behavior });
-    if (behavior === 'auto') {
-      root.style.scrollBehavior = prev;
-    }
+    scrollToTarget(el, behavior === 'auto');
   }, []);
 
   const handleHideStart = useCallback(() => {
@@ -168,6 +165,7 @@ export function HomePage({ allowPreloader = false }: HomePageProps) {
 
   return (
     <>
+      <ThemeBackdrop watchKey={`${visitKind}-${phase}`} />
       {visitKind !== 'skip' && phase !== 'done' ? (
         <PreloaderOverlay
           visitKind={visitKind}
@@ -178,7 +176,16 @@ export function HomePage({ allowPreloader = false }: HomePageProps) {
         />
       ) : null}
 
-      <main id="main-content" inert={isScrollLocked || undefined}>
+      <HeroHeader
+        gateMode={heroGateMode}
+        onSectionNavigate={navigateToSection}
+        sectionTransitionActive={isTransitioning}
+      />
+
+      <main
+        id="main-content"
+        inert={isScrollLocked || isTransitioning || undefined}
+      >
         <HeroSection gateMode={heroGateMode} onGateSignal={handleGateSignal} />
         <SectionShells />
       </main>

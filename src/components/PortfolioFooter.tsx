@@ -1,9 +1,12 @@
-import { type KeyboardEvent, type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type MouseEvent, type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Link, useLocation } from 'react-router-dom';
 import { type FooterLinkItem, PORTFOLIO } from '../data/portfolio';
-import { FooterChannelIcon } from './FooterIcons';
+import { scrollToTarget } from '../lib/scroll';
+import { ArrowDownTrayIcon, CheckConfirmIcon } from './ArrowDiagonalIcon';
+import { useCurtainTransition } from './CurtainTransitionProvider';
+import { KineticCharacters } from './KineticNavLink';
 import { LetsTalkActionButton } from './LetsTalkCard';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -14,31 +17,130 @@ interface PortfolioFooterProps {
   isCurtainActive?: boolean;
 }
 
-const SIGNATURE_CHARS = Array.from(PORTFOLIO.displayWordmark);
+function FooterDiagonalGlyph({ size = 20 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <path
+        d="M5.25 14.75L14.75 5.25M14.75 5.25H7.25M14.75 5.25V12.75"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="square"
+      />
+    </svg>
+  );
+}
 
-function FooterNavLink({
-  item,
-  className = 'footer-row-link',
+function FooterDownShaftGlyph({ size = 20 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <path
+        d="M10 3.25V13.25M10 13.25L5.75 9M10 13.25L14.25 9"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="square"
+      />
+    </svg>
+  );
+}
+
+/** Dual-glyph vector arrow stage matching the portfolio CTA exit/enter choreography. */
+function FooterRowArrow({
+  isDownload = false,
+  confirmed = false,
+  size = 20,
 }: {
-  item: FooterLinkItem;
-  className?: string;
+  isDownload?: boolean;
+  confirmed?: boolean;
+  size?: number;
 }) {
-  const { pathname, hash } = useLocation();
-
-  const content = (
-    <>
-      <span className="inline-flex min-w-0 items-center gap-2.5 truncate">
-        {item.icon ? <FooterChannelIcon id={item.icon} size={15} /> : null}
-        <span className="truncate">{item.label}</span>
+  if (isDownload) {
+    return (
+      <span
+        className="cta-arrow-stage cta-arrow-stage--down footer-row-arrow"
+        data-confirmed={confirmed ? 'true' : undefined}
+        aria-hidden="true"
+      >
+        <span className="cta-download-layer">
+          <span className="cta-download-shaft-clip">
+            <span className="cta-arrow-glyph cta-arrow-down-out">
+              <FooterDownShaftGlyph size={size} />
+            </span>
+            <span className="cta-arrow-glyph cta-arrow-down-in">
+              <FooterDownShaftGlyph size={size} />
+            </span>
+          </span>
+          <ArrowDownTrayIcon className="cta-arrow-tray" size={size} />
+        </span>
+        <CheckConfirmIcon className="cta-confirm-glyph text-white" size={size - 2} />
       </span>
-      {item.meta ? <span className="footer-row-meta">{item.meta}</span> : null}
+    );
+  }
+
+  return (
+    <span className="cta-arrow-stage footer-row-arrow" aria-hidden="true">
+      <span className="cta-arrow-glyph cta-arrow-ne-out">
+        <FooterDiagonalGlyph size={size} />
+      </span>
+      <span className="cta-arrow-glyph cta-arrow-ne-in">
+        <FooterDiagonalGlyph size={size} />
+      </span>
+    </span>
+  );
+}
+
+function FooterNavLink({ item }: { item: FooterLinkItem }) {
+  const { pathname } = useLocation();
+  const isDownload = Boolean(item.download);
+  const [downloadConfirmed, setDownloadConfirmed] = useState(false);
+  const confirmTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (confirmTimerRef.current !== null) {
+        window.clearTimeout(confirmTimerRef.current);
+      }
+    };
+  }, []);
+
+  const triggerDownloadConfirm = () => {
+    if (!isDownload) return;
+    setDownloadConfirmed(true);
+    if (confirmTimerRef.current !== null) {
+      window.clearTimeout(confirmTimerRef.current);
+    }
+    confirmTimerRef.current = window.setTimeout(() => {
+      setDownloadConfirmed(false);
+      confirmTimerRef.current = null;
+    }, 1400);
+  };
+
+  const inner = (
+    <>
+      <span className="cta-char-stage footer-row-label">
+        <KineticCharacters label={item.label} />
+      </span>
+      <FooterRowArrow isDownload={isDownload} confirmed={downloadConfirmed} size={20} />
     </>
   );
 
   if (item.to) {
     return (
-      <Link to={item.to} className={className}>
-        {content}
+      <Link to={item.to} aria-label={item.ariaLabel ?? item.label} className="footer-row-link">
+        {inner}
       </Link>
     );
   }
@@ -46,22 +148,37 @@ function FooterNavLink({
   const href = item.href ?? '#';
 
   if (href.startsWith('/#')) {
-    const targetHash = href.slice(1);
     const targetId = href.slice(2);
+
+    const handleHashClick = (event: MouseEvent<HTMLAnchorElement>) => {
+      if (
+        pathname !== '/' ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+
+      const el = document.getElementById(targetId);
+      if (!el) return;
+
+      event.preventDefault();
+      window.history.replaceState(null, '', `/#${targetId}`);
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      scrollToTarget(el, reduced);
+    };
 
     return (
       <Link
         to={href}
-        onClick={() => {
-          if (pathname === '/' && hash === targetHash) {
-            const el = document.getElementById(targetId);
-            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            el?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
-          }
-        }}
-        className={className}
+        onClick={handleHashClick}
+        aria-label={item.ariaLabel ?? item.label}
+        className="footer-row-link"
       >
-        {content}
+        {inner}
       </Link>
     );
   }
@@ -69,11 +186,14 @@ function FooterNavLink({
   return (
     <a
       href={href}
+      download={item.download}
       target={item.external ? '_blank' : undefined}
       rel={item.external ? 'noreferrer' : undefined}
-      className={className}
+      aria-label={item.ariaLabel ?? item.label}
+      onClick={triggerDownloadConfirm}
+      className="footer-row-link"
     >
-      {content}
+      {inner}
     </a>
   );
 }
@@ -81,7 +201,7 @@ function FooterNavLink({
 /** Compact obsidian footer bar retained on Case Study and fallback pages. */
 function CompactFooter() {
   return (
-    <footer className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 border-t border-white/10 px-[var(--hero-padding-x)] py-10 text-[0.8125rem] text-white/60">
+    <footer className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 border-t border-[var(--f-rule)] px-[var(--hero-padding-x)] py-10 text-[0.8125rem] text-[var(--f-fg2)]">
       <p translate="no">
         {PORTFOLIO.yearStamp} {PORTFOLIO.fullName}
       </p>
@@ -90,28 +210,41 @@ function CompactFooter() {
           href={PORTFOLIO.contact.github}
           target="_blank"
           rel="noreferrer"
-          className="text-white/75 no-underline transition-colors duration-200 hover:text-white"
+          aria-label="GitHub"
+          className="chr-hover text-[var(--f-fg2)] no-underline [--nav-link-color:var(--f-fg2)] [--nav-link-hover-color:var(--f-fg)]"
         >
-          GitHub
+          <KineticCharacters label="GitHub" />
         </a>
         <a
           href={PORTFOLIO.contact.linkedin}
           target="_blank"
           rel="noreferrer"
-          className="text-white/75 no-underline transition-colors duration-200 hover:text-white"
+          aria-label="LinkedIn"
+          className="chr-hover text-[var(--f-fg2)] no-underline [--nav-link-color:var(--f-fg2)] [--nav-link-hover-color:var(--f-fg)]"
         >
-          LinkedIn
+          <KineticCharacters label="LinkedIn" />
+        </a>
+        <a
+          href={PORTFOLIO.contact.instagram}
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Instagram"
+          className="chr-hover text-[var(--f-fg2)] no-underline [--nav-link-color:var(--f-fg2)] [--nav-link-hover-color:var(--f-fg)]"
+        >
+          <KineticCharacters label="Instagram" />
         </a>
         <a
           href={PORTFOLIO.resume.href}
           download={PORTFOLIO.resume.fileName}
-          className="text-white/75 no-underline transition-colors duration-200 hover:text-white"
+          aria-label="Resume PDF"
+          className="chr-hover text-[var(--f-fg2)] no-underline [--nav-link-color:var(--f-fg2)] [--nav-link-hover-color:var(--f-fg)]"
         >
-          Resume PDF
+          <KineticCharacters label="Resume PDF" />
         </a>
         <LetsTalkActionButton
           to={PORTFOLIO.letsTalkCard.href}
           label={PORTFOLIO.letsTalkCard.eyebrow}
+          labelVariant="characters"
           direction="ne"
           size="compact"
         />
@@ -121,8 +254,9 @@ function CompactFooter() {
 }
 
 /**
- * Full-bleed Home footer pairing the hero wavy video backdrop (editorial copy only)
- * with a bottom-anchored, edge-to-edge Obsidian architectural slab.
+ * Full-bleed atmospheric Home footer built over the Home wavy video loop.
+ * Mirrors the minimalist 2-column reference architecture with unified kinetic
+ * character-roll hovers and dual-glyph arrow transitions.
  */
 function FullCinematicFooter({
   curtainTriggerRef,
@@ -136,10 +270,9 @@ function FullCinematicFooter({
   const curtainDimRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const entranceTlRef = useRef<gsap.core.Timeline | null>(null);
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const [activeTabIndex, setActiveTabIndex] = useState(0);
+  const { navigateToRoute } = useCurtainTransition();
 
-  // Sync hero wavy video playback with viewport visibility and reduced-motion preference
+  // Sync Home wavy video playback with viewport visibility and reduced-motion preference
   useEffect(() => {
     const footerEl = footerRef.current;
     const videoEl = videoRef.current;
@@ -202,96 +335,42 @@ function FullCinematicFooter({
         entranceTlRef.current = tl;
 
         tl.from(
-          '[data-footer-headline-line]',
+          '[data-footer-brand]',
           {
-            yPercent: 108,
+            y: 12,
             opacity: 0,
-            duration: 0.65,
-            stagger: 0.08,
-            ease: 'power4.out',
+            duration: 0.48,
             clearProps: 'transform,opacity',
           },
           0.04
         )
           .from(
-            '[data-footer-lede]',
-            {
-              y: 14,
-              opacity: 0,
-              duration: 0.48,
-              clearProps: 'transform,opacity',
-            },
-            0.18
-          )
-          .from(
-            '[data-footer-slab]',
-            {
-              y: 26,
-              opacity: 0,
-              duration: 0.56,
-              clearProps: 'transform,opacity',
-            },
-            0.24
-          )
-          .from(
-            '[data-footer-brand]',
-            {
-              y: 12,
-              opacity: 0,
-              duration: 0.42,
-              clearProps: 'transform,opacity',
-            },
-            0.34
-          )
-          .from(
-            '[data-footer-card-line]',
-            {
-              yPercent: 108,
-              opacity: 0,
-              duration: 0.54,
-              stagger: 0.07,
-              ease: 'power4.out',
-              clearProps: 'transform,opacity',
-            },
-            0.4
-          )
-          .from(
-            '[data-footer-cta]',
-            {
-              y: 12,
-              opacity: 0,
-              duration: 0.42,
-              clearProps: 'transform,opacity',
-            },
-            0.5
-          )
-          .from(
             '[data-footer-col]',
             {
-              y: 14,
+              y: 16,
               opacity: 0,
-              duration: 0.46,
+              duration: 0.5,
               stagger: 0.08,
               clearProps: 'transform,opacity',
             },
-            0.54
+            0.14
           )
           .from(
             '[data-footer-bottom]',
             {
-              y: 8,
+              y: 10,
               opacity: 0,
-              duration: 0.38,
+              duration: 0.42,
               clearProps: 'transform,opacity',
             },
-            0.76
+            0.3
           );
 
         if (isCurtainActive && curtainTriggerRef?.current) {
           if (curtainDimRef.current) {
             gsap.fromTo(
               curtainDimRef.current,
-              { opacity: 0.52 },
+              { opacity: 0.48 },
               {
                 opacity: 0,
                 ease: 'none',
@@ -308,7 +387,7 @@ function FullCinematicFooter({
           if (contentParallaxRef.current) {
             gsap.fromTo(
               contentParallaxRef.current,
-              { y: 26 },
+              { y: 24 },
               {
                 y: 0,
                 ease: 'none',
@@ -356,49 +435,35 @@ function FullCinematicFooter({
     const curtainBottom = curtainTriggerRef.current.getBoundingClientRect().bottom;
     if (curtainBottom > 40) {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({
-        top: Math.max(0, document.documentElement.scrollHeight - window.innerHeight),
-        behavior: reduced ? 'auto' : 'smooth',
-      });
+      scrollToTarget(Math.max(0, document.documentElement.scrollHeight - window.innerHeight), reduced);
     }
   };
 
-  const handleBackToTop = () => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: 0, left: 0, behavior: reduced ? 'auto' : 'smooth' });
-  };
-
-  const columns = PORTFOLIO.footer.columns;
-  const activeColumn = columns[activeTabIndex] ?? columns[0];
-
-  const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    let nextIndex: number | null = null;
-    if (event.key === 'ArrowRight') {
-      nextIndex = (index + 1) % columns.length;
-    } else if (event.key === 'ArrowLeft') {
-      nextIndex = (index - 1 + columns.length) % columns.length;
-    } else if (event.key === 'Home') {
-      nextIndex = 0;
-    } else if (event.key === 'End') {
-      nextIndex = columns.length - 1;
+  const handleBrandClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
     }
 
-    if (nextIndex === null) return;
     event.preventDefault();
-    setActiveTabIndex(nextIndex);
-    tabRefs.current[nextIndex]?.focus();
+    navigateToRoute('/', 'Home');
   };
 
   return (
     <footer
       ref={footerRef}
-      aria-labelledby="footer-heading"
+      aria-label="Site footer"
       onPointerDown={skipEntrance}
       onKeyDown={skipEntrance}
       onFocusCapture={handleFocusCapture}
       className="footer-shell"
     >
-      {/* Static Gradient Fallback + Hero Wavy Video Loop */}
+      {/* Static Poster Fallback + Home Wavy Video Loop */}
       <img
         src="/assets/Cinematic_Red-Orange_Glow_Gradient.png"
         alt=""
@@ -421,199 +486,80 @@ function FullCinematicFooter({
       <div className="footer-scrim" aria-hidden="true" />
       <div ref={curtainDimRef} className="footer-curtain-dim" aria-hidden="true" />
 
-      {/* Parallax Curtain Wrapper */}
-      <div ref={contentParallaxRef} className="relative z-10 flex flex-1 flex-col justify-between will-change-transform">
-        {/* Upper Video-Loop Editorial Band (Typography Only — No Badge or Pill Buttons) */}
-        <div className="relative z-10 mx-auto flex w-full max-w-[1640px] flex-1 flex-col justify-center px-[var(--hero-padding-x)] py-12 md:py-14 lg:py-16">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-end lg:gap-12">
-          <h2
-            id="footer-heading"
-            className="text-[clamp(2.375rem,4.9vw,4.5rem)] font-bold leading-[0.98] tracking-[-0.04em] text-white text-balance"
-          >
-            {PORTFOLIO.footer.headlineLines.map((line) => (
-              <span key={line} className="block overflow-hidden py-[0.04em] -my-[0.04em]">
-                <span data-footer-headline-line className="block">
-                  {line}
-                </span>
-              </span>
-            ))}
-          </h2>
-
-          <div data-footer-lede className="lg:justify-self-end lg:text-right">
-            <p className="inline-flex items-start gap-2 text-[0.8125rem] font-medium tracking-[-0.01em] text-[var(--prim-hero-cream)] lg:items-center">
-              <span
-                aria-hidden="true"
-                className="mt-[0.42em] h-1.5 w-1.5 shrink-0 rounded-[1px] bg-[var(--prim-ember-400)] lg:mt-0"
-              />
-              <span>{PORTFOLIO.footer.availabilityLabel}</span>
-            </p>
-            <p className="mt-3 max-w-[48ch] text-pretty text-[clamp(0.95rem,1.15vw,1.0625rem)] font-normal leading-[1.58] text-[rgba(255,224,198,0.88)] lg:ml-auto">
-              {PORTFOLIO.footer.lede}
-            </p>
+      {/* Three-Zone Minimalist Editorial Grid Aligned on Two Consistent Axes */}
+      <div
+        ref={contentParallaxRef}
+        className="footer-inner mx-auto flex w-full max-w-[1640px] flex-1 flex-col justify-between will-change-transform"
+      >
+        {/* Top Zone: Minimal Brand Mark */}
+        <div className="footer-top-row">
+          <div data-footer-brand>
+            <Link
+              to="/"
+              onClick={handleBrandClick}
+              translate="no"
+              className="footer-brand-mark"
+              aria-label="Venkata Sai — Home"
+            >
+              {PORTFOLIO.brandMark}
+            </Link>
           </div>
         </div>
-      </div>
 
-      {/* Full-Bleed Bottom-Anchored Obsidian Architectural Card (Fills Left, Right & Bottom) */}
-      <div data-footer-slab className="footer-slab">
-        <div className="mx-auto w-full max-w-[1640px] px-[var(--hero-padding-x)] pt-10 md:pt-12 lg:pt-14">
-          <div className="lg:grid lg:grid-cols-[minmax(360px,1.35fr)_minmax(240px,0.85fr)_minmax(300px,1.1fr)] lg:gap-0">
-            {/* Brand & CTA Column */}
-            <div className="md:flex md:flex-wrap md:items-end md:justify-between md:gap-6 md:border-b md:border-[var(--footer-rule)] md:pb-7 lg:flex-col lg:items-start lg:justify-between lg:border-b-0 lg:pb-0 lg:pr-12">
-              <div>
-                <div data-footer-brand className="flex items-center">
-                  <Link
-                    to="/"
-                    translate="no"
-                    className="text-[1.45rem] font-bold tracking-[-0.03em] text-white no-underline transition-opacity duration-200 hover:opacity-85"
-                  >
-                    {PORTFOLIO.brandMark}
-                  </Link>
-                </div>
-
-                <p className="mt-5 text-[clamp(1.375rem,1.9vw,1.875rem)] font-semibold leading-[1.18] tracking-[-0.03em] text-white md:mt-4 lg:mt-7">
-                  {PORTFOLIO.footer.cardTaglineLines.map((line) => (
-                    <span key={line} className="footer-card-line-clip">
-                      <span data-footer-card-line className="block">
-                        {line}
-                      </span>
-                    </span>
-                  ))}
-                </p>
-
-                <p className="mt-3 text-[0.78rem] font-medium tracking-[-0.005em] text-[rgba(255,224,198,0.68)] tabular-nums">
-                  {PORTFOLIO.footer.cardProofLine}
-                </p>
-              </div>
-
-              <div data-footer-cta className="mt-6 flex flex-wrap items-center gap-3 md:mt-0 lg:mt-7">
-                <LetsTalkActionButton
-                  to={PORTFOLIO.letsTalkCard.href}
-                  label={PORTFOLIO.letsTalkCard.eyebrow}
-                  direction="ne"
-                  size="lg"
-                  ariaLabel="Let's Talk — Navigate to Contact page"
-                />
-                <a
-                  href={PORTFOLIO.resume.href}
-                  download={PORTFOLIO.resume.fileName}
-                  className="footer-secondary-btn"
-                >
-                  <FooterChannelIcon id="download" size={15} />
-                  <span>Resume PDF</span>
-                </a>
-              </div>
-            </div>
-
-            {/* Desktop & Tablet 2-Column Architectural Directory (>= 768px) */}
-            <div className="hidden md:grid md:grid-cols-[minmax(220px,0.85fr)_minmax(300px,1.15fr)] md:gap-0 md:pt-7 lg:contents">
-              {columns.map((col, idx) => (
-                <div
-                  key={col.id}
-                  data-footer-col
-                  className={
-                    idx === 0
-                      ? 'md:pr-8 lg:border-l lg:border-[var(--footer-rule)] lg:px-8 xl:px-10'
-                      : 'border-l border-[var(--footer-rule)] pl-8 lg:pl-8 xl:pl-10'
-                  }
-                >
-                  <h3 className="text-[1rem] font-semibold tracking-[-0.02em] text-white">
-                    {col.heading}
-                  </h3>
-                  <ul className="mt-3.5 space-y-0.5 p-0 list-none">
-                    {col.items.map((item) => (
-                      <li key={item.label}>
-                        <FooterNavLink item={item} />
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-
-            {/* Mobile Accessible ARIA Tabbed Directory (< 768px) */}
-            <div className="mt-8 md:hidden">
-              <div
-                role="tablist"
-                aria-label="Footer navigation categories"
-                className="footer-tablist"
-              >
-                {columns.map((col, idx) => {
-                  const isSelected = idx === activeTabIndex;
-                  return (
-                    <button
-                      key={col.id}
-                      ref={(el) => {
-                        tabRefs.current[idx] = el;
-                      }}
-                      id={`footer-tab-${col.id}`}
-                      type="button"
-                      role="tab"
-                      aria-selected={isSelected}
-                      aria-controls={`footer-panel-${col.id}`}
-                      tabIndex={isSelected ? 0 : -1}
-                      onClick={() => setActiveTabIndex(idx)}
-                      onKeyDown={(event) => handleTabKeyDown(event, idx)}
-                      className="footer-tab"
-                    >
-                      {col.mobileLabel}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div
-                key={activeColumn.id}
-                id={`footer-panel-${activeColumn.id}`}
-                role="tabpanel"
-                aria-labelledby={`footer-tab-${activeColumn.id}`}
-                className="footer-tabpanel mt-3 flex flex-col"
-              >
-                {activeColumn.items.map((item) => (
-                  <FooterNavLink
-                    key={item.label}
-                    item={item}
-                    className="footer-row-link min-h-[44px]"
-                  />
+        {/* Middle Zone: Symmetric 2-Column Hairline Directory */}
+        <nav
+          aria-label="Footer navigation"
+          className="footer-grid footer-directory my-auto"
+        >
+          {PORTFOLIO.footer.columns.map((col) => (
+            <div key={col.id} data-footer-col className="min-w-0">
+              <h2 className="footer-col-heading">{col.heading}</h2>
+              <ul className="mt-3 list-none p-0 md:mt-5">
+                {col.items.map((item) => (
+                  <li key={item.label}>
+                    <FooterNavLink item={item} />
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
-          </div>
+          ))}
+        </nav>
 
-          {/* Bottom Metadata Bar */}
-          <div
-            data-footer-bottom
-            className="mt-9 flex flex-col gap-3 border-t border-[var(--footer-rule)] pt-5 text-[0.8125rem] text-[var(--footer-link-ink)] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between md:mt-10"
-          >
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span>{PORTFOLIO.footer.locationMeta}</span>
-              <span aria-hidden="true" className="hidden text-white/25 sm:inline">
-                ·
-              </span>
-              <button
-                type="button"
-                onClick={handleBackToTop}
-                className="inline-flex min-h-[36px] cursor-pointer items-center bg-transparent p-0 text-[0.8125rem] font-medium text-white/85 transition-colors duration-200 hover:text-[var(--footer-link-hover)]"
-              >
-                Back to Top &uarr;
-              </button>
-            </div>
+        {/* Bottom Zone: Copyright (Left) + Kinetic Social Links (Right, Aligned to Column 2) */}
+        <div
+          data-footer-bottom
+          className="footer-grid footer-bottom items-center"
+        >
+          <p translate="no" className="footer-meta tabular-nums">
+            {PORTFOLIO.footer.copyright}
+          </p>
 
-            <p translate="no" className="tabular-nums text-white/70">
-              {PORTFOLIO.footer.copyright}
-            </p>
-          </div>
-
-          {/* Monumental Edge-to-Edge Signature Filling the Bottom Edge */}
-          <div aria-hidden="true" className="mt-5 overflow-hidden pt-2 md:mt-7">
-            <span translate="no" className="footer-signature-wordmark">
-              {SIGNATURE_CHARS.map((char, index) => (
-                <span key={`${char}-${index}`}>{char === ' ' ? '\u00A0' : char}</span>
-              ))}
-            </span>
-          </div>
+          <ul className="footer-socials list-none p-0">
+            {PORTFOLIO.footer.socials.map((social) => (
+              <li key={social.label}>
+                <a
+                  href={social.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={social.ariaLabel}
+                  className="chr-hover footer-social-link"
+                >
+                  <span className="cta-char-stage">
+                    <KineticCharacters label={social.label} />
+                  </span>
+                  <span className="cta-arrow-stage footer-social-arrow" aria-hidden="true">
+                    <span className="cta-arrow-glyph cta-arrow-ne-out">
+                      <FooterDiagonalGlyph size={12} />
+                    </span>
+                    <span className="cta-arrow-glyph cta-arrow-ne-in">
+                      <FooterDiagonalGlyph size={12} />
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
-      </div>
       </div>
     </footer>
   );

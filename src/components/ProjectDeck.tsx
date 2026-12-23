@@ -3,119 +3,58 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Link } from 'react-router-dom';
 import type { ProjectSummary } from '../data/portfolio';
-import { ArrowDiagonalIcon } from './ArrowDiagonalIcon';
+import { useCurtainTransition } from './CurtainTransitionProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
-/** Multi-device / desktop / IoT visual preview stage inside a ProjectDeck card. */
-export function ProjectPreviewStage({ project }: { project: ProjectSummary }) {
+/**
+ * Project visual stage inside Selected Projects & Explore grids:
+ * - desktop/hero captures fill the 4:3 preview pane flush edge-to-edge
+ * - mobile-trio (MARGAURA) renders a flush 3-column vertical triptych matching 9:20 ratio inside 4:3
+ */
+export function ProjectPreviewStage({
+  project,
+  priority = false,
+}: {
+  project: ProjectSummary;
+  priority?: boolean;
+}) {
   if (project.previewLayout === 'mobile-trio') {
     const trio = project.screenshots.slice(0, 3);
     return (
-      <div className="wkc-stage-media grid h-full w-full grid-cols-3 items-center gap-3 p-4 sm:gap-4 sm:p-7">
-        {trio.map((shot, idx) => (
-          <div
-            key={shot.src}
-            className={`relative aspect-[9/19] w-full overflow-hidden rounded-[var(--radius-sm)] bg-[#0a0402] shadow-[0_24px_48px_rgba(10,4,2,0.82)] ${
-              idx === 1 ? '-translate-y-2.5 sm:-translate-y-4' : 'translate-y-1.5 opacity-95'
-            }`}
-          >
+      <div className="wkc-stage-media grid h-full w-full grid-cols-3 gap-[2px] bg-[var(--f-card-bg)]">
+        {trio.map((shot) => (
+          <div key={shot.src} className="relative h-full w-full overflow-hidden">
             <img
               src={shot.src}
               alt=""
               width={shot.width}
               height={shot.height}
-              loading="lazy"
+              loading={priority ? 'eager' : 'lazy'}
               decoding="async"
               draggable={false}
               className="h-full w-full select-none object-cover object-top"
             />
           </div>
         ))}
-      </div>
-    );
-  }
-
-  if (project.previewLayout === 'hybrid-iot') {
-    const [phiShot, homeShot, , hardwareShot] = project.screenshots;
-    const screens = [phiShot, homeShot].filter(Boolean);
-    return (
-      <div className="wkc-stage-media grid h-full w-full grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.18fr)] items-center gap-3 p-4 sm:gap-4 sm:p-6">
-        {screens.map((shot, idx) => (
-          <div
-            key={shot.src}
-            className={`relative aspect-[9/19] w-full overflow-hidden rounded-[var(--radius-sm)] bg-[#0a0402] shadow-[0_24px_48px_rgba(10,4,2,0.82)] ${
-              idx === 0 ? '-translate-y-2' : 'translate-y-2 opacity-95'
-            }`}
-          >
-            <img
-              src={shot.src}
-              alt=""
-              width={shot.width}
-              height={shot.height}
-              loading="lazy"
-              decoding="async"
-              draggable={false}
-              className="h-full w-full select-none object-cover object-top"
-            />
-          </div>
-        ))}
-        {hardwareShot && (
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-sm)] bg-[#0a0402] shadow-[0_24px_48px_rgba(10,4,2,0.82)]">
-            <img
-              src={hardwareShot.src}
-              alt=""
-              width={hardwareShot.width}
-              height={hardwareShot.height}
-              loading="lazy"
-              decoding="async"
-              draggable={false}
-              className="h-full w-full select-none object-cover"
-            />
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  if (project.framelessStage) {
-    const primary = project.screenshots[0];
-    return (
-      <div className="wkc-stage-media h-full w-full">
-        <img
-          src={primary.src}
-          alt=""
-          width={primary.width}
-          height={primary.height}
-          loading="eager"
-          decoding="async"
-          draggable={false}
-          className="h-full w-full select-none object-cover object-center"
-        />
       </div>
     );
   }
 
   const primary = project.screenshots[0];
-  const isThreeTwo = primary.width / primary.height < 1.55;
+
   return (
-    <div className="wkc-stage-media flex h-full w-full items-center justify-center p-4 sm:p-6 lg:p-8">
-      <div
-        className={`relative max-h-full w-full max-w-full overflow-hidden rounded-[var(--radius-xs)] bg-[#0a0402] shadow-[0_32px_68px_-14px_rgba(10,4,2,0.88)] ${
-          isThreeTwo ? 'aspect-[3/2]' : 'aspect-[16/10]'
-        }`}
-      >
-        <img
-          src={primary.src}
-          alt=""
-          width={primary.width}
-          height={primary.height}
-          loading="lazy"
-          decoding="async"
-          draggable={false}
-          className="h-full w-full select-none object-contain object-center"
-        />
-      </div>
+    <div className="wkc-stage-media h-full w-full">
+      <img
+        src={primary.src}
+        alt=""
+        width={primary.width}
+        height={primary.height}
+        loading={priority ? 'eager' : 'lazy'}
+        decoding="async"
+        draggable={false}
+        className="h-full w-full select-none object-cover object-center"
+      />
     </div>
   );
 }
@@ -126,11 +65,12 @@ interface ProjectDeckProps {
 }
 
 /**
- * Sticky-stacking split project card deck shared by Selected Projects on Home
- * and Explore More Projects on Project Detail pages.
+ * Sticky-stacking borderless split card deck using flat surfaces, full-bleed
+ * 4:3 hero thumbnails, clean typographic hierarchy, and frosted stage hover cursor.
  */
-export function ProjectDeck({ projects, className = 'mt-7 md:mt-8' }: ProjectDeckProps) {
+export function ProjectDeck({ projects, className = 'mt-8 md:mt-10' }: ProjectDeckProps) {
   const deckRef = useRef<HTMLDivElement>(null);
+  const { navigateToRoute } = useCurtainTransition();
 
   useLayoutEffect(() => {
     const deckEl = deckRef.current;
@@ -154,18 +94,18 @@ export function ProjectDeck({ projects, className = 'mt-7 md:mt-8' }: ProjectDec
           const triggerVars: ScrollTrigger.Vars = {
             trigger: nextCard,
             start: 'top bottom',
-            end: 'top 84px',
+            end: 'top 88px',
             scrub: true,
           };
 
           gsap.to(inner, {
-            scale: 0.93,
+            scale: 0.94,
             ease: 'none',
             scrollTrigger: triggerVars,
           });
 
           gsap.to(dim, {
-            opacity: 0.55,
+            opacity: 0.45,
             ease: 'none',
             scrollTrigger: triggerVars,
           });
@@ -187,56 +127,74 @@ export function ProjectDeck({ projects, className = 'mt-7 md:mt-8' }: ProjectDec
 
   return (
     <div ref={deckRef} className={`wks ${className}`.trim()}>
-      {projects.map((project) => (
-        <article key={project.id} className="wkc">
-          <Link
-            to={`/projects/${project.id}`}
-            aria-label={`View project: ${project.title}`}
-            data-project-cursor="view"
-            className={`wkc-in group${project.framelessStage ? ' wkc-in--frameless' : ''}`}
-          >
-            {/* Left Minimal Editorial Column */}
-            <div className="wkc-tx">
-              <div className="wkc-top">
-                <span>{project.category}</span>
-              </div>
+      {projects.map((project, index) => {
+        const indexLabel = String(index + 1).padStart(2, '0');
+        const visibleTags = project.stack.slice(0, 4);
 
-              <div>
-                <h3 className="wkc-title">{project.title}</h3>
-                <p className="wkc-sec">{project.subtitle}</p>
-                <p className="wkc-desc">{project.summary}</p>
-                <ul className="wkc-tags" aria-label={`${project.title} technology stack`}>
-                  {project.stack.map((tech) => (
-                    <li key={tech}>{tech}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="wkc-bot">
-                <div className="wkc-res">
-                  <span className="wkc-res-label">{project.metricLabel}</span>
-                  <b className="wkc-res-val">{project.metricValue}</b>
+        return (
+          <article key={project.id} data-project-id={project.id} className="wkc">
+            <Link
+              to={`/projects/${project.id}`}
+              aria-label={`View project: ${project.title}`}
+              className="wkc-in group"
+              onClick={(event) => {
+                if (
+                  event.button === 0 &&
+                  !event.metaKey &&
+                  !event.ctrlKey &&
+                  !event.shiftKey &&
+                  !event.altKey
+                ) {
+                  event.preventDefault();
+                  navigateToRoute(`/projects/${project.id}`, project.title);
+                }
+              }}
+            >
+              {/* Left Borderless Editorial Column */}
+              <div className="wkc-tx">
+                <div className="wkc-top">
+                  <span className="wkc-idx tabular-nums">{indexLabel}</span>
+                  <span>{project.category}</span>
                 </div>
 
-                <span className="wkc-touch-cue" aria-hidden="true">
-                  <span>View project</span>
-                  <ArrowDiagonalIcon size={12} />
-                </span>
+                <div>
+                  <h3 className="wkc-title">{project.title}</h3>
+                  <p className="wkc-sec">{project.subtitle}</p>
+                  <p className="wkc-desc">{project.summary}</p>
+                  <ul className="wkc-tags" aria-label={`${project.title} technology stack`}>
+                    {visibleTags.map((tech) => (
+                      <li key={tech}>{tech}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="wkc-bot">
+                  <div className="wkc-res">
+                    <span className="wkc-res-label">{project.metricLabel}</span>
+                    <b className="wkc-res-val">{project.metricValue}</b>
+                  </div>
+                </div>
               </div>
-            </div>
 
-            {/* Right Visual Preview Pane */}
-            <div
-              className={`wkc-img${project.framelessStage ? ' wkc-img--frameless' : ''}`}
-              aria-hidden="true"
-            >
-              <ProjectPreviewStage project={project} />
-            </div>
+              {/* Right Edge-to-Edge Preview (Frosted Cursor Triggered Here Only) */}
+              <div
+                className="wkc-img"
+                data-project-cursor="view"
+                aria-hidden="true"
+                style={
+                  project.previewLayout === 'mobile-trio'
+                    ? undefined
+                    : { aspectRatio: `${project.screenshots[0].width} / ${project.screenshots[0].height}` }
+                }
+              >
+                <ProjectPreviewStage project={project} priority={index < 2} />
+              </div>
 
-            <span className="wkc-dim" aria-hidden="true" />
-          </Link>
-        </article>
-      ))}
+              <span className="wkc-dim" aria-hidden="true" />
+            </Link>
+          </article>
+        );
+      })}
     </div>
   );
 }

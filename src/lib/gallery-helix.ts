@@ -95,15 +95,14 @@ const CARD_FRAG = /* glsl */ `
     vec3 surfaceCol = mix(placeholder, texCol.rgb, uLoaded);
 
     // Subtle atmospheric shading on rear arc + crisp lift on hover
-    float depthShade = mix(0.54, 1.0, vBackFade);
+    float depthShade = mix(0.68, 1.0, vBackFade);
     surfaceCol = surfaceCol * depthShade + vec3(0.016, 0.010, 0.008) * vBackFade;
     surfaceCol += vec3(0.06, 0.028, 0.015) * uHover;
 
-    // 1px hairline border (Hero Cream idle -> Ember 400 on hover)
+    // Subtle Ember 400 hover rim without idle stroke
     float borderRing = smoothstep(-0.02, -0.006, dist) * (1.0 - smoothstep(-0.004, 0.002, dist));
-    vec3 idleBorder = vec3(1.0, 0.878, 0.776) * 0.34;
-    vec3 hotBorder = vec3(0.965, 0.463, 0.141) * 0.92;
-    surfaceCol = mix(surfaceCol, mix(idleBorder, hotBorder, uHover), borderRing);
+    vec3 hotBorder = vec3(0.965, 0.463, 0.141) * 0.88;
+    surfaceCol = mix(surfaceCol, hotBorder, borderRing * uHover);
 
     float alpha = mask * uOpacity * mix(0.58, 1.0, vBackFade);
     gl_FragColor = vec4(surfaceCol, alpha);
@@ -148,7 +147,13 @@ const POST_FRAG = /* glsl */ `
     vec4 c0 = texture2D(tex, uv);
     vec4 c1 = texture2D(tex, clamp(uv + vec2(0.0, smearStep), 0.0, 1.0));
     vec4 c2 = texture2D(tex, clamp(uv - vec2(0.0, smearStep), 0.0, 1.0));
-    return c0 * 0.5 + c1 * 0.25 + c2 * 0.25;
+    float w0 = 0.5 * c0.a;
+    float w1 = 0.25 * c1.a;
+    float w2 = 0.25 * c2.a;
+    float wSum = max(w0 + w1 + w2, 0.0001);
+    vec3 rgb = (c0.rgb * w0 + c1.rgb * w1 + c2.rgb * w2) / wSum;
+    float a = c0.a * 0.5 + c1.a * 0.25 + c2.a * 0.25;
+    return vec4(rgb, a);
   }
 
   void main() {
@@ -177,9 +182,14 @@ const POST_FRAG = /* glsl */ `
     vec4 sB = sampleSmear(tDiffuse, uvB, smearStep);
 
     float outAlpha = clamp((sR.a + sG.a + sB.a) / 3.0, 0.0, 1.0);
-    float tipFade = 1.0 - smoothstep(bandNorm * 0.45, 0.0, dEdge) * 0.82;
+    float tipFade = 1.0 - smoothstep(bandNorm * 0.6, 0.0, dEdge);
+    vec3 rgbOut = vec3(
+      sR.a > 0.001 ? sR.r : sG.r,
+      sG.g,
+      sB.a > 0.001 ? sB.b : sG.b
+    );
 
-    gl_FragColor = vec4(sR.r * tipFade, sG.g * tipFade, sB.b * tipFade, outAlpha * tipFade);
+    gl_FragColor = vec4(rgbOut, outAlpha * tipFade);
   }
 `;
 

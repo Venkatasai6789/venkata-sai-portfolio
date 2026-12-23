@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { CustomEase } from 'gsap/CustomEase';
 import { scrollWindowToTopInstant } from './scroll';
+import { setSmoothScrollPaused } from './smooth-scroll';
 
 export type PreloaderGate = 'dom' | 'fonts' | 'shader' | 'portrait';
 export type PreloaderVisitKind = 'first' | 'repeat' | 'skip';
@@ -149,11 +150,15 @@ export function createReadinessTracker({
 }
 
 /**
- * Locks scroll position to the top via wheel/touch/keyboard capture while the
- * fullscreen preloader is visible without toggling root scrollbar width.
+ * Locks scroll via wheel/touch/keyboard capture while an overlay curtain is active
+ * without toggling root scrollbar width. Defaults to resetting to the top for the
+ * fullscreen preloader; pass `{ resetToTop: false }` for in-page section reveals.
  */
-export function lockPageScroll(): () => void {
-  scrollWindowToTopInstant();
+export function lockPageScroll(options: { resetToTop?: boolean } = {}): () => void {
+  if (options.resetToTop !== false) {
+    scrollWindowToTopInstant();
+  }
+  setSmoothScrollPaused(true);
 
   const onWheelOrTouch = (event: Event) => {
     event.preventDefault();
@@ -177,6 +182,7 @@ export function lockPageScroll(): () => void {
   window.addEventListener('keydown', onKeyDown, { capture: true });
 
   return () => {
+    setSmoothScrollPaused(false);
     window.removeEventListener('wheel', onWheelOrTouch, { capture: true });
     window.removeEventListener('touchmove', onWheelOrTouch, { capture: true });
     window.removeEventListener('keydown', onKeyDown, { capture: true });

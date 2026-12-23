@@ -336,40 +336,34 @@ interface CaseStudyStageFigureProps {
   eager?: boolean;
   delay?: number;
   parallaxStrength?: number;
+  className?: string;
 }
 
 /**
- * Dual-plane Obsidian/Ember media stage with GSAP ScrollTrigger reveal and
- * counter-drifting backdrop + floating foreground parallax. Uncrops desktop &
- * 9:19 portrait captures inside generous stage padding while bleeding hardware
- * photography cleanly edge-to-edge.
+ * Borderless edge-to-edge media showcase with strictly isolated single-concern layers:
+ * 1. containerRef -> one-shot GSAP upward settle (y + opacity only, never scale)
+ * 2. figureDriftRef -> subtle continuous ScrollTrigger vertical drift
+ * 3. img.cs-hover-zoom -> decoupled CSS GPU hover scale (1 -> 1.018) matching Let's Talk card polish
  */
 export function CaseStudyStageFigure({
   shot,
   variant,
-  tone = 'odd',
   eager = false,
   delay = 0,
   parallaxStrength = 1,
+  className = '',
 }: CaseStudyStageFigureProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const figureDriftRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const backdropRef = useRef<HTMLDivElement>(null);
-  const parallaxRef = useRef<HTMLDivElement>(null);
 
   const isPortrait = shot.height > shot.width;
   const isHardwarePhoto = shot.src.includes('hardware');
-  const isFramelessMockup = Boolean(shot.frameless);
-  const isThreeTwo = !isPortrait && shot.width / shot.height < 1.55;
 
   useLayoutEffect(() => {
     const containerEl = containerRef.current;
     const figureDriftEl = figureDriftRef.current;
-    const stageEl = stageRef.current;
-    const backdropEl = backdropRef.current;
-    const targetEl = parallaxRef.current;
-    if (!containerEl || !stageEl || !targetEl) return;
+    if (!containerEl) return;
 
     let cancelled = false;
 
@@ -377,12 +371,11 @@ export function CaseStudyStageFigure({
       const mm = gsap.matchMedia();
 
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        // 1. Mapwhizz-calibrated entrance reveal (y: 24 -> 0, opacity: 0 -> 1, 0.65s ease-out) + gentle scale settle
         if (!eager) {
           gsap.from(containerEl, {
-            y: 24,
+            y: 22,
             opacity: 0,
-            duration: 0.65,
+            duration: 0.62,
             delay,
             ease: 'power3.out',
             clearProps: 'transform,opacity',
@@ -392,120 +385,38 @@ export function CaseStudyStageFigure({
               once: true,
             },
           });
-
-          gsap.from(targetEl, {
-            scale: 1.045,
-            duration: 0.9,
-            delay,
-            ease: 'power3.out',
-            clearProps: 'scale',
-            scrollTrigger: {
-              trigger: containerEl,
-              start: 'top 90%',
-              once: true,
-            },
-          });
         }
+
+        if (!figureDriftEl) return;
 
         const isDesktop = window.matchMedia('(min-width: 768px)').matches;
-
-        // 2. Mapwhizz continuous ScrollTrigger scrub parallax (hero ~50px / body ~32px on desktop, ~0.15x on mobile)
-        if (isFramelessMockup) {
-          const outerTravel = Math.round(
-            (variant === 'hero' || variant === 'wide' ? (isDesktop ? 28 : 5) : isDesktop ? 22 : 4) *
-              parallaxStrength
-          );
-          const isContain = shot.fit === 'contain';
-          const innerTravel = isContain
-            ? 0
-            : isDesktop
-              ? variant === 'hero' || variant === 'wide'
-                ? 10
-                : 7
-              : 2;
-
-          if (figureDriftEl) {
-            gsap.fromTo(
-              figureDriftEl,
-              { y: outerTravel },
-              {
-                y: -outerTravel,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: containerEl,
-                  start: 'top bottom',
-                  end: 'bottom top',
-                  scrub: 0.55,
-                },
-              }
-            );
-          }
-
-          if (innerTravel > 0) {
-            gsap.fromTo(
-              targetEl,
-              { y: -innerTravel },
-              {
-                y: innerTravel,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: stageEl,
-                  start: 'top bottom',
-                  end: 'bottom top',
-                  scrub: 0.55,
-                },
-              }
-            );
-          }
-          return;
-        }
-
         const baseTravel = isHardwarePhoto
           ? isDesktop
-            ? 42
-            : 14
+            ? 24
+            : 5
           : variant === 'hero' || variant === 'wide'
             ? isDesktop
-              ? 34
-              : 12
+              ? 18
+              : 4
             : isDesktop
-              ? 28
-              : 10;
+              ? 14
+              : 3;
         const travel = Math.round(baseTravel * parallaxStrength);
 
-        const scrollTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: stageEl,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 0.65,
-          },
-        });
-
-        if (backdropEl) {
-          scrollTl.fromTo(
-            backdropEl,
-            { y: -Math.round(travel * 0.65), scale: 1.05 },
-            { y: Math.round(travel * 0.65), scale: 0.98, ease: 'none' },
-            0
-          );
-        }
-
-        if (isHardwarePhoto) {
-          scrollTl.fromTo(
-            targetEl,
-            { y: -travel, scale: 1.04 },
-            { y: travel, scale: 1.0, ease: 'none' },
-            0
-          );
-        } else {
-          scrollTl.fromTo(
-            targetEl,
-            { y: travel },
-            { y: -travel, ease: 'none' },
-            0
-          );
-        }
+        gsap.fromTo(
+          figureDriftEl,
+          { y: travel },
+          {
+            y: -travel,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: containerEl,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.6,
+            },
+          }
+        );
       });
     }, containerRef);
 
@@ -519,139 +430,83 @@ export function CaseStudyStageFigure({
       cancelled = true;
       ctx.revert();
     };
-  }, [delay, eager, isFramelessMockup, isHardwarePhoto, parallaxStrength, shot.src, variant]);
+  }, [delay, eager, isHardwarePhoto, parallaxStrength, shot.src, variant]);
 
-  if (isFramelessMockup) {
-    const isContain = shot.fit === 'contain';
-    return (
-      <div ref={containerRef}>
-        <div ref={figureDriftRef} className="will-change-transform">
-          <figure className="m-0">
-            <div
-              ref={stageRef}
-              className="cs-stage group relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-md)] bg-[#04090c]"
-              style={{
-                boxShadow: 'var(--project-card-shadow)',
-                ...(shot.stageBackground ? { background: shot.stageBackground } : undefined),
-              }}
-            >
-              <div
-                ref={parallaxRef}
-                className={`${isContain ? 'h-full' : '-mt-[1.4%] h-[102.8%]'} w-full will-change-transform`}
-              >
-                <img
-                  src={shot.src}
-                  alt={shot.alt}
-                  width={shot.width}
-                  height={shot.height}
-                  loading={eager ? 'eager' : 'lazy'}
-                  decoding={eager ? 'sync' : 'async'}
-                  className={`h-full w-full select-none ${
-                    isContain ? 'object-contain' : 'object-cover'
-                  } object-center transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-[1.02]`}
-                />
-              </div>
-            </div>
-
-            {shot.caption && (
-              <figcaption className="mt-3.5 px-0.5 text-[0.9375rem] leading-snug text-[var(--project-ink-muted)] md:text-[1rem]">
-                {shot.caption}
-              </figcaption>
-            )}
-          </figure>
-        </div>
-      </div>
-    );
-  }
-
-  const stageBg = tone === 'even' ? 'var(--project-stage-bg-even)' : 'var(--project-stage-bg-odd)';
+  const ratio = `${shot.width} / ${shot.height}`;
 
   return (
-    <div ref={containerRef}>
-      <figure className="m-0">
-        <div
-          ref={stageRef}
-          className={`cs-stage group relative overflow-hidden rounded-[var(--radius-md)] ${
-            variant === 'hero' || variant === 'wide'
-              ? isHardwarePhoto
-                ? 'aspect-[4/3] md:aspect-[16/9]'
-                : 'px-4 py-8 sm:px-8 sm:py-12 md:px-12 md:py-14'
-              : 'px-4 py-7 sm:px-6 sm:py-10 md:px-8 md:py-11'
-          }`}
-          style={{
-            backgroundColor: 'var(--project-stage-base)',
-            boxShadow: 'var(--project-card-shadow)',
-          }}
-        >
-          {/* Plane 1: Counter-drifting Ember Radial Glow */}
+    <div ref={containerRef} className={className}>
+      <div ref={figureDriftRef} className="will-change-transform">
+        <figure className="m-0">
           <div
-            ref={backdropRef}
-            aria-hidden="true"
-            className="pointer-events-none absolute -inset-[16%] will-change-transform"
-            style={{ backgroundImage: stageBg }}
-          />
+            ref={stageRef}
+            style={{ aspectRatio: isHardwarePhoto && variant !== 'pair' ? '16 / 9' : ratio }}
+            className={`cs-stage relative w-full overflow-hidden ${
+              isPortrait && variant !== 'pair' ? 'mx-auto max-w-[540px]' : ''
+            }`}
+          >
+            <img
+              src={shot.src}
+              alt={shot.alt}
+              width={shot.width}
+              height={shot.height}
+              loading={eager ? 'eager' : 'lazy'}
+              decoding={eager ? 'sync' : 'async'}
+              className={`cs-hover-zoom h-full w-full select-none object-cover ${
+                isPortrait ? 'object-top' : 'object-center'
+              }`}
+            />
+          </div>
 
-          {/* Plane 2: Floating Media Surface */}
-          {isHardwarePhoto ? (
-            <div ref={parallaxRef} className="relative -mt-[8%] h-[116%] w-full will-change-transform">
-              <img
-                src={shot.src}
-                alt={shot.alt}
-                width={shot.width}
-                height={shot.height}
-                loading={eager ? 'eager' : 'lazy'}
-                decoding={eager ? 'sync' : 'async'}
-                className="h-full w-full select-none object-cover object-center transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-[1.02]"
-              />
-            </div>
-          ) : isPortrait ? (
-            <div className="relative flex w-full items-center justify-center py-2 sm:py-3">
-              <div
-                ref={parallaxRef}
-                className={`relative aspect-[9/19] overflow-hidden rounded-[var(--radius-md)] bg-[#0a0402] shadow-[0_28px_60px_rgba(10,4,2,0.9)] will-change-transform ${
-                  variant === 'hero' || variant === 'wide'
-                    ? 'w-[min(270px,68%)] sm:w-[min(305px,44%)]'
-                    : 'w-[min(248px,74%)] sm:w-[min(265px,62%)]'
-                }`}
-              >
-                <img
-                  src={shot.src}
-                  alt={shot.alt}
-                  width={shot.width}
-                  height={shot.height}
-                  loading={eager ? 'eager' : 'lazy'}
-                  decoding={eager ? 'sync' : 'async'}
-                  className="h-full w-full select-none object-cover object-top"
-                />
-              </div>
-            </div>
-          ) : (
-            <div ref={parallaxRef} className="relative w-full will-change-transform">
-              <div
-                className={`mx-auto w-full overflow-hidden rounded-[var(--radius-xs)] bg-[#0a0402] shadow-[0_28px_64px_-12px_rgba(10,4,2,0.9)] transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-[1.01] ${
-                  isThreeTwo ? 'aspect-[3/2]' : 'aspect-[16/10]'
-                }`}
-              >
-                <img
-                  src={shot.src}
-                  alt={shot.alt}
-                  width={shot.width}
-                  height={shot.height}
-                  loading={eager ? 'eager' : 'lazy'}
-                  decoding={eager ? 'sync' : 'async'}
-                  className="h-full w-full select-none object-contain object-center"
-                />
-              </div>
-            </div>
+          {shot.caption && (
+            <figcaption className="mt-3.5 px-0.5 text-[0.9375rem] leading-snug text-[var(--f-fg2)] md:text-[1rem]">
+              {shot.caption}
+            </figcaption>
           )}
-        </div>
-
-        {shot.caption && (
-          <figcaption className="mt-3.5 px-0.5 text-[0.9375rem] leading-snug text-[var(--project-ink-muted)] md:text-[1rem]">
-            {shot.caption}
-          </figcaption>
-        )}
-      </figure>
+        </figure>
+      </div>
     </div>
+  );
+}
+
+interface CaseStudyMobileTrioHeroProps {
+  shots: readonly ProjectScreenshot[];
+  eager?: boolean;
+}
+
+/**
+ * Flush 3-column mobile showcase used on portrait-trio projects (MARGAURA) so all
+ * three portrait screens align edge-to-edge inside a clean landscape stage without outer frames.
+ */
+export function CaseStudyMobileTrioHero({ shots, eager = true }: CaseStudyMobileTrioHeroProps) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const trio = shots.slice(0, 3);
+
+  return (
+    <figure className="m-0">
+      <div
+        ref={stageRef}
+        className="cs-stage grid aspect-[4/3] w-full grid-cols-3 gap-[2px] overflow-hidden bg-[var(--f-bg)] md:aspect-[16/10]"
+      >
+        {trio.map((shot) => (
+          <div key={shot.src} className="relative h-full w-full overflow-hidden">
+            <img
+              src={shot.src}
+              alt={shot.alt}
+              width={shot.width}
+              height={shot.height}
+              loading={eager ? 'eager' : 'lazy'}
+              decoding={eager ? 'sync' : 'async'}
+              className="cs-hover-zoom h-full w-full select-none object-cover object-top"
+            />
+          </div>
+        ))}
+      </div>
+      {trio[0]?.caption && (
+        <figcaption className="mt-3.5 px-0.5 text-[0.9375rem] leading-snug text-[var(--f-fg2)] md:text-[1rem]">
+          Multi-modal safety routes, intercity hazard corridors, and semantic haptic diagnostics
+        </figcaption>
+      )}
+    </figure>
   );
 }

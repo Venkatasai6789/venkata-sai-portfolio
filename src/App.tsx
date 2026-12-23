@@ -1,10 +1,12 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { clearPreloaderPendingGuard } from './lib/preloader-readiness';
-import { scrollWindowToTopInstant } from './lib/scroll';
+import { scrollToTarget, scrollWindowToTopInstant } from './lib/scroll';
+import { mountSmoothScroll } from './lib/smooth-scroll';
+import { CurtainTransitionProvider } from './components/CurtainTransitionProvider';
+import { PageTransitionCurtain } from './components/PageTransitionCurtain';
 import { PORTFOLIO } from './data/portfolio';
 import { ContactPage } from './pages/ContactPage';
-import { ExperienceDetailPage } from './pages/ExperienceDetailPage';
 import { HomePage } from './pages/HomePage';
 import { ProjectDetailPage } from './pages/ProjectDetailPage';
 
@@ -26,15 +28,6 @@ function resolveDocumentTitle(rawPathname: string): string {
       : 'Project not found — Venkata Sai';
   }
 
-  if (pathname === '/experience' || pathname.startsWith('/experience/')) {
-    const expId = pathname === '/experience' ? '' : pathname.slice('/experience/'.length);
-    const items = PORTFOLIO.experienceAchievements;
-    const item = expId ? items.find((entry) => entry.id === expId) : items[0];
-    return item
-      ? `${item.title} — Venkata Sai`
-      : 'Experience not found — Venkata Sai';
-  }
-
   return DEFAULT_DOCUMENT_TITLE;
 }
 
@@ -53,8 +46,9 @@ function ScrollManager() {
 
   useLayoutEffect(() => {
     if (
-      pathname === '/' &&
-      document.documentElement.dataset.preloaderActive === '1'
+      document.documentElement.dataset.curtainActive === '1' ||
+      (pathname === '/' &&
+        document.documentElement.dataset.preloaderActive === '1')
     ) {
       return;
     }
@@ -65,7 +59,7 @@ function ScrollManager() {
       const frame = requestAnimationFrame(() => {
         const el = document.getElementById(targetId);
         if (el) {
-          el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+          scrollToTarget(el, reducedMotion);
         }
       });
       return () => cancelAnimationFrame(frame);
@@ -101,25 +95,31 @@ function PortfolioRoutes() {
     !hasNavigatedRef.current;
 
   return (
-    <Routes>
-      <Route path="/" element={<HomePage allowPreloader={allowHomePreloader} />} />
-      <Route path="/contact" element={<ContactPage />} />
-      <Route path="/projects/:id" element={<ProjectDetailPage />} />
-      <Route path="/experience" element={<ExperienceDetailPage />} />
-      <Route path="/experience/:id" element={<ExperienceDetailPage />} />
-    </Routes>
+    <PageTransitionCurtain>
+      <Routes>
+        <Route path="/" element={<HomePage allowPreloader={allowHomePreloader} />} />
+        <Route path="/contact" element={<ContactPage />} />
+        <Route path="/projects/:id" element={<ProjectDetailPage />} />
+      </Routes>
+    </PageTransitionCurtain>
   );
 }
 
 export function App() {
+  useEffect(() => {
+    return mountSmoothScroll();
+  }, []);
+
   return (
     <BrowserRouter>
-      <DocumentTitleManager />
-      <ScrollManager />
-      <a href="#main-content" className="skip-link">
-        Skip to content
-      </a>
-      <PortfolioRoutes />
+      <CurtainTransitionProvider>
+        <DocumentTitleManager />
+        <ScrollManager />
+        <a href="#main-content" className="skip-link">
+          Skip to content
+        </a>
+        <PortfolioRoutes />
+      </CurtainTransitionProvider>
     </BrowserRouter>
   );
 }

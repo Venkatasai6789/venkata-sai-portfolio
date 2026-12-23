@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { type MouseEvent, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PORTFOLIO } from '../data/portfolio';
+import { useCurtainTransition } from './CurtainTransitionProvider';
+import { KineticCharacters } from './KineticNavLink';
 import {
   ArrowDiagonalIcon,
   ArrowDownShaftIcon,
@@ -9,6 +11,7 @@ import {
 } from './ArrowDiagonalIcon';
 
 export type KineticArrowDirection = 'ne' | 'down';
+export type KineticLabelVariant = 'roll' | 'characters';
 
 interface KineticArrowTileProps {
   direction?: KineticArrowDirection;
@@ -51,8 +54,22 @@ export function KineticArrowTile({
   );
 }
 
-/** Dual-layer masked label that rolls cleanly upward on hover and keyboard focus. */
-function KineticButtonLabel({ label }: { label: string }) {
+/** Dual-layer masked label supporting block roll or per-character kinetic wave on hover/focus. */
+function KineticButtonLabel({
+  label,
+  variant = 'roll',
+}: {
+  label: string;
+  variant?: KineticLabelVariant;
+}) {
+  if (variant === 'characters') {
+    return (
+      <span className="cta-char-stage">
+        <KineticCharacters label={label} />
+      </span>
+    );
+  }
+
   return (
     <span className="cta-label-stage">
       <span className="cta-label-out">{label}</span>
@@ -65,6 +82,7 @@ function KineticButtonLabel({ label }: { label: string }) {
 
 interface LetsTalkActionButtonProps {
   label: string;
+  labelVariant?: KineticLabelVariant;
   direction?: KineticArrowDirection;
   size?: 'compact' | 'default' | 'lg';
   to?: string;
@@ -81,6 +99,7 @@ interface LetsTalkActionButtonProps {
 /** Shared obsidian CTA button matching the Let's Talk card palette and white square arrow tile. */
 export function LetsTalkActionButton({
   label,
+  labelVariant = 'roll',
   direction = 'ne',
   size = 'default',
   to,
@@ -95,6 +114,7 @@ export function LetsTalkActionButton({
 }: LetsTalkActionButtonProps) {
   const [downloadConfirmed, setDownloadConfirmed] = useState(false);
   const confirmTimerRef = useRef<number | null>(null);
+  const { navigateToRoute, navigateToProjectCard } = useCurtainTransition();
 
   useEffect(() => {
     return () => {
@@ -104,7 +124,7 @@ export function LetsTalkActionButton({
     };
   }, []);
 
-  const handleActionClick = () => {
+  const handleActionClick = (event?: MouseEvent<HTMLElement>) => {
     if (download) {
       setDownloadConfirmed(true);
       if (confirmTimerRef.current !== null) {
@@ -116,6 +136,31 @@ export function LetsTalkActionButton({
       }, 1400);
     }
     onClick?.();
+
+    if (
+      to &&
+      event &&
+      event.button === 0 &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.shiftKey &&
+      !event.altKey
+    ) {
+      if (to === '/contact') {
+        event.preventDefault();
+        navigateToRoute('/contact', 'Contact');
+      } else if (to === '/#projects') {
+        event.preventDefault();
+        navigateToProjectCard();
+      } else if (to.startsWith('/projects/')) {
+        const projectId = to.slice('/projects/'.length);
+        const match = PORTFOLIO.featuredProjects.find((p) => p.id === projectId);
+        if (match) {
+          event.preventDefault();
+          navigateToRoute(to, match.title);
+        }
+      }
+    }
   };
 
   const sizeClass =
@@ -129,7 +174,7 @@ export function LetsTalkActionButton({
 
   const content = (
     <>
-      <KineticButtonLabel label={label} />
+      <KineticButtonLabel label={label} variant={labelVariant} />
       <KineticArrowTile
         direction={direction}
         confirmed={downloadConfirmed}
@@ -182,11 +227,25 @@ export function LetsTalkActionButton({
 
 /** Elevated obsidian Let's Talk card featuring portrait, role summary, and white square arrow tile. */
 export function LetsTalkCard({ className = '' }: { className?: string }) {
+  const { navigateToRoute } = useCurtainTransition();
+
   return (
     <Link
       to={PORTFOLIO.letsTalkCard.href}
       aria-label="Let's Talk — Navigate to Contact page"
       className={`contact-card ${className}`.trim()}
+      onClick={(event) => {
+        if (
+          event.button === 0 &&
+          !event.metaKey &&
+          !event.ctrlKey &&
+          !event.shiftKey &&
+          !event.altKey
+        ) {
+          event.preventDefault();
+          navigateToRoute(PORTFOLIO.letsTalkCard.href, 'Contact');
+        }
+      }}
     >
       <div className="contact-card-avatar">
         <img
@@ -201,7 +260,10 @@ export function LetsTalkCard({ className = '' }: { className?: string }) {
 
       <div className="min-w-0 flex-1 pr-1">
         <p className="text-[0.78rem] font-normal leading-snug text-white/70">
-          <KineticButtonLabel label={PORTFOLIO.letsTalkCard.eyebrow} />
+          <KineticButtonLabel
+            label={PORTFOLIO.letsTalkCard.eyebrow}
+            variant="characters"
+          />
         </p>
         <p
           translate="no"

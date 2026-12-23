@@ -46,8 +46,24 @@ export function AboutSection() {
       const mm = gsap.matchMedia();
 
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        // 1. Oxnod t-5bd2acbe scroll-scrubbed opacity reveal, adapted to word-by-word pacing
+        // 1. Scroll-scrubbed word revelation + subtle Hero-Scarlet f-face circular portrait settle
         const wordEls = gsap.utils.toArray<HTMLElement>('.about-reveal-word', statementEl);
+        const faceBadgeEl = statementEl.querySelector<HTMLElement>('.f-face');
+        if (faceBadgeEl) {
+          gsap.from(faceBadgeEl, {
+            scale: 0.84,
+            opacity: 0.35,
+            duration: 0.8,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: statementEl,
+              start: 'top 90%',
+              end: 'top 52%',
+              scrub: 1.2,
+            },
+          });
+        }
         if (wordEls.length > 0) {
           gsap.from(wordEls, {
             opacity: 0.2,
@@ -146,18 +162,19 @@ export function AboutSection() {
     <section
       ref={sectionRef}
       id="about"
+      data-tone-section="light"
       aria-labelledby="about-heading"
       className="about-section section-anchor mx-auto max-w-[1440px] px-[var(--hero-padding-x)] pt-24 pb-24 md:pt-32 md:pb-32"
     >
       {/* Borderless Editorial Heading */}
       <h2
         id="about-heading"
-        className="text-[clamp(1.25rem,1.8vw,1.625rem)] font-semibold tracking-[-0.025em] text-[var(--about-eyebrow-ink)]"
+        className="text-[clamp(1.125rem,1.4vw,1.375rem)] font-semibold tracking-[-0.02em] text-[var(--about-eyebrow-ink)]"
       >
         About
       </h2>
 
-      {/* Asymmetric Statement Row: left negative space + right-aligned large Oxnod-scale Archivo statement */}
+      {/* Asymmetric Statement Row: left negative space + right-aligned large Archivo statement with f-face circular Hero Scarlet badge */}
       <div className="mt-8 grid grid-cols-1 gap-8 md:mt-10 md:grid-cols-[minmax(0,0.28fr)_minmax(0,1fr)]">
         <div className="hidden md:block" aria-hidden="true" />
         <div>
@@ -165,8 +182,25 @@ export function AboutSection() {
             ref={statementRef}
             className="max-w-[1020px] text-[clamp(1.875rem,3.45vw,3.125rem)] font-medium leading-[1.15] tracking-[-0.03em] text-[var(--about-statement-ink)]"
           >
-            <span className="sr-only">{PORTFOLIO.aboutSummary}</span>
+            <span className="sr-only">
+              Venkata Sai — {PORTFOLIO.aboutSummary}
+            </span>
             <span aria-hidden="true">
+              <span className="about-reveal-word">Venkata</span>{' '}
+              <span className="about-reveal-word">Sai</span>
+              <span className="f-face">
+                <img
+                  src="/assets/about-face-badge.png"
+                  alt=""
+                  width={512}
+                  height={512}
+                  loading="lazy"
+                  decoding="async"
+                  draggable={false}
+                  className="f-face__img"
+                />
+              </span>
+              <span className="about-reveal-word">—</span>{' '}
               {ABOUT_WORDS.map((word, index) => (
                 <Fragment key={`${word}-${index}`}>
                   <span className="about-reveal-word">{word}</span>

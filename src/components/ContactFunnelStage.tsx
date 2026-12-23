@@ -1,7 +1,16 @@
-import { type FormEvent, type KeyboardEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  type FormEvent,
+  type KeyboardEvent,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import gsap from 'gsap';
 import { PORTFOLIO } from '../data/portfolio';
-import { ArrowDiagonalIcon } from './ArrowDiagonalIcon';
+import { KineticCharacters } from './KineticNavLink';
 import { LetsTalkActionButton } from './LetsTalkCard';
 
 export interface FunnelFormState {
@@ -24,6 +33,7 @@ interface StepConfig {
   spellCheck: boolean;
   enterKeyHint: 'next' | 'send';
   ctaLabel: string;
+  hintText: string;
   quickOptions?: readonly string[];
 }
 
@@ -39,6 +49,7 @@ const STEPS: readonly StepConfig[] = [
     spellCheck: true,
     enterKeyHint: 'next',
     ctaLabel: 'Okay, next',
+    hintText: 'Press Enter ↵ to continue',
   },
   {
     id: 'focus',
@@ -54,6 +65,7 @@ const STEPS: readonly StepConfig[] = [
     spellCheck: true,
     enterKeyHint: 'next',
     ctaLabel: 'Okay, next',
+    hintText: 'Press Enter ↵ to continue',
     quickOptions: [
       'AI / LLM Internship',
       'Backend / Full-Stack',
@@ -66,12 +78,13 @@ const STEPS: readonly StepConfig[] = [
     label: 'Email Address',
     headlineTop: () => 'Where should I reply?',
     headlineSub: 'Best email to reach you.',
-    placeholder: 'your email',
+    placeholder: 'name@company.com',
     inputType: 'email',
     autoComplete: 'email',
     spellCheck: false,
     enterKeyHint: 'next',
     ctaLabel: 'Okay, next',
+    hintText: 'Press Enter ↵ to continue',
   },
   {
     id: 'brief',
@@ -84,6 +97,7 @@ const STEPS: readonly StepConfig[] = [
     spellCheck: true,
     enterKeyHint: 'send',
     ctaLabel: 'Submit',
+    hintText: 'Enter ↵ to send · Shift + Enter for new line',
   },
 ];
 
@@ -116,18 +130,18 @@ function StepBadgeIcon({ stepId }: { stepId: StepId }) {
     case 'name':
       return (
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <circle cx="12" cy="8.5" r="3.75" fill="currentColor" />
+          <circle cx="12" cy="8.5" r="3.6" fill="currentColor" />
           <path
-            d="M5 19.25C5 15.9 8.134 13.75 12 13.75C15.866 13.75 19 15.9 19 19.25"
+            d="M5.25 19.15C5.25 15.95 8.27 13.85 12 13.85C15.73 13.85 18.75 15.95 18.75 19.15"
             stroke="currentColor"
-            strokeWidth="2.4"
+            strokeWidth="2.2"
             strokeLinecap="round"
           />
         </svg>
       );
     case 'focus':
       return (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path
             d="M12 3.25L14.35 9.65L20.75 12L14.35 14.35L12 20.75L9.65 14.35L3.25 12L9.65 9.65L12 3.25Z"
             fill="currentColor"
@@ -136,7 +150,7 @@ function StepBadgeIcon({ stepId }: { stepId: StepId }) {
       );
     case 'email':
       return (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <rect
             x="3.5"
             y="5.75"
@@ -144,12 +158,12 @@ function StepBadgeIcon({ stepId }: { stepId: StepId }) {
             height="12.5"
             rx="2.5"
             stroke="currentColor"
-            strokeWidth="2.1"
+            strokeWidth="2"
           />
           <path
             d="M4.5 7.25L12 12.75L19.5 7.25"
             stroke="currentColor"
-            strokeWidth="2.1"
+            strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -157,11 +171,11 @@ function StepBadgeIcon({ stepId }: { stepId: StepId }) {
       );
     case 'brief':
       return (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path
             d="M4.5 6.5C4.5 5.395 5.395 4.5 6.5 4.5H17.5C18.605 4.5 19.5 5.395 19.5 6.5V14.5C19.5 15.605 18.605 16.5 17.5 16.5H9.5L5.25 19.75V16.5H6.5C5.395 16.5 4.5 15.605 4.5 14.5V6.5Z"
             stroke="currentColor"
-            strokeWidth="2.1"
+            strokeWidth="2"
             strokeLinejoin="round"
           />
         </svg>
@@ -200,7 +214,7 @@ export function ContactFunnelStage({ onSubmittedChange }: ContactFunnelStageProp
   const currentValue = form[activeStep.id];
   const hasTyped = currentValue.trim().length > 0;
   const hasAnyDraft = Boolean(
-    form.name.trim() || form.focus.trim() || form.email.trim() || form.brief.trim()
+    form.name.trim() || form.focus.trim() || form.email.trim() || form.brief.trim(),
   );
 
   // Build mailto payload from sanitized trimmed entries
@@ -211,7 +225,7 @@ export function ContactFunnelStage({ onSubmittedChange }: ContactFunnelStageProp
     const trimmedBrief = form.brief.trim();
 
     const subject = encodeURIComponent(
-      `Portfolio Inquiry [${trimmedFocus || 'Contact'}] from ${trimmedName || 'Visitor'}`
+      `Portfolio Inquiry [${trimmedFocus || 'Contact'}] from ${trimmedName || 'Visitor'}`,
     );
     const rawBody = [
       `Name: ${trimmedName}`,
@@ -226,6 +240,44 @@ export function ContactFunnelStage({ onSubmittedChange }: ContactFunnelStageProp
       plainSummaryText: `To: ${PORTFOLIO.contact.email}\n${rawBody}`,
     };
   }, [form.brief, form.email, form.focus, form.name]);
+
+  // Responsive auto-height measurement for multi-line brief textarea
+  const syncBriefTextareaHeight = useCallback(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    const maxPx = Math.min(240, Math.max(132, Math.round(window.innerHeight * 0.3)));
+    el.style.height = 'auto';
+    const nextHeight = Math.min(el.scrollHeight, maxPx);
+    el.style.height = `${nextHeight}px`;
+    el.style.overflowY = el.scrollHeight > maxPx ? 'auto' : 'hidden';
+  }, []);
+
+  useLayoutEffect(() => {
+    if (activeStep.id !== 'brief' || isSubmitted) return;
+    syncBriefTextareaHeight();
+
+    const el = textareaRef.current;
+    if (!el) return;
+
+    const handleResize = () => syncBriefTextareaHeight();
+    window.addEventListener('resize', handleResize);
+    const observer =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => syncBriefTextareaHeight())
+        : null;
+    observer?.observe(el);
+
+    let cancelled = false;
+    document.fonts?.ready.then(() => {
+      if (!cancelled) syncBriefTextareaHeight();
+    });
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('resize', handleResize);
+      observer?.disconnect();
+    };
+  }, [activeStep.id, form.brief, isSubmitted, syncBriefTextareaHeight]);
 
   // Warn only when unsaved edits exist before final submission
   useEffect(() => {
@@ -246,31 +298,40 @@ export function ContactFunnelStage({ onSubmittedChange }: ContactFunnelStageProp
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-        tl.from('[data-funnel-line]', {
-          y: 22,
+        tl.from('[data-funnel-counter]', {
+          y: 8,
           opacity: 0,
-          filter: 'blur(8px)',
-          duration: 0.7,
-          stagger: 0.08,
-          clearProps: 'transform,opacity,filter',
-        }).from(
-          '[data-funnel-field]',
-          {
-            y: 16,
-            opacity: 0,
-            filter: 'blur(6px)',
-            duration: 0.62,
-            clearProps: 'transform,opacity,filter',
-          },
-          0.14
-        );
+          duration: 0.44,
+          clearProps: 'transform,opacity',
+        })
+          .from(
+            '[data-funnel-line]',
+            {
+              y: 18,
+              opacity: 0,
+              duration: 0.62,
+              stagger: 0.07,
+              clearProps: 'transform,opacity',
+            },
+            0.05,
+          )
+          .from(
+            '[data-funnel-field]',
+            {
+              y: 14,
+              opacity: 0,
+              duration: 0.56,
+              clearProps: 'transform,opacity',
+            },
+            0.14,
+          );
       });
     }, stageRef);
 
     return () => ctx.revert();
   }, [isSubmitted]);
 
-  // GSAP headline focus-blur when typing vs crisp when resting
+  // Gentle headline softening when typing to keep focus on the active input
   useEffect(() => {
     const headingEl = headingRef.current;
     if (!headingEl || isSubmitted) return;
@@ -278,7 +339,7 @@ export function ContactFunnelStage({ onSubmittedChange }: ContactFunnelStageProp
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion) {
       gsap.to(headingEl, {
-        opacity: hasTyped ? 0.45 : 1,
+        opacity: hasTyped ? 0.55 : 1,
         duration: 0.2,
         overwrite: 'auto',
       });
@@ -286,17 +347,17 @@ export function ContactFunnelStage({ onSubmittedChange }: ContactFunnelStageProp
     }
 
     gsap.to(headingEl, {
-      filter: hasTyped ? 'blur(10px)' : 'blur(0px)',
-      opacity: hasTyped ? 0.22 : 1,
-      y: hasTyped ? -8 : 0,
-      scale: hasTyped ? 0.985 : 1,
-      duration: 0.44,
+      filter: hasTyped ? 'blur(3.5px)' : 'blur(0px)',
+      opacity: hasTyped ? 0.34 : 1,
+      y: hasTyped ? -6 : 0,
+      scale: hasTyped ? 0.99 : 1,
+      duration: 0.4,
       ease: 'power3.out',
       overwrite: 'auto',
     });
   }, [hasTyped, isSubmitted]);
 
-  // GSAP step-change cross-blur & CTA smooth reveal
+  // Smooth step-change transition
   useLayoutEffect(() => {
     const fieldEl = stepFieldWrapRef.current;
     if (!fieldEl || isSubmitted || !hasNavigatedStepRef.current) return;
@@ -306,45 +367,39 @@ export function ContactFunnelStage({ onSubmittedChange }: ContactFunnelStageProp
     const ctx = gsap.context(() => {
       gsap.fromTo(
         fieldEl,
-        { opacity: 0, filter: 'blur(10px)', y: 12, scale: 0.985 },
+        { opacity: 0, y: 12 },
         {
           opacity: 1,
-          filter: 'blur(0px)',
           y: 0,
-          scale: 1,
-          duration: 0.42,
+          duration: 0.38,
           ease: 'power3.out',
-          clearProps: 'transform,opacity,filter',
-        }
+          clearProps: 'transform,opacity',
+        },
       );
     }, stepFieldWrapRef);
 
     return () => ctx.revert();
   }, [isSubmitted, stepIndex]);
 
-  // GSAP CTA pill reveal
+  // Smooth CTA reveal inside reserved height slot (zero layout shift)
   useEffect(() => {
     const ctaEl = ctaRef.current;
     if (!ctaEl || isSubmitted) return;
-    if (!hasTyped) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      gsap.set(ctaEl, { opacity: hasTyped ? 1 : 0, y: 0 });
+      return;
+    }
 
-    gsap.fromTo(
-      ctaEl,
-      { opacity: 0, y: 10, scale: 0.94, filter: 'blur(5px)' },
-      {
-        opacity: 1,
-        y: 0,
-        scale: 1,
-        filter: 'blur(0px)',
-        duration: 0.34,
-        ease: 'power3.out',
-        clearProps: 'transform,filter',
-      }
-    );
+    gsap.to(ctaEl, {
+      opacity: hasTyped ? 1 : 0,
+      y: hasTyped ? 0 : 8,
+      duration: hasTyped ? 0.3 : 0.18,
+      ease: 'power3.out',
+      overwrite: 'auto',
+    });
   }, [hasTyped, isSubmitted, stepIndex]);
 
-  // GSAP Submission Accepted choreography
+  // Submission Accepted entrance
   useLayoutEffect(() => {
     const acceptedEl = acceptedRef.current;
     if (!isSubmitted || !acceptedEl) return;
@@ -355,43 +410,33 @@ export function ContactFunnelStage({ onSubmittedChange }: ContactFunnelStageProp
         const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
         tl.from('[data-accept-badge]', {
-          scale: 0.72,
+          scale: 0.78,
           opacity: 0,
-          filter: 'blur(8px)',
-          duration: 0.48,
+          duration: 0.44,
           ease: 'back.out(1.6)',
-          clearProps: 'transform,opacity,filter',
+          clearProps: 'transform,opacity',
         })
-          .fromTo(
+          .from(
             '[data-accept-sweep]',
             {
+              y: 16,
               opacity: 0,
-              filter: 'blur(12px)',
-              clipPath: 'inset(0 100% 0 0)',
-              x: -8,
+              duration: 0.56,
+              stagger: 0.08,
+              clearProps: 'transform,opacity',
             },
-            {
-              opacity: 1,
-              filter: 'blur(0px)',
-              clipPath: 'inset(0 0% 0 0)',
-              x: 0,
-              duration: 0.68,
-              stagger: 0.12,
-              clearProps: 'transform,opacity,filter,clipPath',
-            },
-            0.1
+            0.08,
           )
           .from(
             '[data-accept-card]',
             {
-              y: 18,
+              y: 16,
               opacity: 0,
-              filter: 'blur(6px)',
-              duration: 0.52,
+              duration: 0.5,
               stagger: 0.08,
-              clearProps: 'transform,opacity,filter',
+              clearProps: 'transform,opacity',
             },
-            0.28
+            0.22,
           );
       });
     }, acceptedRef);
@@ -399,7 +444,7 @@ export function ContactFunnelStage({ onSubmittedChange }: ContactFunnelStageProp
     return () => ctx.revert();
   }, [isSubmitted]);
 
-  // Move focus cleanly to the incoming input after user-triggered step progression on desktop
+  // Move focus cleanly to incoming input after user-triggered step progression on desktop
   useEffect(() => {
     advancingFromStepRef.current = null;
     if (isSubmitted || !hasNavigatedStepRef.current) return;
@@ -424,7 +469,7 @@ export function ContactFunnelStage({ onSubmittedChange }: ContactFunnelStageProp
     }
   };
 
-  const transitionStepWithBlur = (nextIdx: number) => {
+  const transitionStep = (nextIdx: number) => {
     const fieldEl = stepFieldWrapRef.current;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     hasNavigatedStepRef.current = true;
@@ -438,7 +483,6 @@ export function ContactFunnelStage({ onSubmittedChange }: ContactFunnelStageProp
     gsap.killTweensOf(fieldEl);
     gsap.to(fieldEl, {
       opacity: 0,
-      filter: 'blur(10px)',
       y: -10,
       duration: 0.16,
       ease: 'power2.in',
@@ -466,11 +510,10 @@ export function ContactFunnelStage({ onSubmittedChange }: ContactFunnelStageProp
     setErrorMessage('');
 
     if (stepIndex < STEPS.length - 1) {
-      transitionStepWithBlur(stepIndex + 1);
+      transitionStep(stepIndex + 1);
       return;
     }
 
-    // Final step submission: reveal editorial confirmation card with email dispatch & copy actions
     const stageEl = stageRef.current;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!stageEl || reducedMotion) {
@@ -482,9 +525,8 @@ export function ContactFunnelStage({ onSubmittedChange }: ContactFunnelStageProp
     gsap.killTweensOf(stageEl);
     gsap.to(stageEl, {
       opacity: 0,
-      filter: 'blur(10px)',
       y: -12,
-      duration: 0.22,
+      duration: 0.2,
       ease: 'power2.in',
       onComplete: () => {
         setIsSubmitted(true);
@@ -558,14 +600,14 @@ export function ContactFunnelStage({ onSubmittedChange }: ContactFunnelStageProp
         ref={acceptedRef}
         aria-live="polite"
         aria-labelledby="submission-accepted-heading"
-        className="mx-auto flex w-full max-w-[580px] flex-col items-center px-2 py-6 text-center"
+        className="mx-auto flex w-full max-w-[580px] flex-col items-center px-1 py-4 text-center"
       >
         <div
           data-accept-badge
           aria-hidden="true"
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#0A0808] shadow-[0_0_40px_rgba(224,68,18,0.36)]"
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--prim-hero-espresso)] text-[var(--prim-hero-alabaster)]"
         >
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
             <path
               d="M5.5 12.5L10 17L18.5 8"
               stroke="currentColor"
@@ -578,68 +620,72 @@ export function ContactFunnelStage({ onSubmittedChange }: ContactFunnelStageProp
 
         <h1
           id="submission-accepted-heading"
-          className="mt-6 text-[clamp(2rem,4.5vw,3.35rem)] leading-[1.04] tracking-[-0.035em] text-balance"
+          className="mt-6 text-[clamp(2.1rem,4.6vw,3.5rem)] leading-[1.03] tracking-[-0.038em] text-balance"
         >
-          <span data-accept-sweep className="block font-bold text-white">
+          <span data-accept-sweep className="block font-bold text-[var(--prim-hero-espresso)]">
             Submission
           </span>
-          <span data-accept-sweep className="block font-medium text-[var(--about-eyebrow-ink)]">
+          <span data-accept-sweep className="block font-medium text-[var(--funnel-heading-secondary)]">
             accepted.
           </span>
         </h1>
 
         <p
           data-accept-card
-          className="mt-4 max-w-[44ch] text-[0.96875rem] leading-relaxed text-[var(--project-ink-body)] text-balance"
+          className="mt-4 max-w-[44ch] text-[0.96875rem] leading-relaxed text-[var(--f-fg2)] text-balance"
         >
-          Your inquiry is prepared — send it directly to {PORTFOLIO.contact.email} or copy below.
+          Your inquiry is ready — send it directly to {PORTFOLIO.contact.email} or copy below.
         </p>
 
-        {/* Elevated Obsidian Summary Card matching Portfolio Case Study & Hero Surfaces */}
+        {/* Flat Borderless White Summary Card on Light Alabaster */}
         <div
           data-accept-card
-          className="mt-7 w-full rounded-[var(--radius-md)] border border-white/12 bg-[#0D0B0B]/92 p-5 text-left shadow-[var(--contact-card-shadow)] backdrop-blur-md sm:p-6"
+          className="mt-8 w-full rounded-[var(--radius-md)] bg-[var(--prim-hero-card)] p-6 text-left sm:p-7"
         >
-          <dl className="divide-y divide-white/10">
+          <dl className="divide-y divide-[rgba(22,13,11,0.09)]">
             {summaryRows.map((row) => (
               <div
                 key={row.key}
-                className="grid grid-cols-[76px_minmax(0,1fr)] items-baseline gap-4 py-3 first:pt-0 last:pb-0 text-[0.9rem]"
+                className="grid grid-cols-[72px_minmax(0,1fr)] items-baseline gap-4 py-3.5 first:pt-0 last:pb-0 text-[0.9375rem]"
               >
-                <dt className="text-[0.75rem] font-medium uppercase tracking-[0.12em] text-[var(--about-eyebrow-ink)]">
+                <dt className="text-[0.75rem] font-medium uppercase tracking-[0.12em] text-[var(--f-fg3)]">
                   {row.key}
                 </dt>
-                <dd className="min-w-0 break-words font-medium leading-snug text-white">
+                <dd className="min-w-0 whitespace-pre-wrap break-words font-medium leading-snug text-[var(--prim-hero-espresso)]">
                   {row.value}
                 </dd>
               </div>
             ))}
           </dl>
 
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5">
-            <div className="flex flex-wrap items-center gap-2.5">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[rgba(22,13,11,0.09)] pt-5">
+            <div className="flex flex-wrap items-center gap-3">
               <LetsTalkActionButton
                 href={mailtoHref}
                 label="Send via Email"
+                ariaLabel="Send via Email"
+                labelVariant="characters"
                 direction="ne"
                 size="default"
               />
 
               <button
                 type="button"
+                aria-label={copied ? 'Copied' : 'Copy Message'}
                 onClick={handleCopyInquiry}
-                className="press-tactile inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[var(--radius-xs)] border border-white/16 bg-[var(--surface-elevated-hover)] px-4 text-[0.875rem] font-semibold text-white transition-colors duration-200 hover:border-white/32 hover:bg-[#211917]"
+                className="chr-hover funnel-stone-btn press-tactile inline-flex min-h-[46px] cursor-pointer items-center justify-center px-5 text-[0.875rem] font-semibold tracking-[-0.015em]"
               >
-                <span>{copied ? 'Copied' : 'Copy Message'}</span>
+                <KineticCharacters label={copied ? 'Copied' : 'Copy Message'} />
               </button>
             </div>
 
             <button
               type="button"
+              aria-label="New message"
               onClick={handleReset}
-              className="press-tactile inline-flex min-h-[44px] cursor-pointer items-center px-2 text-[0.84375rem] font-medium text-[var(--about-eyebrow-ink)] transition-colors duration-200 hover:text-white"
+              className="chr-hover funnel-kinetic-btn inline-flex min-h-[44px] cursor-pointer items-center px-1 text-[0.875rem] font-medium tracking-[-0.01em]"
             >
-              New message
+              <KineticCharacters label="New message" />
             </button>
           </div>
         </div>
@@ -654,11 +700,20 @@ export function ContactFunnelStage({ onSubmittedChange }: ContactFunnelStageProp
       aria-labelledby="funnel-step-heading"
       className="mx-auto flex w-full max-w-[820px] flex-col items-center text-center"
     >
-      {/* Two-Line Display Headline — Blurs & Dims While Typing to Center Focus on Input */}
+      {/* Quiet Tabular Step Counter */}
+      <p
+        data-funnel-counter
+        aria-label={`Step ${stepIndex + 1} of ${STEPS.length}`}
+        className="mb-4 text-[0.75rem] font-medium tracking-[0.16em] text-[rgba(22,13,11,0.44)] tabular-nums"
+      >
+        {String(stepIndex + 1).padStart(2, '0')} / {String(STEPS.length).padStart(2, '0')}
+      </p>
+
+      {/* Two-Line Editorial Display Headline */}
       <h1
         ref={headingRef}
         id="funnel-step-heading"
-        className="text-[clamp(1.85rem,3.9vw,3.35rem)] leading-[1.06] tracking-[-0.035em] text-balance will-change-[transform,opacity,filter]"
+        className="text-[clamp(2rem,4.5vw,3.65rem)] leading-[1.04] tracking-[-0.038em] text-balance will-change-[transform,opacity,filter]"
       >
         <span data-funnel-line className="block font-bold text-[var(--funnel-heading-primary)]">
           {activeStep.headlineTop(form)}
@@ -668,106 +723,95 @@ export function ContactFunnelStage({ onSubmittedChange }: ContactFunnelStageProp
         </span>
       </h1>
 
-      {/* Centered Single-Field Interactive Form */}
+      {/* Minimal Borderless Interactive Form */}
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="mt-6 flex w-full flex-col items-center sm:mt-8"
+        className="mt-8 flex w-full flex-col items-center sm:mt-10"
       >
         <div
           ref={stepFieldWrapRef}
           data-funnel-field
           key={activeStep.id}
-          className="flex w-full flex-col items-center will-change-[transform,opacity,filter]"
+          className="flex w-full flex-col items-center will-change-[transform,opacity]"
         >
           <label htmlFor={`funnel-input-${activeStep.id}`} className="sr-only">
             {activeStep.label}
           </label>
 
-          {/* Auto-centering inline badge + size={1} grid-hug input/textarea */}
-          <div className="flex max-w-full items-center justify-center gap-3 px-2 sm:gap-4">
-            <span
-              aria-hidden="true"
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-[background-color,color,box-shadow] duration-300 sm:h-12 sm:w-12 ${
-                hasTyped
-                  ? 'bg-[var(--funnel-icon-active-bg)] text-[var(--funnel-icon-active-ink)] shadow-[0_0_28px_rgba(246,118,36,0.28)]'
-                  : 'bg-[var(--funnel-icon-idle-bg)] text-[var(--funnel-icon-idle-ink)]'
-              }`}
+          {activeStep.id === 'brief' ? (
+            /* Refined Borderless Flat Surface + Responsive Auto-Growing Multi-Line Textarea */
+            <div className="funnel-field-surface flex w-full max-w-[600px] cursor-text items-start gap-3.5 px-4 py-3.5 sm:gap-4 sm:px-5 sm:py-4">
+              <span
+                aria-hidden="true"
+                className={`funnel-field-icon mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors duration-250 sm:h-10 sm:w-10 ${
+                  hasTyped
+                    ? 'bg-[var(--funnel-icon-active-bg)] text-[var(--funnel-icon-active-ink)]'
+                    : 'bg-[rgba(22,13,11,0.06)] text-[var(--funnel-icon-idle-ink)]'
+                }`}
+              >
+                <StepBadgeIcon stepId={activeStep.id} />
+              </span>
+
+              <textarea
+                ref={textareaRef}
+                id={`funnel-input-${activeStep.id}`}
+                name={activeStep.id}
+                rows={1}
+                autoComplete={activeStep.autoComplete}
+                spellCheck={activeStep.spellCheck}
+                enterKeyHint={activeStep.enterKeyHint}
+                aria-invalid={Boolean(errorMessage)}
+                aria-describedby={errorMessage ? 'funnel-field-error' : undefined}
+                value={currentValue}
+                onChange={(event) => updateCurrentValue(event.target.value)}
+                onKeyDown={handleTextareaKeyDown}
+                placeholder={activeStep.placeholder}
+                className="funnel-field-control funnel-textarea w-full min-w-0 flex-1 resize-none border-0 bg-transparent px-0 py-1 text-left text-[clamp(1.0625rem,1.65vw,1.3125rem)] font-semibold leading-[1.52] tracking-[-0.015em] text-[var(--prim-hero-espresso)] caret-[var(--prim-hero-espresso)] break-words sm:py-1.5"
+              />
+            </div>
+          ) : (
+            /* Refined Borderless Flat Surface Input for Name / Focus / Email */
+            <div
+              onClick={() => inputRef.current?.focus()}
+              className="funnel-field-surface flex w-full max-w-[540px] cursor-text items-center gap-3.5 px-4 py-3 sm:gap-4 sm:px-5 sm:py-3.5"
             >
-              <StepBadgeIcon stepId={activeStep.id} />
-            </span>
+              <span
+                aria-hidden="true"
+                className={`funnel-field-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors duration-250 sm:h-10 sm:w-10 ${
+                  hasTyped
+                    ? 'bg-[var(--funnel-icon-active-bg)] text-[var(--funnel-icon-active-ink)]'
+                    : 'bg-[rgba(22,13,11,0.06)] text-[var(--funnel-icon-idle-ink)]'
+                }`}
+              >
+                <StepBadgeIcon stepId={activeStep.id} />
+              </span>
 
-            {activeStep.id === 'brief' ? (
-              <div className="inline-grid max-w-[min(80vw,680px)] items-center">
-                <span
-                  aria-hidden="true"
-                  className="invisible col-start-1 row-start-1 min-w-[8ch] whitespace-pre-wrap break-words pr-1 text-left text-[clamp(1.25rem,2.7vw,2.2rem)] font-semibold leading-[1.22] tracking-[-0.025em]"
-                >
-                  {(currentValue || activeStep.placeholder) + '\u00A0'}
-                </span>
+              <input
+                ref={inputRef}
+                id={`funnel-input-${activeStep.id}`}
+                name={activeStep.id}
+                type={activeStep.inputType}
+                autoComplete={activeStep.autoComplete}
+                spellCheck={activeStep.spellCheck}
+                enterKeyHint={activeStep.enterKeyHint}
+                aria-invalid={Boolean(errorMessage)}
+                aria-describedby={errorMessage ? 'funnel-field-error' : undefined}
+                value={currentValue}
+                onChange={(event) => updateCurrentValue(event.target.value)}
+                onKeyDown={handleInputKeyDown}
+                placeholder={activeStep.placeholder}
+                className="funnel-field-control w-full min-w-0 flex-1 border-0 bg-transparent px-0 py-1 text-left text-[clamp(1.1875rem,1.9vw,1.5rem)] font-semibold leading-[1.3] tracking-[-0.02em] text-[var(--prim-hero-espresso)] caret-[var(--prim-hero-espresso)]"
+              />
+            </div>
+          )}
 
-                <textarea
-                  ref={textareaRef}
-                  id={`funnel-input-${activeStep.id}`}
-                  name={activeStep.id}
-                  rows={1}
-                  cols={1}
-                  autoComplete={activeStep.autoComplete}
-                  spellCheck={activeStep.spellCheck}
-                  enterKeyHint={activeStep.enterKeyHint}
-                  aria-invalid={Boolean(errorMessage)}
-                  aria-describedby={errorMessage ? 'funnel-field-error' : undefined}
-                  value={currentValue}
-                  onChange={(event) => updateCurrentValue(event.target.value)}
-                  onKeyDown={handleTextareaKeyDown}
-                  placeholder={activeStep.placeholder}
-                  className="col-start-1 row-start-1 w-full min-w-0 resize-none overflow-hidden border-0 bg-transparent p-0 text-left text-[clamp(1.25rem,2.7vw,2.2rem)] font-semibold leading-[1.22] tracking-[-0.025em] text-white caret-[var(--prim-ember-400)] placeholder:text-[var(--funnel-input-placeholder)] focus:outline-none"
-                />
-              </div>
-            ) : (
-              <div className="inline-grid max-w-[min(78vw,680px)] items-center">
-                <span
-                  aria-hidden="true"
-                  className={`invisible col-start-1 row-start-1 whitespace-pre pr-1 font-semibold leading-[1.15] tracking-[-0.03em] ${
-                    currentValue.length > 22
-                      ? 'text-[clamp(1.35rem,3.2vw,2.6rem)]'
-                      : 'text-[clamp(1.65rem,4.1vw,3.35rem)]'
-                  }`}
-                >
-                  {currentValue || activeStep.placeholder}
-                </span>
-
-                <input
-                  ref={inputRef}
-                  id={`funnel-input-${activeStep.id}`}
-                  name={activeStep.id}
-                  type={activeStep.inputType}
-                  size={1}
-                  autoComplete={activeStep.autoComplete}
-                  spellCheck={activeStep.spellCheck}
-                  enterKeyHint={activeStep.enterKeyHint}
-                  aria-invalid={Boolean(errorMessage)}
-                  aria-describedby={errorMessage ? 'funnel-field-error' : undefined}
-                  value={currentValue}
-                  onChange={(event) => updateCurrentValue(event.target.value)}
-                  onKeyDown={handleInputKeyDown}
-                  placeholder={activeStep.placeholder}
-                  className={`col-start-1 row-start-1 w-full min-w-0 border-0 bg-transparent p-0 font-semibold leading-[1.15] tracking-[-0.03em] text-white caret-[var(--prim-ember-400)] placeholder:text-[var(--funnel-input-placeholder)] focus:outline-none ${
-                    currentValue.length > 22
-                      ? 'text-[clamp(1.35rem,3.2vw,2.6rem)]'
-                      : 'text-[clamp(1.65rem,4.1vw,3.35rem)]'
-                  }`}
-                />
-              </div>
-            )}
-          </div>
-
-          {/* Optional Quick-Pick Chips on Inquiry Focus step */}
+          {/* Borderless Flat Stone Quick-Pick Options on Inquiry Focus Step */}
           {activeStep.quickOptions && (
             <div
               role="group"
               aria-label="Suggested inquiry focus options"
-              className="mt-5 flex flex-wrap items-center justify-center gap-2"
+              className="mt-6 flex flex-wrap items-center justify-center gap-2"
             >
               {activeStep.quickOptions.map((option) => {
                 const isSelected = currentValue.trim() === option;
@@ -777,10 +821,10 @@ export function ContactFunnelStage({ onSubmittedChange }: ContactFunnelStageProp
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => handleChipSelect(option)}
-                    className={`press-tactile inline-flex min-h-[40px] cursor-pointer items-center rounded-full border px-3.5 text-[0.8125rem] font-medium transition-colors duration-200 ${
+                    className={`press-tactile inline-flex min-h-[40px] cursor-pointer items-center rounded-[var(--radius-sm)] border-0 px-4 text-[0.84375rem] font-medium transition-colors duration-200 ${
                       isSelected
-                        ? 'border-[var(--prim-ember-400)] bg-[var(--funnel-chip-bg-hover)] text-white'
-                        : 'border-[var(--funnel-chip-border)] bg-[var(--funnel-chip-bg)] text-[var(--about-eyebrow-ink)] hover:border-white/30 hover:text-white'
+                        ? 'bg-[var(--funnel-chip-selected-bg)] text-[var(--funnel-chip-selected-ink)]'
+                        : 'bg-[var(--funnel-chip-bg)] text-[var(--prim-hero-espresso)] hover:bg-[var(--funnel-chip-bg-hover)]'
                     }`}
                   >
                     {option}
@@ -796,56 +840,61 @@ export function ContactFunnelStage({ onSubmittedChange }: ContactFunnelStageProp
           <p
             id="funnel-field-error"
             role="alert"
-            className="mt-3 text-[0.875rem] font-medium text-[var(--prim-ember-400)]"
+            className="mt-4 text-[0.875rem] font-medium text-[var(--funnel-error-ink)]"
           >
             {errorMessage}
           </p>
         )}
 
-        {/* Progressive CTA Pill Reveal ("Okay, next" / "Submit") */}
-        {hasTyped && (
-          <div ref={ctaRef} className="mt-5 flex flex-col items-center gap-2.5 p-1">
-            <div className="flex flex-wrap items-center justify-center gap-3">
+        {/* Reserved Action Slot — Eliminates Vertical Layout Jump When Typing Begins */}
+        <div className="relative mt-7 flex min-h-[82px] w-full flex-col items-center justify-start">
+          <div
+            ref={ctaRef}
+            inert={!hasTyped || undefined}
+            className={`flex flex-col items-center gap-2.5 ${
+              hasTyped ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
+            }`}
+            aria-hidden={!hasTyped || undefined}
+          >
+            <div className="flex flex-wrap items-center justify-center gap-4">
               {stepIndex > 0 && (
                 <button
                   type="button"
-                  onClick={() => transitionStepWithBlur(stepIndex - 1)}
-                  className="press-tactile inline-flex min-h-[44px] cursor-pointer items-center rounded-full border border-white/12 bg-transparent px-4 text-[0.875rem] font-medium text-[var(--about-eyebrow-ink)] transition-colors duration-200 hover:border-white/28 hover:text-white"
+                  aria-label="Back"
+                  onClick={() => transitionStep(stepIndex - 1)}
+                  className="chr-hover funnel-kinetic-btn inline-flex min-h-[46px] cursor-pointer items-center px-2 text-[0.9375rem] font-medium tracking-[-0.01em]"
                 >
-                  &larr; Back
+                  <KineticCharacters label="← Back" />
                 </button>
               )}
 
-              <button
+              <LetsTalkActionButton
                 type="submit"
-                className="press-tactile group inline-flex min-h-[46px] cursor-pointer items-center gap-3 rounded-full border border-[var(--funnel-pill-border)] bg-[var(--funnel-pill-bg)] py-1.5 pl-5 pr-1.5 text-[0.9375rem] font-semibold tracking-[-0.01em] text-white shadow-[var(--contact-card-shadow)] transition-[background-color,border-color,transform] duration-200 hover:border-[var(--funnel-pill-border-hover)] hover:bg-[var(--funnel-pill-bg-hover)]"
-              >
-                <span>{activeStep.ctaLabel}</span>
-                <span
-                  aria-hidden="true"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-[var(--ink-on-light)] transition-transform duration-200 group-hover:scale-105"
-                >
-                  <ArrowDiagonalIcon size={14} />
-                </span>
-              </button>
+                label={activeStep.ctaLabel}
+                labelVariant="characters"
+                direction="ne"
+                size="default"
+                ariaLabel={activeStep.ctaLabel}
+              />
             </div>
 
-            <span className="text-[0.75rem] font-medium text-[var(--about-eyebrow-ink)]/85">
-              Press Enter &crarr; to continue
+            <span className="text-[0.75rem] font-medium text-[rgba(22,13,11,0.48)]">
+              {activeStep.hintText}
             </span>
           </div>
-        )}
 
-        {/* Always-accessible Back action when empty on step > 0 */}
-        {!hasTyped && stepIndex > 0 && (
-          <button
-            type="button"
-            onClick={() => transitionStepWithBlur(stepIndex - 1)}
-            className="press-tactile mt-5 inline-flex min-h-[44px] cursor-pointer items-center rounded-full border border-white/10 px-4 text-[0.8125rem] font-medium text-[var(--about-eyebrow-ink)] transition-colors duration-200 hover:border-white/25 hover:text-white"
-          >
-            &larr; Back
-          </button>
-        )}
+          {/* Always-Accessible Back Control While Empty on Steps > 0 */}
+          {!hasTyped && stepIndex > 0 && (
+            <button
+              type="button"
+              aria-label="Back"
+              onClick={() => transitionStep(stepIndex - 1)}
+              className="chr-hover funnel-kinetic-btn absolute top-0 left-1/2 inline-flex min-h-[44px] -translate-x-1/2 cursor-pointer items-center px-2 text-[0.9375rem] font-medium tracking-[-0.01em]"
+            >
+              <KineticCharacters label="← Back" />
+            </button>
+          )}
+        </div>
       </form>
     </section>
   );

@@ -7,8 +7,8 @@ import {
   registerMelonEases,
 } from '../lib/preloader-readiness';
 import { initWavyHero } from '../lib/wavy-hero.js';
-import { HeroHeader } from './HeroHeader';
 import { LetsTalkActionButton, LetsTalkCard } from './LetsTalkCard';
+import { SteppedScrollWipe } from './SteppedScrollWipe';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -33,7 +33,6 @@ export function HeroSection({
   const cardScrollRef = useRef<HTMLDivElement>(null);
   const cardPointerRef = useRef<HTMLDivElement>(null);
   const bottomScrollRef = useRef<HTMLDivElement>(null);
-  const heroBgRef = useRef<HTMLDivElement>(null);
 
   const onGateSignalRef = useRef(onGateSignal);
   onGateSignalRef.current = onGateSignal;
@@ -232,26 +231,7 @@ export function HeroSection({
         }
       );
 
-      // Oxnod hero-exit 5-column stepped scroll wipe (desktop >= 992px, locked to Obsidian surface)
-      mm.add('(min-width: 992px) and (prefers-reduced-motion: no-preference)', () => {
-        const heroBg = heroBgRef.current;
-        if (!heroBg) return;
-
-        const q = gsap.utils.selector(heroBg);
-        const heroExitTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: heroBg,
-            start: 'clamp(top bottom)',
-            end: 'clamp(top top)',
-            scrub: 1,
-          },
-        });
-
-        heroExitTl
-          .to(q('[data-item-1]'), { height: '20rem', duration: 1, ease: 'none' }, 0)
-          .to(q('[data-item-2]'), { height: '30rem', duration: 1, ease: 'none' }, 0)
-          .to(q('[data-item-3]'), { height: '45rem', duration: 1, ease: 'none' }, 0);
-      });
+      // Oxnod hero-exit 5-column stepped scroll wipe is handled by <SteppedScrollWipe />
     }, heroRef);
 
     return () => ctx.revert();
@@ -274,9 +254,6 @@ export function HeroSection({
         } else {
           gsap.set('.hero-depth-char', { yPercent: 112, opacity: 0 });
           gsap.set(portraitImgRef.current, { y: 44, scale: 1.045, opacity: 0 });
-          gsap.set('[data-hero-brand]', { y: -10, opacity: 0 });
-          gsap.set('[data-hero-nav-item]', { yPercent: 115, opacity: 0 });
-          gsap.set('[data-hero-nav-cta]', { y: -10, opacity: 0 });
           gsap.set('[data-hero-rule]', {
             scaleX: 0,
             transformOrigin: 'left center',
@@ -363,37 +340,6 @@ export function HeroSection({
               clearProps: 'transform,opacity',
             },
             0.06
-          )
-          .to(
-            '[data-hero-brand]',
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.55,
-              clearProps: 'transform,opacity',
-            },
-            0.08
-          )
-          .to(
-            '[data-hero-nav-item]',
-            {
-              yPercent: 0,
-              opacity: 1,
-              duration: 0.65,
-              stagger: 0.045,
-              clearProps: 'transform,opacity',
-            },
-            0.1
-          )
-          .to(
-            '[data-hero-nav-cta]',
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.55,
-              clearProps: 'transform,opacity',
-            },
-            0.14
           )
           .to(
             '[data-hero-rule]',
@@ -549,15 +495,14 @@ export function HeroSection({
   return (
     <section
       ref={heroRef}
+      id="hero"
+      data-tone-section="dark"
       aria-label="Introduction"
       data-hero-state={gateMode}
       style={{ position: 'relative', overflow: 'hidden' }}
       className="hero-viewport flex min-h-[100svh] flex-col"
     >
-      {/* Layer 0 is prepended directly by unaltered wavy-hero.js at zIndex: 0 */}
-
-      {/* Layer 1: Subtle edge/bottom vignette protecting ink legibility */}
-      <div className="hero-vignette" aria-hidden="true" />
+      {/* Layer 0 is prepended directly by unaltered wavy-hero.js at zIndex: 0 (edge shading in shader) */}
 
       {/* Layer 2: Giant translucent depth display wordmark behind portrait head, nudged down 10px with equal character spacing */}
       <div
@@ -596,10 +541,8 @@ export function HeroSection({
         </div>
       </div>
 
-      {/* Layer 4: Foreground navigation, top-left role statement, symmetrically bottom-right aligned Let's Talk card, bottom-left name & bottom-center CTA */}
-      <div className="relative z-20 mx-auto flex min-h-[100svh] w-full max-w-[1640px] flex-1 flex-col justify-between px-[var(--hero-padding-x)]">
-        <HeroHeader />
-
+      {/* Layer 4: Foreground role statement cleanly cleared below fixed HeroHeader + Let's Talk card + Wordmark */}
+      <div className="relative z-20 mx-auto flex min-h-[100svh] w-full max-w-[1640px] flex-1 flex-col justify-between px-[var(--hero-padding-x)] pt-[calc(var(--hero-padding-y)+56px)]">
         {/* Middle Editorial Band: Minimal left-top role copy (desktop Let's Talk card positioned symmetrically on Layer 4) */}
         <div className="mb-auto mt-[4.5rem] grid grid-cols-1 items-center gap-6 py-1 sm:mt-14 md:my-0 md:flex-1 md:grid-cols-1 md:items-start md:py-0">
           {/* Left Minimalist Role Copy */}
@@ -654,6 +597,7 @@ export function HeroSection({
               href={PORTFOLIO.resume.href}
               download={PORTFOLIO.resume.fileName}
               label={PORTFOLIO.resume.label}
+              labelVariant="characters"
               direction="down"
               size="lg"
             />
@@ -669,13 +613,7 @@ export function HeroSection({
       </div>
 
       {/* Oxnod Hero-Exit 5-Column Stepped Scroll Wipe (locked to portfolio Obsidian surface) */}
-      <div ref={heroBgRef} className="hero-bg" aria-hidden="true">
-        <div data-item-1="" className="bg-item" />
-        <div data-item-2="" className="bg-item" />
-        <div data-item-3="" className="bg-item" />
-        <div data-item-2="" className="bg-item" />
-        <div data-item-1="" className="bg-item" />
-      </div>
+      <SteppedScrollWipe />
     </section>
   );
 }
