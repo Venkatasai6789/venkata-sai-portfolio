@@ -85,7 +85,7 @@ export function AboutSection() {
         gsap.from(statementEl, {
           y: 18,
           opacity: 0.25,
-          duration: 0.65,
+          duration: 0.95,
           ease: 'power2.out',
           clearProps: 'transform,opacity',
           scrollTrigger: {

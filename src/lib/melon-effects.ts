@@ -234,7 +234,7 @@ export function runLiquidHeadingReveal(
         if (!entries.some((e) => e.isIntersecting)) return;
         observer.disconnect();
         tween = runMelonTween({
-          duration: 0.42,
+          duration: 0.72,
           ease: 'ui',
           onUpdate: (p) => {
             heading.style.opacity = p.toFixed(3);

@@ -120,7 +120,7 @@ export function ScrubbedOverviewStatement({
         gsap.from(el, {
           y: 16,
           opacity: 0.25,
-          duration: 0.6,
+          duration: 0.9,
           ease: 'power2.out',
           clearProps: 'transform,opacity',
           scrollTrigger: {

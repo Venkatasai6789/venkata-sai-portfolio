@@ -10,9 +10,9 @@ gsap.registerPlugin(ScrollTrigger);
  * and OKLab color palette shifts breathe cleanly.
  */
 const MELON_SCROLL_CONFIG = {
-  lerp: 0.068,
-  wheelMultiplier: 0.54,
-  touchMultiplier: 0.9,
+  lerp: 0.045,
+  wheelMultiplier: 0.36,
+  touchMultiplier: 0.65,
   smoothWheel: true,
   autoRaf: false,
 } as const;
@@ -56,7 +56,7 @@ export function scrollToTargetSmooth(
         : target.getBoundingClientRect().top + currentY;
     const distance = Math.abs(targetY - currentY);
     const glideDuration =
-      options.duration ?? Math.min(2.25, Math.max(1.3, 1.15 + distance / 6500));
+      options.duration ?? Math.min(2.8, Math.max(1.6, 1.35 + distance / 4800));
 
     activeLenis.scrollTo(target, {
       immediate,
