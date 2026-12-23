@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { clearPreloaderPendingGuard } from './lib/preloader-readiness';
 import { scrollToTarget, scrollWindowToTopInstant } from './lib/scroll';
 import { mountSmoothScroll } from './lib/smooth-scroll';
+import { mountVersionUpdater } from './lib/version-updater';
 import { CurtainTransitionProvider } from './components/CurtainTransitionProvider';
 import { PageTransitionCurtain } from './components/PageTransitionCurtain';
 import { PORTFOLIO } from './data/portfolio';
@@ -107,7 +108,12 @@ function PortfolioRoutes() {
 
 export function App() {
   useEffect(() => {
-    return mountSmoothScroll();
+    const unmountVersion = mountVersionUpdater();
+    const unmountScroll = mountSmoothScroll();
+    return () => {
+      unmountVersion();
+      unmountScroll();
+    };
   }, []);
 
   return (

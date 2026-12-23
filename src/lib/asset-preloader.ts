@@ -229,7 +229,7 @@ export function scheduleDeferredAssetPrefetch(): void {
     if (!connection?.saveData) {
       fetch('/assets/Cinematic_Red-Orange_Glow_Wavy.mp4', {
         priority: 'low',
-        cache: 'force-cache',
+        cache: 'no-cache',
       }).catch(() => {
         // Ignore network abort / cache errors for non-critical video warm-up.
       });
