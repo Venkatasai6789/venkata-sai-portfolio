@@ -450,7 +450,7 @@ export function CaseStudyStageFigure({
               alt={shot.alt}
               width={shot.width}
               height={shot.height}
-              loading={eager ? 'eager' : 'lazy'}
+              loading="eager"
               decoding={eager ? 'sync' : 'async'}
               className={`cs-hover-zoom h-full w-full select-none object-cover ${
                 isPortrait ? 'object-top' : 'object-center'
@@ -495,7 +495,7 @@ export function CaseStudyMobileTrioHero({ shots, eager = true }: CaseStudyMobile
               alt={shot.alt}
               width={shot.width}
               height={shot.height}
-              loading={eager ? 'eager' : 'lazy'}
+              loading="eager"
               decoding={eager ? 'sync' : 'async'}
               className="cs-hover-zoom h-full w-full select-none object-cover object-top"
             />

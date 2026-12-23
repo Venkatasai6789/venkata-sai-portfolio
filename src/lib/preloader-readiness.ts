@@ -3,12 +3,20 @@ import { CustomEase } from 'gsap/CustomEase';
 import { scrollWindowToTopInstant } from './scroll';
 import { setSmoothScrollPaused } from './smooth-scroll';
 
-export type PreloaderGate = 'dom' | 'fonts' | 'shader' | 'portrait';
+export type PreloaderGate =
+  | 'dom'
+  | 'fonts'
+  | 'shader'
+  | 'portrait'
+  | 'animations';
 export type PreloaderVisitKind = 'first' | 'repeat' | 'skip';
 
 export interface GateSnapshot {
   progress: number;
   gates: Record<PreloaderGate, boolean>;
+  assetsLoaded: number;
+  assetsTotal: number;
+  assetsReady: boolean;
   allReady: boolean;
   timedOut: boolean;
 }
@@ -16,11 +24,14 @@ export interface GateSnapshot {
 const PRELOADER_SESSION_KEY = 'vs_preloader_seen';
 
 const GATE_WEIGHTS: Record<PreloaderGate, number> = {
-  dom: 0.1,
-  fonts: 0.25,
-  shader: 0.3,
-  portrait: 0.35,
+  dom: 0.05,
+  fonts: 0.1,
+  shader: 0.15,
+  portrait: 0.1,
+  animations: 0.1,
 };
+
+const ASSETS_WEIGHT = 0.5;
 
 const SCROLL_LOCK_KEYS = new Set([
   ' ',
@@ -84,17 +95,19 @@ export function clearPreloaderPendingGuard(): void {
 }
 
 /**
- * Tracks weighted readiness across DOM, Archivo webfonts, WavyHero WebGL2
- * first-frame draw, and portrait image decode with a 3000ms hard ceiling.
+ * Tracks real weighted readiness across DOM, Archivo webfonts, WavyHero WebGL2
+ * first-frame draw, hero portrait decode, animation module chunks, and every
+ * HomePage/Gallery image decode with a generous safety ceiling.
  */
 export function createReadinessTracker({
   onUpdate,
-  timeoutMs = 3000,
+  timeoutMs = 20000,
 }: {
   onUpdate: (snapshot: GateSnapshot) => void;
   timeoutMs?: number;
 }): {
   report: (gate: PreloaderGate) => void;
+  reportAssetProgress: (loaded: number, total: number, done?: boolean) => void;
   destroy: () => void;
 } {
   const gates: Record<PreloaderGate, boolean> = {
@@ -102,23 +115,42 @@ export function createReadinessTracker({
     fonts: false,
     shader: false,
     portrait: false,
+    animations: false,
   };
+  let assetsLoaded = 0;
+  let assetsTotal = 0;
+  let assetsReady = false;
   let timedOut = false;
   let destroyed = false;
 
   const emit = () => {
     if (destroyed) return;
+    const gateProgress = (Object.keys(GATE_WEIGHTS) as PreloaderGate[]).reduce(
+      (sum, key) => sum + (gates[key] ? GATE_WEIGHTS[key] : 0),
+      0
+    );
+    const assetRatio = assetsReady
+      ? 1
+      : assetsTotal > 0
+        ? Math.min(1, Math.max(0, assetsLoaded / assetsTotal))
+        : 0;
     const progress = timedOut
       ? 1
-      : (Object.keys(GATE_WEIGHTS) as PreloaderGate[]).reduce(
-          (sum, key) => sum + (gates[key] ? GATE_WEIGHTS[key] : 0),
-          0
-        );
+      : gateProgress + assetRatio * ASSETS_WEIGHT;
     const allReady =
-      timedOut || (gates.dom && gates.fonts && gates.shader && gates.portrait);
+      timedOut ||
+      (gates.dom &&
+        gates.fonts &&
+        gates.shader &&
+        gates.portrait &&
+        gates.animations &&
+        assetsReady);
     onUpdate({
       progress: Math.min(1, Math.max(0, progress)),
       gates: { ...gates },
+      assetsLoaded,
+      assetsTotal,
+      assetsReady,
       allReady,
       timedOut,
     });
@@ -130,6 +162,16 @@ export function createReadinessTracker({
     emit();
   };
 
+  const reportAssetProgress = (loaded: number, total: number, done = false) => {
+    if (destroyed) return;
+    assetsLoaded = Math.max(assetsLoaded, loaded);
+    assetsTotal = Math.max(assetsTotal, total);
+    if (done || (assetsTotal > 0 && assetsLoaded >= assetsTotal)) {
+      assetsReady = true;
+    }
+    emit();
+  };
+
   const watchdogId = window.setTimeout(() => {
     if (destroyed) return;
     timedOut = true;
@@ -137,11 +179,14 @@ export function createReadinessTracker({
     gates.fonts = true;
     gates.shader = true;
     gates.portrait = true;
+    gates.animations = true;
+    assetsReady = true;
     emit();
   }, timeoutMs);
 
   return {
     report,
+    reportAssetProgress,
     destroy() {
       destroyed = true;
       window.clearTimeout(watchdogId);

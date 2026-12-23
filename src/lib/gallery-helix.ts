@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { GalleryItem } from '../data/portfolio';
+import { getDecodedImage } from './asset-preloader';
 
 export interface GalleryHoverInfo {
   item: GalleryItem | null;
@@ -371,27 +372,41 @@ export function createGalleryHelixController(
     };
     slots.push(slot);
 
-    textureLoader.load(
-      item.image.src,
-      (tex) => {
-        if (destroyed) {
-          tex.dispose();
-          return;
+    const cachedImg = getDecodedImage(item.image.src);
+    if (cachedImg) {
+      const tex = new THREE.Texture(cachedImg);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.generateMipmaps = false;
+      tex.needsUpdate = true;
+      slot.texture = tex;
+      slot.material.uniforms.uMap.value = tex;
+      slot.material.uniforms.uLoaded.value = 1;
+      slot.loadedTarget = 1;
+    } else {
+      textureLoader.load(
+        item.image.src,
+        (tex) => {
+          if (destroyed) {
+            tex.dispose();
+            return;
+          }
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.minFilter = THREE.LinearFilter;
+          tex.magFilter = THREE.LinearFilter;
+          tex.generateMipmaps = false;
+          slot.texture = tex;
+          slot.material.uniforms.uMap.value = tex;
+          slot.loadedTarget = 1;
+          wakeLoop();
+        },
+        undefined,
+        () => {
+          // Keep shimmer tint placeholder gracefully on load failure
         }
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.minFilter = THREE.LinearFilter;
-        tex.magFilter = THREE.LinearFilter;
-        tex.generateMipmaps = false;
-        slot.texture = tex;
-        slot.material.uniforms.uMap.value = tex;
-        slot.loadedTarget = 1;
-        wakeLoop();
-      },
-      undefined,
-      () => {
-        // Keep shimmer tint placeholder gracefully on load failure
-      }
-    );
+      );
+    }
   });
 
   // Finite non-looping helix cursor bounds: bottom entry -> 360° orbit around phrase -> complete top exit

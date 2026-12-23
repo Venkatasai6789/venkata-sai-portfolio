@@ -7,6 +7,12 @@ import { PreloaderOverlay } from '../components/PreloaderOverlay';
 import { SectionShells } from '../components/SectionShells';
 import { ThemeBackdrop } from '../components/ThemeBackdrop';
 import {
+  getHomePageAssetUrls,
+  preloadAnimationModules,
+  preloadHomePageAssets,
+  scheduleDeferredAssetPrefetch,
+} from '../lib/asset-preloader';
+import {
   clearPreloaderPendingGuard,
   createReadinessTracker,
   type GateSnapshot,
@@ -21,9 +27,20 @@ export interface HomePageProps {
   allowPreloader?: boolean;
 }
 
+const INITIAL_ASSET_TOTAL = getHomePageAssetUrls().length;
+
 const INITIAL_SNAPSHOT: GateSnapshot = {
   progress: 0,
-  gates: { dom: false, fonts: false, shader: false, portrait: false },
+  gates: {
+    dom: false,
+    fonts: false,
+    shader: false,
+    portrait: false,
+    animations: false,
+  },
+  assetsLoaded: 0,
+  assetsTotal: INITIAL_ASSET_TOTAL,
+  assetsReady: false,
   allReady: false,
   timedOut: false,
 };
@@ -71,11 +88,18 @@ export function HomePage({ allowPreloader = false }: HomePageProps) {
     };
   }, [visitKind, phase]);
 
-  // Mount readiness tracker & scroll lock while preloader is active
+  // Mount real readiness tracker, preload all images/textures & animation chunks, lock scroll
   useEffect(() => {
-    if (visitKind === 'skip') return;
+    if (visitKind === 'skip') {
+      void preloadAnimationModules();
+      void preloadHomePageAssets({ concurrency: 4 }).then(() => {
+        scheduleDeferredAssetPrefetch();
+      });
+      return;
+    }
 
     let cancelled = false;
+    const abortController = new AbortController();
     unlockScrollRef.current = lockPageScroll();
 
     const tracker = createReadinessTracker({
@@ -84,7 +108,7 @@ export function HomePage({ allowPreloader = false }: HomePageProps) {
           setSnapshot(nextSnapshot);
         }
       },
-      timeoutMs: 3000,
+      timeoutMs: 20000,
     });
     trackerRef.current = tracker;
 
@@ -103,8 +127,28 @@ export function HomePage({ allowPreloader = false }: HomePageProps) {
       tracker.report('fonts');
     }
 
+    preloadAnimationModules()
+      .then(() => tracker.report('animations'))
+      .catch(() => tracker.report('animations'));
+
+    tracker.reportAssetProgress(0, INITIAL_ASSET_TOTAL, false);
+    preloadHomePageAssets({
+      concurrency: 6,
+      signal: abortController.signal,
+      onProgress: ({ loaded, total }) => {
+        tracker.reportAssetProgress(loaded, total, loaded >= total);
+      },
+    })
+      .then(() => {
+        tracker.reportAssetProgress(INITIAL_ASSET_TOTAL, INITIAL_ASSET_TOTAL, true);
+      })
+      .catch(() => {
+        tracker.reportAssetProgress(INITIAL_ASSET_TOTAL, INITIAL_ASSET_TOTAL, true);
+      });
+
     return () => {
       cancelled = true;
+      abortController.abort();
       tracker.destroy();
       trackerRef.current = null;
       unlockScrollRef.current?.();
@@ -148,6 +192,7 @@ export function HomePage({ allowPreloader = false }: HomePageProps) {
 
   const handleComplete = useCallback(() => {
     setPhase('done');
+    scheduleDeferredAssetPrefetch();
     requestAnimationFrame(() => {
       ScrollTrigger.refresh();
       if (window.location.hash) {

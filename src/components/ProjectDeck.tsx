@@ -30,8 +30,9 @@ export function ProjectPreviewStage({
               alt=""
               width={shot.width}
               height={shot.height}
-              loading={priority ? 'eager' : 'lazy'}
-              decoding="async"
+              loading="eager"
+              decoding="sync"
+              fetchPriority={priority ? 'high' : undefined}
               draggable={false}
               className="h-full w-full select-none object-cover object-top"
             />
@@ -50,8 +51,9 @@ export function ProjectPreviewStage({
         alt=""
         width={primary.width}
         height={primary.height}
-        loading={priority ? 'eager' : 'lazy'}
-        decoding="async"
+        loading="eager"
+        decoding="sync"
+        fetchPriority={priority ? 'high' : undefined}
         draggable={false}
         className="h-full w-full select-none object-cover object-center"
       />

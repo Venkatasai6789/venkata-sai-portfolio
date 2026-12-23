@@ -148,8 +148,8 @@ function MelonSplitBlock({
                       alt={item.logo.alt}
                       width={item.logo.width}
                       height={item.logo.height}
-                      loading="lazy"
-                      decoding="async"
+                      loading="eager"
+                      decoding="sync"
                       draggable={false}
                       className="exp-melon-tile-img"
                     />

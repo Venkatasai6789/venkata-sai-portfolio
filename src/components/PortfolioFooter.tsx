@@ -468,8 +468,8 @@ function FullCinematicFooter({
         src="/assets/Cinematic_Red-Orange_Glow_Gradient.png"
         alt=""
         aria-hidden="true"
-        loading="lazy"
-        decoding="async"
+        loading="eager"
+        decoding="sync"
         className="footer-backdrop-media"
       />
       <video

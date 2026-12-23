@@ -1,3 +1,5 @@
+import { getDecodedImage } from "./asset-preloader";
+
 export function initWavyHero({
   container,
   imageSrc = "/assets/Cinematic_Red-Orange_Glow_Gradient.png",
@@ -263,23 +265,43 @@ export function initWavyHero({
     rafId = requestAnimationFrame(render);
   };
 
-  const img = new Image();
-  img.crossOrigin = "anonymous";
-  img.onload = () => {
+  const uploadTexture = (sourceImg) => {
     if (destroyed) return;
     gl.bindTexture(gl.TEXTURE_2D, imgTex);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sourceImg);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     rafId = requestAnimationFrame(render);
   };
-  img.onerror = () => {
-    notifyReady();
-  };
-  img.src = imageSrc;
+
+  const cachedImg = getDecodedImage(imageSrc);
+  if (cachedImg) {
+    uploadTexture(cachedImg);
+  } else {
+    const img = new Image();
+    const isCrossOrigin = /^https?:\/\//i.test(imageSrc) && !imageSrc.startsWith(window.location.origin);
+    if (isCrossOrigin) {
+      img.crossOrigin = "anonymous";
+    }
+    img.onload = () => {
+      if (destroyed) return;
+      if (typeof img.decode === "function") {
+        img.decode().catch(() => {}).finally(() => uploadTexture(img));
+      } else {
+        uploadTexture(img);
+      }
+    };
+    img.onerror = () => {
+      notifyReady();
+    };
+    img.src = imageSrc;
+    if (img.complete && img.naturalWidth > 0) {
+      uploadTexture(img);
+    }
+  }
 
   return {
     setMouseDrift(enabled) { mouseDrift = Boolean(enabled); },

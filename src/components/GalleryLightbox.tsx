@@ -122,7 +122,8 @@ export function GalleryLightbox({
               alt={item.image.alt}
               width={item.image.width}
               height={item.image.height}
-              decoding="async"
+              loading="eager"
+              decoding="sync"
               className="max-h-[52svh] w-auto max-w-full object-contain"
             />
           </div>

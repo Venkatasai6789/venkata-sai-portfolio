@@ -51,12 +51,12 @@ export function PreloaderOverlay({
   const callbacksRef = useRef({ onHideStart, onRevealStart, onComplete });
   callbacksRef.current = { onHideStart, onRevealStart, onComplete };
 
-  // Smoothly interpolate real readiness progress whenever gate snapshot advances
+  // Smoothly interpolate real readiness progress whenever gates or decoded assets advance
   useEffect(() => {
     if (exitingRef.current) return;
     gsap.to(targetProxyRef.current, {
       v: snapshot.progress,
-      duration: snapshot.allReady ? 0.2 : 0.55,
+      duration: snapshot.allReady ? 0.22 : 0.36,
       ease: snapshot.allReady ? 'power1.out' : 'power2.out',
       overwrite: true,
     });
@@ -100,7 +100,7 @@ export function PreloaderOverlay({
         gsap.set(readyChars, { yPercent: 0, opacity: 0 });
       } else {
         const fastMode = visitKind === 'repeat';
-        const minFloorSec = fastMode ? 0.24 : 0.92;
+        const minFloorSec = fastMode ? 0.2 : 0.55;
 
         gsap.to(floorProxyRef.current, {
           v: 1,

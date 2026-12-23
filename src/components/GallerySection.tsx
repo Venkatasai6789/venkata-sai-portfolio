@@ -224,8 +224,8 @@ export function GallerySection() {
                     alt={item.image.alt}
                     width={item.image.width}
                     height={item.image.height}
-                    loading="lazy"
-                    decoding="async"
+                    loading="eager"
+                    decoding="sync"
                     className="h-full w-full object-cover transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-[1.022]"
                   />
                 </div>

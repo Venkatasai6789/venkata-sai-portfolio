@@ -194,8 +194,8 @@ export function AboutSection() {
                   alt=""
                   width={512}
                   height={512}
-                  loading="lazy"
-                  decoding="async"
+                  loading="eager"
+                  decoding="sync"
                   draggable={false}
                   className="f-face__img"
                 />

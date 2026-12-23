@@ -21,7 +21,7 @@ function StripCardMedia({ project }: { project: ProjectSummary }) {
               width={shot.width}
               height={shot.height}
               loading="eager"
-              decoding="async"
+              decoding="sync"
               draggable={false}
               className="h-full w-full select-none object-cover object-top"
             />
@@ -39,7 +39,7 @@ function StripCardMedia({ project }: { project: ProjectSummary }) {
       width={primary.width}
       height={primary.height}
       loading="eager"
-      decoding="async"
+      decoding="sync"
       draggable={false}
       className={`h-full w-full select-none object-cover ${
         project.framelessStage ? 'object-center' : 'object-top'

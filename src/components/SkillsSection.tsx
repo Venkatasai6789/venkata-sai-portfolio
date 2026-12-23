@@ -315,8 +315,8 @@ export function SkillsSection() {
                         alt=""
                         width={group.posterImage.width}
                         height={group.posterImage.height}
-                        loading="lazy"
-                        decoding="async"
+                        loading="eager"
+                        decoding="sync"
                         draggable={false}
                         className="h-full w-full object-cover"
                       />
