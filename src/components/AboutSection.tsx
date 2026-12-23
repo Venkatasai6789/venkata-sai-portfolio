@@ -45,8 +45,8 @@ export function AboutSection() {
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
 
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
-        // 1. Scroll-scrubbed word revelation + subtle Hero-Scarlet f-face circular portrait settle
+      mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+        // 1. Desktop scroll-scrubbed word revelation + Hero-Scarlet f-face circular portrait settle
         const wordEls = gsap.utils.toArray<HTMLElement>('.about-reveal-word', statementEl);
         const faceBadgeEl = statementEl.querySelector<HTMLElement>('.f-face');
         if (faceBadgeEl) {
@@ -78,7 +78,25 @@ export function AboutSection() {
             },
           });
         }
+      });
 
+      mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => {
+        // Lightweight one-shot statement reveal on mobile (avoids ~50 continuous scrubbed word tweens)
+        gsap.from(statementEl, {
+          y: 18,
+          opacity: 0.25,
+          duration: 0.65,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: statementEl,
+            start: 'top 90%',
+            once: true,
+          },
+        });
+      });
+
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
         // 2. Frameless stat columns rise and count up dynamically when entering viewport
         const items = gsap.utils.toArray<HTMLElement>('[data-about-stat]', statsGridEl);
         const slots = gsap.utils.toArray<HTMLElement>('[data-stat-slot]', statsGridEl);

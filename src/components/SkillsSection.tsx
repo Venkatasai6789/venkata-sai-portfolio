@@ -47,11 +47,20 @@ export function SkillsSection() {
       cleanupLiquid?.();
 
       const reduced = reducedMq.matches;
-      peek = createMelonPeekController(frameEl, {
-        reducedMotion: reduced,
-      });
-      peekRef.current = peek;
-      peek.setImmediate(pinnedIdRef.current);
+      const enableDesktopPeek =
+        window.matchMedia('(min-width: 992px)').matches &&
+        window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+      if (enableDesktopPeek) {
+        peek = createMelonPeekController(frameEl, {
+          reducedMotion: reduced,
+        });
+        peekRef.current = peek;
+        peek.setImmediate(pinnedIdRef.current);
+      } else {
+        peek = null;
+        peekRef.current = null;
+      }
 
       fills = createDirectionalFillController(rows, reduced);
 
@@ -60,11 +69,14 @@ export function SkillsSection() {
       }
     };
 
+    const desktopMq = window.matchMedia('(min-width: 992px)');
     mountControllers();
     reducedMq.addEventListener('change', mountControllers);
+    desktopMq.addEventListener('change', mountControllers);
 
     return () => {
       reducedMq.removeEventListener('change', mountControllers);
+      desktopMq.removeEventListener('change', mountControllers);
       peek?.destroy();
       peekRef.current = null;
       fills?.destroy();

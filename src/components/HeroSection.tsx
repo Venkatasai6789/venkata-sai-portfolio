@@ -111,8 +111,8 @@ export function HeroSection({
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
 
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
-        // Scroll-driven multi-plane depth parallax across hero layers
+      mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+        // Scroll-driven multi-plane depth parallax across hero layers (desktop/tablet)
         const scrollTl = gsap.timeline({
           scrollTrigger: {
             trigger: el,

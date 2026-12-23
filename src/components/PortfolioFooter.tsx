@@ -367,38 +367,43 @@ function FullCinematicFooter({
           );
 
         if (isCurtainActive && curtainTriggerRef?.current) {
-          if (curtainDimRef.current) {
-            gsap.fromTo(
-              curtainDimRef.current,
-              { opacity: 0.48 },
-              {
-                opacity: 0,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: curtainTriggerRef.current,
-                  start: 'bottom bottom',
-                  end: 'bottom top',
-                  scrub: true,
-                },
-              }
-            );
-          }
+          const isDesktop = window.matchMedia('(min-width: 768px)').matches;
+          if (isDesktop) {
+            if (curtainDimRef.current) {
+              gsap.fromTo(
+                curtainDimRef.current,
+                { opacity: 0.48 },
+                {
+                  opacity: 0,
+                  ease: 'none',
+                  scrollTrigger: {
+                    trigger: curtainTriggerRef.current,
+                    start: 'bottom bottom',
+                    end: 'bottom top',
+                    scrub: true,
+                  },
+                }
+              );
+            }
 
-          if (contentParallaxRef.current) {
-            gsap.fromTo(
-              contentParallaxRef.current,
-              { y: 24 },
-              {
-                y: 0,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: curtainTriggerRef.current,
-                  start: 'bottom bottom',
-                  end: 'bottom top',
-                  scrub: true,
-                },
-              }
-            );
+            if (contentParallaxRef.current) {
+              gsap.fromTo(
+                contentParallaxRef.current,
+                { y: 24 },
+                {
+                  y: 0,
+                  ease: 'none',
+                  scrollTrigger: {
+                    trigger: curtainTriggerRef.current,
+                    start: 'bottom bottom',
+                    end: 'bottom top',
+                    scrub: true,
+                  },
+                }
+              );
+            }
+          } else if (curtainDimRef.current) {
+            gsap.set(curtainDimRef.current, { opacity: 0 });
           }
         }
 

@@ -58,6 +58,9 @@ export function createDirectionalFillController(
   if (!rows.length) return { destroy: () => {} };
 
   const canHoverFine = window.matchMedia('(hover: hover) and (pointer: fine)');
+  if (!canHoverFine.matches) {
+    return { destroy: () => {} };
+  }
   const fills = new Map<HTMLElement, FillState>();
   const cleanups: (() => void)[] = [];
 
@@ -217,6 +220,43 @@ export function runLiquidHeadingReveal(
   reducedMotion: boolean
 ): () => void {
   if (reducedMotion) return () => {};
+
+  // Skip CPU/GPU-heavy SVG feGaussianBlur animation on narrow or coarse-pointer mobile devices
+  const isMobileLike =
+    window.matchMedia('(max-width: 767px)').matches ||
+    window.matchMedia('(pointer: coarse)').matches;
+  if (isMobileLike) {
+    heading.style.opacity = '0';
+    heading.style.transform = 'translate3d(0, 14px, 0)';
+    let tween: TweenHandle | null = null;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        observer.disconnect();
+        tween = runMelonTween({
+          duration: 0.42,
+          ease: 'ui',
+          onUpdate: (p) => {
+            heading.style.opacity = p.toFixed(3);
+            heading.style.transform = `translate3d(0, ${(14 * (1 - p)).toFixed(2)}px, 0)`;
+          },
+          onComplete: () => {
+            heading.style.opacity = '';
+            heading.style.transform = '';
+            tween = null;
+          },
+        });
+      },
+      { threshold: 0.14 }
+    );
+    observer.observe(heading);
+    return () => {
+      observer.disconnect();
+      tween?.kill();
+      heading.style.opacity = '';
+      heading.style.transform = '';
+    };
+  }
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const LIQ_MAX_REF = 40;

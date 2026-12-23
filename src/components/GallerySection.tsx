@@ -117,13 +117,16 @@ export function GallerySection() {
 
     let cancelled = false;
     const wordEls = Array.from(phraseEl.querySelectorAll<HTMLElement>('.gallery-phrase-word'));
+    const skipWordBlur =
+      window.matchMedia('(max-width: 767px)').matches ||
+      window.matchMedia('(pointer: coarse)').matches;
 
     const renderPhraseAtProgress = (progress: number) => {
       // Envelope + vertical parallax drift modeled on lukebaffait.fr circle-gallery.js
       const globalP = Math.min(1, Math.max(0, (progress - 0.02) / 0.86));
-      const travelY = 72;
+      const travelY = skipWordBlur ? 44 : 72;
       const yOffset = travelY * (0.5 - globalP);
-      phraseEl.style.transform = `translateY(${yOffset.toFixed(1)}px)`;
+      phraseEl.style.transform = `translate3d(0, ${yOffset.toFixed(1)}px, 0)`;
 
       const revealEnd = 0.44;
       wordEls.forEach((w, wi) => {
@@ -132,10 +135,14 @@ export function GallerySection() {
           const wordT = revealP * (wordEls.length + 4) - wi;
           const wP = Math.max(0, Math.min(1, wordT / 3));
           w.style.opacity = wP.toFixed(3);
-          w.style.filter = `blur(${(8 * (1 - wP)).toFixed(1)}px)`;
+          if (!skipWordBlur) {
+            w.style.filter = `blur(${(8 * (1 - wP)).toFixed(1)}px)`;
+          }
         } else {
           w.style.opacity = '1';
-          w.style.filter = 'blur(0px)';
+          if (!skipWordBlur) {
+            w.style.filter = 'blur(0px)';
+          }
         }
       });
 

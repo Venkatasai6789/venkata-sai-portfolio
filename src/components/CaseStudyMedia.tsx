@@ -96,7 +96,7 @@ export function ScrubbedOverviewStatement({
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
 
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
+      mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
         const wordEls = gsap.utils.toArray<HTMLElement>('.cs-word-reveal', el);
         if (wordEls.length === 0) return;
 
@@ -112,6 +112,21 @@ export function ScrubbedOverviewStatement({
             start: 'top 90%',
             end: 'bottom 62%',
             scrub: 0.9,
+          },
+        });
+      });
+
+      mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => {
+        gsap.from(el, {
+          y: 16,
+          opacity: 0.25,
+          duration: 0.6,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 90%',
+            once: true,
           },
         });
       });
@@ -389,18 +404,14 @@ export function CaseStudyStageFigure({
 
         if (!figureDriftEl) return;
 
-        const isDesktop = window.matchMedia('(min-width: 768px)').matches;
+        // Skip continuous scrubbed image drift on mobile viewports for locked 60fps scrolling
+        if (!window.matchMedia('(min-width: 768px)').matches) return;
+
         const baseTravel = isHardwarePhoto
-          ? isDesktop
-            ? 24
-            : 5
+          ? 24
           : variant === 'hero' || variant === 'wide'
-            ? isDesktop
-              ? 18
-              : 4
-            : isDesktop
-              ? 14
-              : 3;
+            ? 18
+            : 14;
         const travel = Math.round(baseTravel * parallaxStrength);
 
         gsap.fromTo(
