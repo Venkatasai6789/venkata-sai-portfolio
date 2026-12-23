@@ -241,9 +241,10 @@ export function createGalleryHelixController(
   const { frontCanvas, backCanvas, items } = options;
   const backCtx = backCanvas.getContext('2d');
 
+  const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
   let width = frontCanvas.clientWidth || window.innerWidth;
   let height = frontCanvas.clientHeight || window.innerHeight;
-  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let dpr = Math.min(window.devicePixelRatio || 1, isCoarsePointer ? 1.5 : 2);
 
   const renderer = new THREE.WebGLRenderer({
     canvas: frontCanvas,
@@ -268,12 +269,13 @@ export function createGalleryHelixController(
   const makeTarget = (w: number, h: number) => {
     const rtW = Math.max(1, Math.round(w * dpr));
     const rtH = Math.max(1, Math.round(h * dpr));
+    const useMsaa = !isCoarsePointer && w >= 768 && renderer.capabilities.isWebGL2;
     try {
       return new THREE.WebGLRenderTarget(rtW, rtH, {
         minFilter: THREE.LinearFilter,
         magFilter: THREE.LinearFilter,
         format: THREE.RGBAFormat,
-        samples: renderer.capabilities.isWebGL2 ? 4 : 0,
+        samples: useMsaa ? 4 : 0,
       });
     } catch {
       return new THREE.WebGLRenderTarget(rtW, rtH, {
@@ -454,15 +456,22 @@ export function createGalleryHelixController(
     }
   };
 
+  let cachedCanvasRect = frontCanvas.getBoundingClientRect();
+  const refreshCanvasRect = () => {
+    cachedCanvasRect = frontCanvas.getBoundingClientRect();
+  };
+
   const onPointerMove = (event: PointerEvent) => {
     if (!finePointerMq.matches || reducedMotion) return;
-    const rect = frontCanvas.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
+    if (cachedCanvasRect.width <= 0 || cachedCanvasRect.height <= 0) {
+      refreshCanvasRect();
+    }
+    if (cachedCanvasRect.width <= 0 || cachedCanvasRect.height <= 0) return;
 
     pointerClientX = event.clientX;
     pointerClientY = event.clientY;
-    pointerNdcX = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-    pointerNdcY = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+    pointerNdcX = ((event.clientX - cachedCanvasRect.left) / cachedCanvasRect.width) * 2 - 1;
+    pointerNdcY = -((event.clientY - cachedCanvasRect.top) / cachedCanvasRect.height) * 2 + 1;
     pointerActive = true;
     wakeLoop();
   };
@@ -499,6 +508,7 @@ export function createGalleryHelixController(
     }
   };
 
+  frontCanvas.addEventListener('pointerenter', refreshCanvasRect, { passive: true });
   frontCanvas.addEventListener('pointermove', onPointerMove, { passive: true });
   frontCanvas.addEventListener('pointerleave', onPointerLeave, { passive: true });
   frontCanvas.addEventListener('click', onClick);
@@ -610,29 +620,46 @@ export function createGalleryHelixController(
     }
 
     // PASS 1: Rear-arc cards (z <= 0) -> post-process optical lens -> blit to backCanvas (behind text)
-    for (const s of slots) s.mesh.visible = s.isWithinVerticalWindow && !s.isFront;
-    renderer.setRenderTarget(renderTarget);
-    renderer.clear();
-    renderer.render(scene, camera);
+    let hasBackCards = false;
+    let hasFrontCards = false;
+    for (const s of slots) {
+      if (!s.isWithinVerticalWindow) continue;
+      if (s.isFront) hasFrontCards = true;
+      else hasBackCards = true;
+    }
 
-    renderer.setRenderTarget(null);
-    renderer.clear();
-    renderer.render(postScene, postCamera);
+    if (hasBackCards) {
+      for (const s of slots) s.mesh.visible = s.isWithinVerticalWindow && !s.isFront;
+      renderer.setRenderTarget(renderTarget);
+      renderer.clear();
+      renderer.render(scene, camera);
 
-    if (backCtx) {
+      renderer.setRenderTarget(null);
+      renderer.clear();
+      renderer.render(postScene, postCamera);
+
+      if (backCtx) {
+        backCtx.clearRect(0, 0, backCanvas.width, backCanvas.height);
+        backCtx.drawImage(frontCanvas, 0, 0);
+      }
+    } else if (backCtx) {
       backCtx.clearRect(0, 0, backCanvas.width, backCanvas.height);
-      backCtx.drawImage(frontCanvas, 0, 0);
     }
 
     // PASS 2: Front-arc cards (z > 0) -> post-process optical lens -> stays on frontCanvas (in front of text)
-    for (const s of slots) s.mesh.visible = s.isWithinVerticalWindow && s.isFront;
-    renderer.setRenderTarget(renderTarget);
-    renderer.clear();
-    renderer.render(scene, camera);
+    if (hasFrontCards) {
+      for (const s of slots) s.mesh.visible = s.isWithinVerticalWindow && s.isFront;
+      renderer.setRenderTarget(renderTarget);
+      renderer.clear();
+      renderer.render(scene, camera);
 
-    renderer.setRenderTarget(null);
-    renderer.clear();
-    renderer.render(postScene, postCamera);
+      renderer.setRenderTarget(null);
+      renderer.clear();
+      renderer.render(postScene, postCamera);
+    } else {
+      renderer.setRenderTarget(null);
+      renderer.clear();
+    }
   };
 
   const renderLoop = (now: number) => {
@@ -675,11 +702,12 @@ export function createGalleryHelixController(
       if (destroyed) return;
       width = frontCanvas.clientWidth || window.innerWidth;
       height = frontCanvas.clientHeight || window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, isCoarsePointer ? 1.5 : 2);
 
       renderer.setPixelRatio(dpr);
       renderer.setSize(width, height, false);
       syncBackCanvasSize();
+      refreshCanvasRect();
 
       renderTarget.dispose();
       renderTarget = makeTarget(width, height);
@@ -708,6 +736,7 @@ export function createGalleryHelixController(
       }
       intersectionObserver.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);
+      frontCanvas.removeEventListener('pointerenter', refreshCanvasRect);
       frontCanvas.removeEventListener('pointermove', onPointerMove);
       frontCanvas.removeEventListener('pointerleave', onPointerLeave);
       frontCanvas.removeEventListener('click', onClick);

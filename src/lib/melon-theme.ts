@@ -305,11 +305,73 @@ export function mountMelonThemeEngine(options: MountMelonThemeOptions = {}): () 
   let solidThresholdY = 0;
   let rafId = 0;
   let lastSolid: boolean | null = null;
+  let lastFooterExposed: boolean | null = null;
+  let lastEdgeFg = '';
   let lastHeroFade = '';
   let lastEmission = '';
   let toneTrigger: ScrollTrigger | null = null;
 
+  // Cached DOM references & document geometry to eliminate per-frame getBoundingClientRect thrashing
+  let heroEl: HTMLElement | null = document.getElementById('hero');
+  let heroHeight = 0;
+  let upperCurtain: HTMLElement | null = document.querySelector<HTMLElement>('.upper-curtain-wrapper');
+  let upperBottomDoc = Number.POSITIVE_INFINITY;
+  let footerShell: HTMLElement | null = document.querySelector<HTMLElement>('footer.footer-shell');
+  let footerTopDoc = Number.POSITIVE_INFINITY;
+  let footerBottomDoc = Number.NEGATIVE_INFINITY;
+  let expEl: HTMLElement | null = document.getElementById('experience');
+  let expOuterCol: HTMLElement | null = expEl?.querySelector<HTMLElement>('.exp-bg > [data-item-1]') ?? null;
+  let expTopDoc = Number.POSITIVE_INFINITY;
+  let expBottomDoc = Number.NEGATIVE_INFINITY;
+  let skillsEl: HTMLElement | null = document.getElementById('skills');
+  let skillsOuterCol: HTMLElement | null = skillsEl?.querySelector<HTMLElement>('.skills-bg > [data-item-1]') ?? null;
+  let skillsTopDoc = Number.POSITIVE_INFINITY;
+  let skillsBottomDoc = Number.NEGATIVE_INFINITY;
+
   const isPhoneViewport = () => window.innerWidth < 810;
+
+  const refreshCachedNodes = () => {
+    const scrollY = window.scrollY || window.pageYOffset || 0;
+    heroEl = document.getElementById('hero');
+    heroHeight = heroEl ? Math.max(320, heroEl.offsetHeight) : 0;
+
+    upperCurtain = document.querySelector<HTMLElement>('.upper-curtain-wrapper');
+    upperBottomDoc = upperCurtain
+      ? upperCurtain.getBoundingClientRect().bottom + scrollY
+      : Number.POSITIVE_INFINITY;
+
+    footerShell = document.querySelector<HTMLElement>('footer.footer-shell');
+    if (footerShell) {
+      const fRect = footerShell.getBoundingClientRect();
+      footerTopDoc = fRect.top + scrollY;
+      footerBottomDoc = fRect.bottom + scrollY;
+    } else {
+      footerTopDoc = Number.POSITIVE_INFINITY;
+      footerBottomDoc = Number.NEGATIVE_INFINITY;
+    }
+
+    expEl = document.getElementById('experience');
+    expOuterCol = expEl?.querySelector<HTMLElement>('.exp-bg > [data-item-1]') ?? null;
+    if (expEl) {
+      const eRect = expEl.getBoundingClientRect();
+      expTopDoc = eRect.top + scrollY;
+      expBottomDoc = eRect.bottom + scrollY;
+    } else {
+      expTopDoc = Number.POSITIVE_INFINITY;
+      expBottomDoc = Number.NEGATIVE_INFINITY;
+    }
+
+    skillsEl = document.getElementById('skills');
+    skillsOuterCol = skillsEl?.querySelector<HTMLElement>('.skills-bg > [data-item-1]') ?? null;
+    if (skillsEl) {
+      const sRect = skillsEl.getBoundingClientRect();
+      skillsTopDoc = sRect.top + scrollY;
+      skillsBottomDoc = sRect.bottom + scrollY;
+    } else {
+      skillsTopDoc = Number.POSITIVE_INFINITY;
+      skillsBottomDoc = Number.NEGATIVE_INFINITY;
+    }
+  };
 
   const computeBands = () => {
     const scrollY = window.scrollY || window.pageYOffset || 0;
@@ -319,6 +381,8 @@ export function mountMelonThemeEngine(options: MountMelonThemeOptions = {}): () 
     const bandPx = cfg.band * vh;
     const halfBand = bandPx * 0.5;
     const centerOffset = cfg.centre * vh;
+
+    refreshCachedNodes();
 
     initialTone = readSectionTone(sections[0]);
     const nextBands: TransitionBand[] = [];
@@ -381,13 +445,11 @@ export function mountMelonThemeEngine(options: MountMelonThemeOptions = {}): () 
       typeof explicitScroll === 'number'
         ? explicitScroll
         : window.scrollY || window.pageYOffset || 0;
-    const heroEl = document.getElementById('hero');
     const phone = isPhoneViewport();
 
-    // Drive Melon --hero-fade (3% -> 22% of hero scroll height)
-    if (heroEl) {
-      const heroH = Math.max(320, heroEl.offsetHeight);
-      const ratio = scrollY / heroH;
+    // Drive Melon --hero-fade (3% -> 22% of hero scroll height) using cached height
+    if (heroEl && heroHeight > 0) {
+      const ratio = scrollY / heroHeight;
       const fade = Math.max(0, Math.min(1, (ratio - 0.03) / 0.19));
       const formatted = fade.toFixed(3);
       if (formatted !== lastHeroFade) {
@@ -474,49 +536,47 @@ export function mountMelonThemeEngine(options: MountMelonThemeOptions = {}): () 
     }
 
     // Keep topbar brand, nav links, and mobile menu icon readable when the dark atmospheric footer is under the header
-    const upperCurtain = document.querySelector<HTMLElement>('.upper-curtain-wrapper');
-    const footerShell = document.querySelector<HTMLElement>('footer.footer-shell');
-    const upperBottom = upperCurtain?.getBoundingClientRect().bottom;
-    const footerRect = footerShell?.getBoundingClientRect();
+    const probeFooterDocY = scrollY + 24;
     const footerExposedAtTop =
-      Boolean(footerRect && footerRect.top <= 24 && footerRect.bottom > 24) &&
-      (typeof upperBottom !== 'number' || upperBottom <= 24);
-    rootEl.classList.toggle('f-over-footer', footerExposedAtTop);
+      Boolean(footerShell) &&
+      footerTopDoc <= probeFooterDocY &&
+      footerBottomDoc > probeFooterDocY &&
+      upperBottomDoc <= probeFooterDocY;
+    if (footerExposedAtTop !== lastFooterExposed) {
+      lastFooterExposed = footerExposedAtTop;
+      rootEl.classList.toggle('f-over-footer', footerExposedAtTop);
+    }
 
+    let nextEdgeFg = '';
     if (isSolid && !footerExposedAtTop && !phone && window.innerWidth >= 992) {
-      const expEl = document.getElementById('experience');
-      const expOuterCol = expEl?.querySelector<HTMLElement>('.exp-bg > [data-item-1]');
-      const expRect = expEl?.getBoundingClientRect();
-      const expColTop = expOuterCol?.getBoundingClientRect().top;
-
-      const skillsEl = document.getElementById('skills');
-      const skillsOuterCol = skillsEl?.querySelector<HTMLElement>('.skills-bg > [data-item-1]');
-      const skillsRect = skillsEl?.getBoundingClientRect();
-      const skillsColTop = skillsOuterCol?.getBoundingClientRect().top;
-
+      const probeEdgeDocY = scrollY + 48;
       if (
         expEl?.classList.contains('exp-light-stage') &&
-        expRect &&
-        expRect.top <= 48 &&
-        expRect.bottom > 48 &&
-        typeof expColTop === 'number' &&
-        expColTop > 48
+        expTopDoc <= probeEdgeDocY &&
+        expBottomDoc > probeEdgeDocY &&
+        expOuterCol
       ) {
-        rootEl.style.setProperty('--topbar-edge-fg', 'rgb(22 13 11)');
+        if (expOuterCol.getBoundingClientRect().top > 48) {
+          nextEdgeFg = 'rgb(22 13 11)';
+        }
       } else if (
         skillsEl?.classList.contains('skills-dark-stage') &&
-        skillsRect &&
-        skillsRect.top <= 48 &&
-        skillsRect.bottom > 48 &&
-        typeof skillsColTop === 'number' &&
-        skillsColTop > 48
+        skillsTopDoc <= probeEdgeDocY &&
+        skillsBottomDoc > probeEdgeDocY &&
+        skillsOuterCol
       ) {
-        rootEl.style.setProperty('--topbar-edge-fg', 'rgb(255 255 255)');
+        if (skillsOuterCol.getBoundingClientRect().top > 48) {
+          nextEdgeFg = 'rgb(255 255 255)';
+        }
+      }
+    }
+    if (nextEdgeFg !== lastEdgeFg) {
+      lastEdgeFg = nextEdgeFg;
+      if (nextEdgeFg) {
+        rootEl.style.setProperty('--topbar-edge-fg', nextEdgeFg);
       } else {
         rootEl.style.removeProperty('--topbar-edge-fg');
       }
-    } else {
-      rootEl.style.removeProperty('--topbar-edge-fg');
     }
 
     const bgCss = formatRgb(bg);
@@ -565,7 +625,7 @@ export function mountMelonThemeEngine(options: MountMelonThemeOptions = {}): () 
   computeBands();
   applyThemeAtScroll();
 
-  // Direct GSAP ScrollTrigger sync (exact melon.studio module 88718 pattern) for lockstep Lenis frames
+  // Single lockstep ScrollTrigger driver (no duplicate window scroll listener overhead)
   toneTrigger = ScrollTrigger.create({
     id: 'f-tone',
     start: 0,
@@ -578,15 +638,19 @@ export function mountMelonThemeEngine(options: MountMelonThemeOptions = {}): () 
     },
   });
 
-  window.addEventListener('scroll', scheduleUpdate, { passive: true });
   window.addEventListener('resize', onResize, { passive: true });
 
+  let resizeRafId = 0;
   const resizeObserver =
     typeof ResizeObserver !== 'undefined'
       ? new ResizeObserver(() => {
-          computeBands();
-          lastEmission = '';
-          scheduleUpdate();
+          if (resizeRafId) return;
+          resizeRafId = window.requestAnimationFrame(() => {
+            resizeRafId = 0;
+            computeBands();
+            lastEmission = '';
+            scheduleUpdate();
+          });
         })
       : null;
   resizeObserver?.observe(bodyEl);
@@ -598,9 +662,9 @@ export function mountMelonThemeEngine(options: MountMelonThemeOptions = {}): () 
     window.clearTimeout(settleTimerA);
     window.clearTimeout(settleTimerB);
     if (rafId) window.cancelAnimationFrame(rafId);
+    if (resizeRafId) window.cancelAnimationFrame(resizeRafId);
     toneTrigger?.kill();
     toneTrigger = null;
-    window.removeEventListener('scroll', scheduleUpdate);
     window.removeEventListener('resize', onResize);
     resizeObserver?.disconnect();
     rootEl.classList.remove('motion-theme-live', 'f-solid', 'f-over-footer');

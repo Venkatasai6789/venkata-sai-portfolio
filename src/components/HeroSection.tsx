@@ -199,10 +199,16 @@ export function HeroSection({
             ease: 'power3.out',
           });
 
+          let cachedRect = el.getBoundingClientRect();
+          const refreshRect = () => {
+            cachedRect = el.getBoundingClientRect();
+          };
+
           const onMove = (event: PointerEvent) => {
-            const rect = el.getBoundingClientRect();
-            const nx = (event.clientX - rect.left) / rect.width - 0.5;
-            const ny = (event.clientY - rect.top) / rect.height - 0.5;
+            const w = cachedRect.width || 1;
+            const h = cachedRect.height || 1;
+            const nx = (event.clientX - cachedRect.left) / w - 0.5;
+            const ny = (event.clientY - cachedRect.top) / h - 0.5;
 
             depthX(-nx * 24);
             depthY(-ny * 12);
@@ -221,10 +227,14 @@ export function HeroSection({
             cardY(0);
           };
 
+          el.addEventListener('pointerenter', refreshRect, { passive: true });
+          window.addEventListener('resize', refreshRect, { passive: true });
           el.addEventListener('pointermove', onMove, { passive: true });
           el.addEventListener('pointerleave', onLeave, { passive: true });
 
           return () => {
+            el.removeEventListener('pointerenter', refreshRect);
+            window.removeEventListener('resize', refreshRect);
             el.removeEventListener('pointermove', onMove);
             el.removeEventListener('pointerleave', onLeave);
           };

@@ -179,6 +179,17 @@ export function initWavyHero({
 
   const progFlow = makeProg(FS_FLOW);
   const progBlur = makeProg(FS_BLUR);
+  const flowUniforms = {
+    uTexture: gl.getUniformLocation(progFlow, "uTexture"),
+    uTimeVal: gl.getUniformLocation(progFlow, "uTimeVal"),
+    uInvPos: gl.getUniformLocation(progFlow, "uInvPos"),
+    uResolution: gl.getUniformLocation(progFlow, "uResolution"),
+  };
+  const blurUniforms = {
+    uTexture: gl.getUniformLocation(progBlur, "uTexture"),
+    uResolution: gl.getUniformLocation(progBlur, "uResolution"),
+    uPass: gl.getUniformLocation(progBlur, "uPass"),
+  };
   const vao = gl.createVertexArray();
   gl.bindVertexArray(vao);
   const buf = gl.createBuffer();
@@ -194,23 +205,77 @@ export function initWavyHero({
   const fboB1 = makeFBO(480, 270);
   const imgTex = gl.createTexture();
 
+  // Cached rect prevents forced synchronous layout reads on every pointermove
+  let cachedRect = el.getBoundingClientRect();
+  const refreshRect = () => {
+    cachedRect = el.getBoundingClientRect();
+  };
+
   // Mouse drift state (tracks pointer across hero with smooth momentum)
   let targetMX = 0.5, targetMY = 0.5;
   let smoothMX = 0.5, smoothMY = 0.5;
   const onPointerMove = (e) => {
-    const r = el.getBoundingClientRect();
-    targetMX = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
-    targetMY = Math.max(0, Math.min(1, 1 - (e.clientY - r.top) / r.height));
+    if (!isVisible || !isDocVisible) return;
+    const w = cachedRect.width || 1;
+    const h = cachedRect.height || 1;
+    targetMX = Math.max(0, Math.min(1, (e.clientX - cachedRect.left) / w));
+    targetMY = Math.max(0, Math.min(1, 1 - (e.clientY - cachedRect.top) / h));
   };
   const onPointerLeave = () => { targetMX = 0.5; targetMY = 0.5; };
+  el.addEventListener("pointerenter", refreshRect, { passive: true });
   window.addEventListener("pointermove", onPointerMove, { passive: true });
+  window.addEventListener("resize", refreshRect, { passive: true });
   el.addEventListener("pointerleave", onPointerLeave, { passive: true });
 
+  const coarseMq = window.matchMedia("(pointer: coarse)");
   let rafId = 0, lastTs = null, elapsed = 0, destroyed = false;
+  let isVisible = true, isDocVisible = !document.hidden, textureUploaded = false;
   const FREQ = 5.0 * (0.168 / ((16 / 9 + 1) * 0.5));
 
+  const scheduleNextFrame = () => {
+    if (!destroyed && textureUploaded && isVisible && isDocVisible && !rafId) {
+      lastTs = null;
+      rafId = requestAnimationFrame(render);
+    }
+  };
+
+  const pauseLoop = () => {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  };
+
+  const visibilityObserver =
+    typeof IntersectionObserver !== "undefined"
+      ? new IntersectionObserver(
+          (entries) => {
+            isVisible = entries.some((entry) => entry.isIntersecting);
+            if (isVisible && isDocVisible) {
+              refreshRect();
+              scheduleNextFrame();
+            } else {
+              pauseLoop();
+            }
+          },
+          { threshold: 0.01 }
+        )
+      : null;
+  visibilityObserver?.observe(el);
+
+  const onVisibilityChange = () => {
+    isDocVisible = !document.hidden;
+    if (isVisible && isDocVisible) {
+      scheduleNextFrame();
+    } else {
+      pauseLoop();
+    }
+  };
+  document.addEventListener("visibilitychange", onVisibilityChange);
+
   const render = (ts) => {
-    if (destroyed) return;
+    rafId = 0;
+    if (destroyed || !isVisible || !isDocVisible) return;
     if (lastTs === null) lastTs = ts;
     elapsed = (elapsed + Math.min(0.1, (ts - lastTs) / 1000)) % loopDuration;
     lastTs = ts;
@@ -219,7 +284,8 @@ export function initWavyHero({
     smoothMX += (targetMX - smoothMX) * mouseMomentum;
     smoothMY += (targetMY - smoothMY) * mouseMomentum;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const maxDpr = coarseMq.matches ? 1.5 : 2;
+    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     const w = Math.max(320, Math.round(el.clientWidth * dpr));
     const h = Math.max(180, Math.round(el.clientHeight * dpr));
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -240,29 +306,31 @@ export function initWavyHero({
     gl.useProgram(progFlow);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, imgTex);
-    gl.uniform1i(gl.getUniformLocation(progFlow, "uTexture"), 0);
-    gl.uniform1f(gl.getUniformLocation(progFlow, "uTimeVal"), tVal);
-    gl.uniform2f(gl.getUniformLocation(progFlow, "uInvPos"), invX, invY);
-    gl.uniform2f(gl.getUniformLocation(progFlow, "uResolution"), w, h);
+    gl.uniform1i(flowUniforms.uTexture, 0);
+    gl.uniform1f(flowUniforms.uTimeVal, tVal);
+    gl.uniform2f(flowUniforms.uInvPos, invX, invY);
+    gl.uniform2f(flowUniforms.uResolution, w, h);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, fboB1.fbo);
     gl.viewport(0, 0, fboB1.w, fboB1.h);
     gl.useProgram(progBlur);
     gl.bindTexture(gl.TEXTURE_2D, fboFlow.tex);
-    gl.uniform1i(gl.getUniformLocation(progBlur, "uTexture"), 0);
-    gl.uniform2f(gl.getUniformLocation(progBlur, "uResolution"), w, h);
-    gl.uniform1i(gl.getUniformLocation(progBlur, "uPass"), 1);
+    gl.uniform1i(blurUniforms.uTexture, 0);
+    gl.uniform2f(blurUniforms.uResolution, w, h);
+    gl.uniform1i(blurUniforms.uPass, 1);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, w, h);
     gl.bindTexture(gl.TEXTURE_2D, fboB1.tex);
-    gl.uniform1i(gl.getUniformLocation(progBlur, "uPass"), 3);
+    gl.uniform1i(blurUniforms.uPass, 3);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
     notifyReady();
-    rafId = requestAnimationFrame(render);
+    if (isVisible && isDocVisible) {
+      rafId = requestAnimationFrame(render);
+    }
   };
 
   const uploadTexture = (sourceImg) => {
@@ -274,6 +342,8 @@ export function initWavyHero({
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    textureUploaded = true;
+    // Render one immediate frame so preloader readiness always fires even if offscreen
     rafId = requestAnimationFrame(render);
   };
 
@@ -307,9 +377,22 @@ export function initWavyHero({
     setMouseDrift(enabled) { mouseDrift = Boolean(enabled); },
     destroy() {
       destroyed = true;
-      cancelAnimationFrame(rafId);
+      pauseLoop();
+      visibilityObserver?.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      el.removeEventListener("pointerenter", refreshRect);
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("resize", refreshRect);
       el.removeEventListener("pointerleave", onPointerLeave);
+      gl.deleteTexture(imgTex);
+      gl.deleteTexture(fboFlow.tex);
+      gl.deleteFramebuffer(fboFlow.fbo);
+      gl.deleteTexture(fboB1.tex);
+      gl.deleteFramebuffer(fboB1.fbo);
+      gl.deleteBuffer(buf);
+      gl.deleteVertexArray(vao);
+      gl.deleteProgram(progFlow);
+      gl.deleteProgram(progBlur);
       canvas.remove();
     },
   };

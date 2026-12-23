@@ -90,6 +90,7 @@ export function mountSmoothScroll(): () => void {
   let lenis: Lenis | null = null;
   let tickFn: ((time: number) => void) | null = null;
   let resizeObserver: ResizeObserver | null = null;
+  let resizeRafId = 0;
   let unsubScroll: (() => void) | null = null;
 
   const teardown = () => {
@@ -98,6 +99,10 @@ export function mountSmoothScroll(): () => void {
     if (tickFn) {
       gsap.ticker.remove(tickFn);
       tickFn = null;
+    }
+    if (resizeRafId) {
+      window.cancelAnimationFrame(resizeRafId);
+      resizeRafId = 0;
     }
     resizeObserver?.disconnect();
     resizeObserver = null;
@@ -113,6 +118,10 @@ export function mountSmoothScroll(): () => void {
     if (reducedMq.matches) return;
 
     gsap.ticker.lagSmoothing(0);
+    ScrollTrigger.config({
+      limitCallbacks: true,
+      ignoreMobileResize: true,
+    });
 
     lenis = new Lenis({
       ...MELON_SCROLL_CONFIG,
@@ -135,7 +144,11 @@ export function mountSmoothScroll(): () => void {
 
     if (typeof ResizeObserver !== 'undefined') {
       resizeObserver = new ResizeObserver(() => {
-        lenis?.resize();
+        if (resizeRafId) return;
+        resizeRafId = window.requestAnimationFrame(() => {
+          resizeRafId = 0;
+          lenis?.resize();
+        });
       });
       resizeObserver.observe(document.body);
     }
