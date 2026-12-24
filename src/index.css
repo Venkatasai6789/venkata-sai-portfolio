@@ -2680,7 +2680,7 @@ main:not(:has(.hero-viewport)):not(.funnel-main) {
   gap: 0.08em;
   text-align: center;
   font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2.85vw, 2.6875rem);
+  font-size: clamp(1.375rem, 2.85vw, 2.6875rem);
   font-weight: 600;
   line-height: 1.18;
   letter-spacing: -0.032em;
@@ -2942,8 +2942,16 @@ main:not(:has(.hero-viewport)):not(.funnel-main) {
   opacity: 1;
 }
 
-/* Native Accessible Lightbox <dialog> (Borderless Obsidian Card) */
+/* Native Accessible Lightbox <dialog> (Borderless Obsidian Card — Locks Dark Ink Tokens) */
 .gallery-dialog {
+  --f-bg: var(--prim-obsidian-900);
+  --f-fg: var(--prim-white-100);
+  --f-fg2: rgba(255, 255, 255, 0.78);
+  --f-fg3: rgba(255, 255, 255, 0.62);
+  --about-eyebrow-ink: rgba(255, 224, 198, 0.78);
+  --project-ink-body: rgba(255, 255, 255, 0.82);
+  --obsidian-cta-bg: var(--prim-obsidian-850);
+  --obsidian-cta-bg-hover: var(--prim-obsidian-800);
   margin: auto;
   width: min(92vw, 880px);
   max-height: 92svh;

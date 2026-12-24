@@ -33,7 +33,7 @@ export interface GalleryHelixController {
   destroy: () => void;
 }
 
-const CYLINDER_RADIUS = 3.9;
+const CYLINDER_RADIUS = 3.55;
 const ANGLE_STEP = Math.PI / 16; // 11.25 deg — calm 6G Studio 4-column wall instead of dizzy spiral
 const CARD_CORNER_RADIUS = 0.036;
 const GRID_RADIUS = 32;
@@ -47,13 +47,13 @@ function seededUnit(index: number, channel: number): number {
   return x - Math.floor(x);
 }
 
-// Balanced 5-slot curved showcase arc when filtering down to a single project (keeps center phrase readable)
+// Balanced 5-slot curved showcase arc framed cleanly clear of topbar & bottom edge blur
 const FOCUSED_ARC_SLOTS = [
-  { theta: -0.58, y: 1.48, zOffset: 0.35 },
-  { theta: 0.56, y: 1.42, zOffset: 0.35 },
-  { theta: -0.68, y: -1.18, zOffset: 0.45 },
-  { theta: 0.66, y: -1.12, zOffset: 0.45 },
-  { theta: 0.02, y: -1.78, zOffset: 0.65 },
+  { theta: -0.60, y: 1.18, zOffset: 0.25 },
+  { theta: 0.58, y: 1.14, zOffset: 0.25 },
+  { theta: -0.68, y: -1.02, zOffset: 0.35 },
+  { theta: 0.66, y: -0.98, zOffset: 0.35 },
+  { theta: 0.02, y: -1.48, zOffset: 0.52 },
 ] as const;
 
 // 6G Studio-inspired curved cylindrical architectural grid backdrop
@@ -599,8 +599,8 @@ export function createGalleryHelixController(
   });
 
   // Finite scroll bounds: subtle teaser at landing (progress=0), complete clear past top rim at exit (progress=1)
-  const minCursor = -3.8;
-  const maxCursor = Math.max(0, items.length - 1) + 7.4;
+  const minCursor = -3.6;
+  const maxCursor = Math.max(0, items.length - 1) + 7.0;
 
   let destroyed = false;
   let reducedMotion = options.reducedMotion;
@@ -797,9 +797,9 @@ export function createGalleryHelixController(
     const verticalSpacing = isCompact ? 0.50 : 0.56;
     const cardScaleBase = isCompact ? 0.72 : width < 1100 ? 0.88 : 1.0;
 
-    // Report active wave index (0..29) for quiet bottom-left counter
+    // Report active wave index (0..29) for quiet bottom-left counter (skip overwrite while filtering a project)
     const waveIdx = Math.max(0, Math.min(items.length - 1, Math.round(currentCursor)));
-    if (waveIdx !== lastReportedWaveIdx && items[waveIdx]) {
+    if (activeProject === 'all' && waveIdx !== lastReportedWaveIdx && items[waveIdx]) {
       lastReportedWaveIdx = waveIdx;
       options.onActiveWaveChange?.({ index: waveIdx, item: items[waveIdx] });
     }
@@ -932,7 +932,8 @@ export function createGalleryHelixController(
       slot.material.uniforms.uHover.value = slot.hoverAmount;
       slot.material.uniforms.uFade.value = edgeFade;
       slot.material.uniforms.uHide.value = slot.hideAmount;
-      slot.material.uniforms.uOpacity.value = cardStageOpacity * (1 - edgeFade);
+      slot.material.uniforms.uOpacity.value =
+        cardStageOpacity * (1 - edgeFade) * (1 - outroAmount);
       slot.material.uniforms.uCenter.value = camera.position.z;
       slot.material.uniforms.uBendH.value = bendH;
       slot.material.uniforms.uBendV.value = bendV;
@@ -1056,6 +1057,9 @@ export function createGalleryHelixController(
       hoveredSlotIdx = null;
       frontCanvas.style.cursor = '';
       options.onCardHover?.({ item: null, clientX: 0, clientY: 0 });
+      if (projectId === 'all') {
+        lastReportedWaveIdx = -1;
+      }
       wakeLoop();
     },
     setZeroGravity(enabled: boolean) {

@@ -102,7 +102,7 @@ export function GalleryLightbox({
               type="button"
               onClick={onClose}
               aria-label="Close gallery preview"
-              className="press-tactile inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-xs)] border border-white/16 bg-white/5 text-white transition-colors duration-200 hover:border-white/32 hover:bg-white/10"
+              className="press-tactile inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-xs)] border-0 bg-[#161110] text-white transition-colors duration-200 hover:bg-[#211917]"
             >
               <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
                 <path
@@ -115,8 +115,8 @@ export function GalleryLightbox({
             </button>
           </div>
 
-          {/* Media Stage */}
-          <div className="relative flex max-h-[56svh] min-h-[240px] w-full items-center justify-center overflow-hidden bg-[#060404]">
+          {/* Media Stage — Flush Edge-to-Edge Zero Padding */}
+          <div className="relative flex max-h-[58svh] min-h-[240px] w-full items-center justify-center overflow-hidden bg-[#060404]">
             <img
               src={item.image.src}
               alt={item.image.alt}
@@ -124,7 +124,7 @@ export function GalleryLightbox({
               height={item.image.height}
               loading="eager"
               decoding="sync"
-              className="max-h-[52svh] w-auto max-w-full object-contain"
+              className="max-h-[58svh] w-full object-contain"
             />
           </div>
 
@@ -163,7 +163,7 @@ export function GalleryLightbox({
               <button
                 type="button"
                 onClick={onPrev}
-                className="press-tactile inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[var(--radius-xs)] border border-white/14 bg-white/[0.04] px-4 text-[0.875rem] font-medium text-[var(--ink-secondary)] transition-colors duration-200 hover:border-white/30 hover:bg-white/[0.08] hover:text-white"
+                className="press-tactile inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[var(--radius-xs)] border-0 bg-[#161110] px-4 text-[0.875rem] font-medium text-white transition-colors duration-200 hover:bg-[#211917]"
               >
                 <span aria-hidden="true">&larr;</span>
                 <span>Previous</span>
@@ -172,7 +172,7 @@ export function GalleryLightbox({
               <button
                 type="button"
                 onClick={onNext}
-                className="press-tactile inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[var(--radius-xs)] border border-white/14 bg-white/[0.04] px-4 text-[0.875rem] font-medium text-[var(--ink-secondary)] transition-colors duration-200 hover:border-white/30 hover:bg-white/[0.08] hover:text-white"
+                className="press-tactile inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[var(--radius-xs)] border-0 bg-[#161110] px-4 text-[0.875rem] font-medium text-white transition-colors duration-200 hover:bg-[#211917]"
               >
                 <span>Next</span>
                 <span aria-hidden="true">&rarr;</span>

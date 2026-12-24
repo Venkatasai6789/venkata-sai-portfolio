@@ -40,6 +40,7 @@ export function GallerySection() {
   const cursorProjectRef = useRef<HTMLSpanElement>(null);
   const cursorTitleRef = useRef<HTMLSpanElement>(null);
   const counterNumRef = useRef<HTMLSpanElement>(null);
+  const counterTotalRef = useRef<HTMLSpanElement>(null);
   const counterProjectRef = useRef<HTMLSpanElement>(null);
   const helixRef = useRef<GalleryHelixController | null>(null);
 
@@ -76,6 +77,14 @@ export function GallerySection() {
   useEffect(() => {
     latestFilterRef.current = activeProject;
     helixRef.current?.setActiveProject(activeProject);
+    if (activeProject !== 'all') {
+      const proj = GALLERY_PROJECTS.find((entry) => entry.id === activeProject);
+      if (counterNumRef.current) counterNumRef.current.textContent = '05';
+      if (counterTotalRef.current) counterTotalRef.current.textContent = ' / 05';
+      if (counterProjectRef.current && proj) counterProjectRef.current.textContent = proj.label;
+    } else if (counterTotalRef.current) {
+      counterTotalRef.current.textContent = ' / 30';
+    }
   }, [activeProject]);
 
   useEffect(() => {
@@ -189,28 +198,27 @@ export function GallerySection() {
 
       helixRef.current?.setAtmosphere({ intro: introP, outro: outroP });
 
-      // Centered 2-line phrase: balanced silhouette on landing -> slow word-by-word unblur -> clean outro lift
-      const revealP = clamp01((progress - 0.03) / 0.50);
+      // Centered 2-line phrase: refined legible silhouette on landing -> slow word-by-word unblur -> clean outro lift
+      const revealP = clamp01((progress - 0.02) / 0.50);
       wordEls.forEach((w, wi) => {
-        // Every word starts visibly balanced as a soft silhouette (never blank half-line gaps)
-        const baseFloor = wi < 5 ? 0.34 : 0.14;
-        const wordT = revealP * (TOTAL_WORDS + 3.2) - wi;
-        const localP = clamp01(wordT / 2.8);
+        const baseFloor = wi < 6 ? 0.62 : 0.24;
+        const wordT = revealP * (TOTAL_WORDS + 3.0) - wi;
+        const localP = clamp01(wordT / 2.6);
         const easedW = easeOutCubic(localP);
         const opacity = baseFloor + (1 - baseFloor) * easedW;
         w.style.opacity = opacity.toFixed(3);
         if (!skipBlur) {
-          const maxBlur = wi < 5 ? 3.5 : 7.5;
+          const maxBlur = wi < 6 ? 1.8 : 5.2;
           const blurPx = maxBlur * (1 - easedW);
           w.style.filter = `blur(${blurPx.toFixed(1)}px)`;
         }
       });
 
-      const introShiftY = (1 - introP) * (skipBlur ? 16 : 26);
-      const driftY = (0.5 - progress) * (skipBlur ? 12 : 20);
+      const introShiftY = (1 - introP) * (skipBlur ? 12 : 20);
+      const driftY = (0.5 - progress) * (skipBlur ? 12 : 18);
       const outroShiftY = -outroP * (skipBlur ? 22 : 34);
       const phraseY = introShiftY + driftY + outroShiftY;
-      const phraseAlpha = clamp01((0.72 + 0.28 * introP) * (1 - outroP));
+      const phraseAlpha = clamp01((0.86 + 0.14 * introP) * (1 - outroP));
       phraseEl.style.transform = `translate3d(0, ${phraseY.toFixed(1)}px, 0)`;
       phraseEl.style.opacity = phraseAlpha.toFixed(3);
       if (!skipBlur && outroP > 0.01) {
@@ -219,19 +227,16 @@ export function GallerySection() {
         phraseEl.style.filter = 'none';
       }
 
-      // Staggered 6G Studio mask-rise (Intro) / mask-leave (Outro) on quiet perimeter HUD
+      // Clean unclipped HUD arrival (Intro) & synchronized fade-lift exit (Outro finishes cleanly by 0.966)
       hudNodes.forEach((el, idx) => {
-        const staggerIn = idx * 0.025;
-        const staggerOut = idx * 0.018;
-        const hIn = easeOutCubic(clamp01((progress - staggerIn) / 0.12));
-        const hOut = easeInQuad(clamp01((progress - (0.83 + staggerOut)) / 0.13));
-        const vis = clamp01((0.45 + 0.55 * hIn) * (1 - hOut));
-        const ty = (1 - hIn) * 14 - hOut * 14;
-        const clipBottom = hOut * 100;
-        const clipTop = (1 - hIn) * 28;
+        const staggerIn = idx * 0.02;
+        const staggerOut = idx * 0.012;
+        const hIn = easeOutCubic(clamp01((progress - staggerIn) / 0.11));
+        const hOut = easeInQuad(clamp01((progress - (0.83 + staggerOut)) / 0.10));
+        const vis = clamp01((0.82 + 0.18 * hIn) * (1 - hOut));
+        const ty = (1 - hIn) * 10 - hOut * 14;
         el.style.opacity = vis.toFixed(3);
         el.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0)`;
-        el.style.clipPath = `inset(${clipTop.toFixed(1)}% 0% ${clipBottom.toFixed(1)}% 0%)`;
         el.style.pointerEvents = vis > 0.35 ? '' : 'none';
       });
     };
@@ -248,8 +253,8 @@ export function GallerySection() {
           end: 'bottom bottom',
           scrub: true,
           onUpdate: (self) => {
-            // Finite 0..0.90 scroll range sweeps all 30 posters cleanly past the top optical lens rim before curtain lift
-            const wallProgress = Math.min(1, self.progress / 0.90);
+            // Finite 0..0.92 scroll range paces all 30 posters smoothly past the top optical lens rim before curtain lift
+            const wallProgress = Math.min(1, self.progress / 0.92);
             helixRef.current?.setProgress(wallProgress);
             renderSceneChoreography(self.progress);
           },
@@ -482,7 +487,7 @@ export function GallerySection() {
           >
             <span className="gallery-counter-num tabular-nums">
               <span ref={counterNumRef}>01</span>
-              <span className="opacity-45"> / 30</span>
+              <span ref={counterTotalRef} className="opacity-45"> / 30</span>
             </span>
             <span ref={counterProjectRef} className="gallery-counter-project">
               Incident Response AI
