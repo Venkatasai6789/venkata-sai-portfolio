@@ -351,11 +351,14 @@
     position: sticky;
     top: var(--cs-sticky-top, 0px);
   }
+
+  .cs-dark-stage-inner {
+    will-change: transform;
+  }
 }
 
 .cs-dark-stage-inner {
   transform-origin: 50% 60%;
-  will-change: transform;
 }
 
 .cs-dark-stage-dim {
@@ -387,21 +390,24 @@
   inset: auto 0% calc(100% - 2px);
 }
 
-/* Keep View Project topbar ink matched to the actual surface beneath y=48px (avoid premature dark flip over sticky Band 1) */
-html.f-solid .topbar.cs-topbar--dark {
-  color: var(--prim-white-100);
-  --f-fg: var(--prim-white-100);
-  --f-fg2: rgba(255, 255, 255, 0.86);
-  --nav-link-color: rgba(255, 255, 255, 0.86);
-  --nav-link-hover-color: var(--prim-white-100);
-}
+/* Desktop sticky Band 1 / sweeping Band 2 keeps topbar ink matched to the actual surface beneath y=48px;
+   mobile (< 992px) uses the live OKLab header ink driven directly on .topbar by melon-theme.ts */
+@media screen and (min-width: 992px) {
+  html.f-solid:not(.f-over-footer) .topbar.cs-topbar--dark {
+    color: var(--prim-white-100);
+    --f-fg: var(--prim-white-100);
+    --f-fg2: rgba(255, 255, 255, 0.86);
+    --nav-link-color: rgba(255, 255, 255, 0.86);
+    --nav-link-hover-color: var(--prim-white-100);
+  }
 
-html.f-solid .topbar.cs-topbar--light {
-  color: var(--prim-hero-espresso);
-  --f-fg: var(--prim-hero-espresso);
-  --f-fg2: rgba(22, 13, 11, 0.72);
-  --nav-link-color: rgba(22, 13, 11, 0.72);
-  --nav-link-hover-color: var(--prim-hero-espresso);
+  html.f-solid:not(.f-over-footer) .topbar.cs-topbar--light {
+    color: var(--prim-hero-espresso);
+    --f-fg: var(--prim-hero-espresso);
+    --f-fg2: rgba(22, 13, 11, 0.72);
+    --nav-link-color: rgba(22, 13, 11, 0.72);
+    --nav-link-hover-color: var(--prim-hero-espresso);
+  }
 }
 
 .topbar.cs-topbar--dark .ch-top,
@@ -421,26 +427,44 @@ html.f-solid .topbar.cs-topbar--light {
   }
 }
 
-html.motion-theme-live.has-theme-backdrop .cs-dark-stage {
-  background-color: var(--prim-obsidian-950);
-  --f-bg: var(--prim-obsidian-950);
-  --f-fg: var(--prim-white-100);
-  --f-fg2: var(--prim-white-72);
-  --f-fg3: var(--prim-white-62);
-  --f-rule: rgba(255, 224, 198, 0.14);
+/* On desktop (>= 992px), lock sticky Band 1 & sweeping Band 2 so .cs-leading-wipe carves cleanly;
+   on mobile/tablet (< 992px), both stages stay transparent to reveal the live OKLab scroll transition */
+@media screen and (min-width: 992px) {
+  html.motion-theme-live.has-theme-backdrop .cs-dark-stage {
+    background-color: var(--prim-obsidian-950);
+    --f-bg: var(--prim-obsidian-950);
+    --f-fg: var(--prim-white-100);
+    --f-fg2: var(--prim-white-72);
+    --f-fg3: var(--prim-white-62);
+    --f-rule: rgba(255, 224, 198, 0.14);
+  }
+
+  html.motion-theme-live.has-theme-backdrop .cs-light-stage {
+    background-color: var(--prim-hero-alabaster);
+    --f-bg: var(--prim-hero-alabaster);
+    --f-fg: var(--prim-hero-espresso);
+    --f-fg2: rgba(22, 13, 11, 0.72);
+    --f-fg3: rgba(22, 13, 11, 0.56);
+    --f-rule: rgba(22, 13, 11, 0.14);
+    --f-card-bg: var(--prim-hero-card);
+    --f-stage-bg: var(--prim-hero-stone);
+    --f-chip-bg: var(--prim-hero-stone);
+    --f-chip-ink: var(--prim-hero-espresso);
+  }
 }
 
-html.motion-theme-live.has-theme-backdrop .cs-light-stage {
-  background-color: var(--prim-hero-alabaster);
-  --f-bg: var(--prim-hero-alabaster);
-  --f-fg: var(--prim-hero-espresso);
-  --f-fg2: rgba(22, 13, 11, 0.72);
-  --f-fg3: rgba(22, 13, 11, 0.56);
-  --f-rule: rgba(22, 13, 11, 0.14);
-  --f-card-bg: var(--prim-hero-card);
-  --f-stage-bg: var(--prim-hero-stone);
-  --f-chip-bg: var(--prim-hero-stone);
-  --f-chip-ink: var(--prim-hero-espresso);
+@media screen and (max-width: 991.98px) {
+  html.motion-theme-live.has-theme-backdrop .cs-dark-stage,
+  html.motion-theme-live.has-theme-backdrop .cs-light-stage {
+    background-color: transparent;
+  }
+
+  html.motion-theme-live.has-theme-backdrop .cs-light-stage {
+    --f-card-bg: var(--prim-hero-card);
+    --f-stage-bg: var(--prim-hero-stone);
+    --f-chip-bg: var(--prim-hero-stone);
+    --f-chip-ink: var(--prim-hero-espresso);
+  }
 }
 
 .bg-item {

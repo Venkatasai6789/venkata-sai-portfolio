@@ -44,22 +44,38 @@ function CaseStudySubpageHeader({
       return;
     }
 
+    const desktopMq = window.matchMedia('(min-width: 992px)');
+    let trigger: ScrollTrigger | null = null;
+
     const sync = () => {
+      if (!desktopMq.matches) return;
       const next = lightEl.getBoundingClientRect().top <= 52;
       setOverLight((prev) => (prev === next ? prev : next));
     };
 
-    sync();
+    const mount = () => {
+      trigger?.kill();
+      trigger = null;
+      if (!desktopMq.matches) {
+        setOverLight(false);
+        return;
+      }
+      sync();
+      trigger = ScrollTrigger.create({
+        start: 0,
+        end: 'max',
+        onUpdate: sync,
+        onRefresh: sync,
+      });
+    };
+
+    mount();
+    desktopMq.addEventListener('change', mount);
     window.addEventListener('resize', sync, { passive: true });
-    const trigger = ScrollTrigger.create({
-      start: 0,
-      end: 'max',
-      onUpdate: sync,
-      onRefresh: sync,
-    });
 
     return () => {
-      trigger.kill();
+      desktopMq.removeEventListener('change', mount);
+      trigger?.kill();
       window.removeEventListener('resize', sync);
     };
   }, [lightStageRef, resetKey]);
@@ -160,23 +176,40 @@ export function ProjectDetailPage() {
   const currentIndex = projects.findIndex((item) => item.id === id);
   const project = currentIndex >= 0 ? projects[currentIndex] : undefined;
 
-  // Keep Band 1 anchored once its bottom edge reaches the viewport bottom so Band 2 scrolls smoothly over it
+  // Keep Band 1 anchored once its bottom edge reaches the viewport bottom on desktop (>= 992px)
   useEffect(() => {
     const darkEl = darkStageRef.current;
     if (!darkEl || !project) return;
 
+    const desktopMq = window.matchMedia('(min-width: 992px)');
+    let ro: ResizeObserver | null = null;
+
     const updateStickyTop = () => {
+      if (!desktopMq.matches) {
+        darkEl.style.removeProperty('--cs-sticky-top');
+        return;
+      }
       const stickyTop = Math.min(0, Math.round(window.innerHeight - darkEl.offsetHeight));
       darkEl.style.setProperty('--cs-sticky-top', `${stickyTop}px`);
     };
 
-    updateStickyTop();
-    const ro = new ResizeObserver(updateStickyTop);
-    ro.observe(darkEl);
-    window.addEventListener('resize', updateStickyTop);
+    const mount = () => {
+      ro?.disconnect();
+      ro = null;
+      updateStickyTop();
+      if (desktopMq.matches && typeof ResizeObserver !== 'undefined') {
+        ro = new ResizeObserver(updateStickyTop);
+        ro.observe(darkEl);
+      }
+    };
+
+    mount();
+    desktopMq.addEventListener('change', mount);
+    window.addEventListener('resize', updateStickyTop, { passive: true });
 
     return () => {
-      ro.disconnect();
+      desktopMq.removeEventListener('change', mount);
+      ro?.disconnect();
       window.removeEventListener('resize', updateStickyTop);
       darkEl.style.removeProperty('--cs-sticky-top');
     };

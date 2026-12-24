@@ -336,6 +336,8 @@ export function mountMelonThemeEngine(options: MountMelonThemeOptions = {}): () 
   let skillsBottomDoc = Number.NEGATIVE_INFINITY;
   let galleryStickyEl: HTMLElement | null = document.querySelector<HTMLElement>('.gallery-sticky');
   let galleryTrackEl: HTMLElement | null = document.getElementById('gallery');
+  let csDarkEl: HTMLElement | null = document.querySelector<HTMLElement>('.cs-dark-stage');
+  let csLightEl: HTMLElement | null = document.querySelector<HTMLElement>('.cs-light-stage');
   let wipeContainers: HTMLElement[] = [];
 
   const isPhoneViewport = () => window.innerWidth < 810;
@@ -387,6 +389,8 @@ export function mountMelonThemeEngine(options: MountMelonThemeOptions = {}): () 
 
     galleryTrackEl = document.getElementById('gallery');
     galleryStickyEl = galleryTrackEl?.querySelector<HTMLElement>('.gallery-sticky') ?? null;
+    csDarkEl = document.querySelector<HTMLElement>('.cs-dark-stage');
+    csLightEl = document.querySelector<HTMLElement>('.cs-light-stage');
     wipeContainers = Array.from(
       document.querySelectorAll<HTMLElement>('.hero-bg:not(.cs-leading-wipe), .exp-bg, .skills-bg'),
     );
@@ -425,6 +429,10 @@ export function mountMelonThemeEngine(options: MountMelonThemeOptions = {}): () 
         const prevTop = prevEl.getBoundingClientRect().top + scrollY;
         fromY = Math.max(prevTop + 40, boundaryDocY - vh * 0.96);
         toY = Math.max(fromY + Math.max(260, vh * 0.56), boundaryDocY - vh * 0.32);
+      } else if (prevEl.classList.contains('cs-dark-stage')) {
+        // Mirror Home's mobile OKLab cadence: stay crisp Obsidian at landing, breathe smoothly across the Band 1->2 seam
+        fromY = Math.max(0, boundaryDocY - vh * 0.88);
+        toY = Math.max(fromY + Math.max(260, vh * 0.56), boundaryDocY - vh * 0.14);
       }
 
       if (maxScroll > 0 && toY > maxScroll) {
@@ -608,11 +616,12 @@ export function mountMelonThemeEngine(options: MountMelonThemeOptions = {}): () 
       }
     }
 
-    // Scope live foreground/rule interpolation strictly to transitioning nodes instead of :root (cuts 1,600-node recalcs to ~40 nodes)
+    // Scope live foreground/rule interpolation strictly to transitioning nodes instead of :root (cuts 1,600-node recalcs to ~40 nodes).
+    // On desktop Case Study pages, CaseStudySubpageHeader (.cs-topbar--dark/light) owns topbar ink so inline vars never override it.
     const isDesktopWipeMode = !phone && window.innerWidth >= 992;
     const inkTargets: (HTMLElement | null)[] = isDesktopWipeMode
-      ? [topbarEl, aboutEl, achEl]
-      : [topbarEl, aboutEl, expEl, achEl, skillsEl];
+      ? [csDarkEl ? null : topbarEl, aboutEl, achEl]
+      : [topbarEl, aboutEl, expEl, achEl, skillsEl, csDarkEl, csLightEl];
 
     if (fgCss !== lastFgCss) {
       lastFgCss = fgCss;
@@ -667,7 +676,7 @@ export function mountMelonThemeEngine(options: MountMelonThemeOptions = {}): () 
     lastFg3Css = '';
     lastRuleCss = '';
     lastRootTone = null;
-    for (const el of [expEl, achEl, skillsEl]) {
+    for (const el of [topbarEl, expEl, achEl, skillsEl, csDarkEl, csLightEl]) {
       if (!el) continue;
       for (const prop of ['--f-fg', '--f-fg2', '--f-fg3', '--f-rule']) {
         el.style.removeProperty(prop);
@@ -740,7 +749,7 @@ export function mountMelonThemeEngine(options: MountMelonThemeOptions = {}): () 
       topbarEl.style.removeProperty('--topbar-edge-fg');
       topbarEl.style.removeProperty('--topbar-edge-fg2');
     }
-    for (const el of [topbarEl, aboutEl, expEl, achEl, skillsEl]) {
+    for (const el of [topbarEl, aboutEl, expEl, achEl, skillsEl, csDarkEl, csLightEl]) {
       if (!el) continue;
       for (const prop of ['--f-fg', '--f-fg2', '--f-fg3', '--f-rule']) {
         el.style.removeProperty(prop);

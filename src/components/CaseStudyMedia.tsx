@@ -30,8 +30,6 @@ export function RevealBlock({
     const el = ref.current;
     if (!el || eager) return;
 
-    let cancelled = false;
-
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
 
@@ -52,14 +50,7 @@ export function RevealBlock({
       });
     }, ref);
 
-    document.fonts?.ready.then(() => {
-      if (!cancelled) {
-        ScrollTrigger.refresh();
-      }
-    });
-
     return () => {
-      cancelled = true;
       ctx.revert();
     };
   }, [delay, eager, yOffset]);
@@ -91,8 +82,6 @@ export function ScrubbedOverviewStatement({
     const el = containerRef.current;
     if (!el) return;
 
-    let cancelled = false;
-
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
 
@@ -120,26 +109,19 @@ export function ScrubbedOverviewStatement({
         gsap.from(el, {
           y: 16,
           opacity: 0.25,
-          duration: 0.9,
+          duration: 0.85,
           ease: 'power2.out',
           clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: el,
-            start: 'top 90%',
+            start: 'top 92%',
             once: true,
           },
         });
       });
     }, containerRef);
 
-    document.fonts?.ready.then(() => {
-      if (!cancelled) {
-        ScrollTrigger.refresh();
-      }
-    });
-
     return () => {
-      cancelled = true;
       ctx.revert();
     };
   }, [text]);
@@ -186,8 +168,6 @@ export function AnimatedProseGroup({
   useLayoutEffect(() => {
     const root = groupRef.current;
     if (!root) return;
-
-    let cancelled = false;
 
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
@@ -289,14 +269,7 @@ export function AnimatedProseGroup({
       });
     }, groupRef);
 
-    document.fonts?.ready.then(() => {
-      if (!cancelled) {
-        ScrollTrigger.refresh();
-      }
-    });
-
     return () => {
-      cancelled = true;
       ctx.revert();
     };
   }, [items]);
@@ -380,8 +353,6 @@ export function CaseStudyStageFigure({
     const figureDriftEl = figureDriftRef.current;
     if (!containerEl) return;
 
-    let cancelled = false;
-
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
 
@@ -431,14 +402,7 @@ export function CaseStudyStageFigure({
       });
     }, containerRef);
 
-    document.fonts?.ready.then(() => {
-      if (!cancelled) {
-        ScrollTrigger.refresh();
-      }
-    });
-
     return () => {
-      cancelled = true;
       ctx.revert();
     };
   }, [delay, eager, isHardwarePhoto, parallaxStrength, shot.src, variant]);
@@ -497,7 +461,7 @@ export function CaseStudyMobileTrioHero({ shots, eager = true }: CaseStudyMobile
     <figure className="m-0">
       <div
         ref={stageRef}
-        className="cs-stage grid aspect-[4/3] w-full grid-cols-3 gap-[2px] overflow-hidden bg-[var(--f-bg)] md:aspect-[16/10]"
+        className="cs-stage grid aspect-[4/3] w-full grid-cols-3 gap-[2px] overflow-hidden bg-transparent md:aspect-[16/10]"
       >
         {trio.map((shot) => (
           <div key={shot.src} className="relative h-full w-full overflow-hidden">
