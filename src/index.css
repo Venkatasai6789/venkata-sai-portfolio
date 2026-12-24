@@ -2224,6 +2224,10 @@ main:not(:has(.hero-viewport)):not(.funnel-main) {
   background-color: #9e1104;
 }
 
+.pfx > .pfx__l[data-tone='alabaster'] {
+  background-color: var(--prim-hero-alabaster);
+}
+
 .pfx > .pfx__clone {
   z-index: 2;
 }
@@ -2485,21 +2489,21 @@ main:not(:has(.hero-viewport)):not(.funnel-main) {
 }
 
 /* ==========================================================================
-   Gallery Section — Finite 6G Studio 3D Helix, Stepped Edge Blur & Lightbox
+   Gallery Section — 6G Studio 4-Column Cylinder, Curved Grid & Orchestrated HUD
    Light Warm Alabaster (#FAF1EA) + Espresso Ink + Continuous Light Footer
    ========================================================================== */
 
 .gallery-track {
   position: relative;
   width: 100%;
-  height: 460svh;
+  height: 640svh;
   background-color: var(--f-bg);
   color: var(--f-fg);
 }
 
 @media (max-width: 767.98px) {
   .gallery-track {
-    height: 360svh;
+    height: 480svh;
   }
 }
 
@@ -2532,6 +2536,7 @@ main:not(:has(.hero-viewport)):not(.funnel-main) {
 
 .gallery-canvas--front {
   z-index: 10;
+  touch-action: pan-y;
 }
 
 /* 5-Layer Stepped Edge Blur Bands matching 6G Studio .edge-blur */
@@ -2576,8 +2581,8 @@ main:not(:has(.hero-viewport)):not(.funnel-main) {
 }
 
 .gallery-edge-slice--3 {
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }
 
 .gallery-edge-slice--4 {
@@ -2651,7 +2656,7 @@ main:not(:has(.hero-viewport)):not(.funnel-main) {
   mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.36) 10%, transparent 26%);
 }
 
-/* Minimal 2-Line Centered Phrase (z: 5, between back & front WebGL card layers) */
+/* Mathematically Centered 2-Line Editorial Statement (z: 5, between back & front canvases) */
 .gallery-phrase-stage {
   position: absolute;
   inset: 0;
@@ -2663,20 +2668,43 @@ main:not(:has(.hero-viewport)):not(.funnel-main) {
   pointer-events: none;
 }
 
-.gallery-phrase {
+.gallery-phrase,
+.gallery-phrase-static {
   margin: 0;
   width: 100%;
-  max-width: min(680px, 88vw);
+  max-width: min(720px, 88vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.08em;
   text-align: center;
   font-family: var(--font-display);
-  font-size: clamp(1.625rem, 2.9vw, 2.75rem);
+  font-size: clamp(1.5rem, 2.85vw, 2.6875rem);
   font-weight: 600;
-  line-height: 1.24;
-  letter-spacing: -0.03em;
+  line-height: 1.18;
+  letter-spacing: -0.032em;
   color: var(--f-fg);
-  text-wrap: balance;
-  text-shadow: 0 10px 36px rgba(250, 241, 234, 0.92);
-  will-change: transform, opacity;
+}
+
+.gallery-phrase {
+  will-change: transform, opacity, filter;
+}
+
+.gallery-phrase-line {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+}
+
+@media (max-width: 639.98px) {
+  .gallery-phrase-line {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
 }
 
 .gallery-phrase-word {
@@ -2684,7 +2712,202 @@ main:not(:has(.hero-viewport)):not(.funnel-main) {
   will-change: opacity, filter;
 }
 
-/* Desktop Glassmorphism Hover Cursor Pill (Borderless matching Hero cursor) */
+/* Quiet 6G Studio-Inspired Perimeter Metadata, Project Rail & Zero Gravity Switch */
+.gallery-hud {
+  position: absolute;
+  z-index: 16;
+  pointer-events: none;
+  font-family: var(--font-body);
+  color: var(--f-fg);
+  will-change: transform, opacity, clip-path;
+}
+
+.gallery-hud--left {
+  display: none;
+  left: var(--hero-padding-x);
+  top: 50%;
+  translate: 0 -50%;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.gallery-hud--right {
+  display: none;
+  right: var(--hero-padding-x);
+  top: 50%;
+  translate: 0 -50%;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: auto;
+}
+
+@media (min-width: 1024px) {
+  .gallery-hud--left,
+  .gallery-hud--right {
+    display: flex;
+  }
+}
+
+.gallery-hud--bottom-left {
+  left: var(--hero-padding-x);
+  bottom: clamp(1.25rem, 3.2vh, 2rem);
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.gallery-hud--bottom-right {
+  right: var(--hero-padding-x);
+  bottom: clamp(1.125rem, 3vh, 1.875rem);
+  display: flex;
+  align-items: center;
+  pointer-events: auto;
+}
+
+.gallery-hud-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--f-fg3);
+}
+
+.gallery-hud-value {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--f-fg);
+}
+
+.gallery-rail-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.18rem 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--f-fg3);
+  transition:
+    color var(--duration-hover) var(--ease-out),
+    transform var(--duration-press) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gallery-rail-btn:hover {
+    color: var(--f-fg);
+  }
+}
+
+.gallery-rail-btn:active {
+  transform: scale(0.97);
+}
+
+.gallery-rail-btn.is-active {
+  color: var(--f-fg);
+  font-weight: 600;
+}
+
+.gallery-rail-marker {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  border-top: 3.5px solid transparent;
+  border-bottom: 3.5px solid transparent;
+  border-left: 5px solid var(--prim-hero-espresso);
+  margin-right: 0.1rem;
+}
+
+.gallery-rail-count {
+  font-size: 0.6875rem;
+  opacity: 0.62;
+}
+
+.gallery-counter-num {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--f-fg);
+}
+
+.gallery-counter-project {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--f-fg2);
+  white-space: nowrap;
+}
+
+@media (max-width: 479.98px) {
+  .gallery-counter-project {
+    display: none;
+  }
+}
+
+/* Flat Solid Zero-Gravity Pill Toggle (Zero Border, Zero Shadow, Zero Gradient) */
+.gallery-gravity-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.375rem 0.25rem;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  color: var(--f-fg);
+  transition: transform var(--duration-press) var(--ease-out);
+}
+
+.gallery-gravity-toggle:active {
+  transform: scale(0.97);
+}
+
+.gallery-gravity-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--f-fg2);
+  transition: color var(--duration-hover) var(--ease-out);
+}
+
+.gallery-gravity-toggle.is-on .gallery-gravity-label {
+  color: var(--f-fg);
+}
+
+.gallery-gravity-track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 34px;
+  height: 18px;
+  border-radius: 999px;
+  background-color: var(--prim-hero-stone-hover);
+  transition: background-color 220ms var(--ease-out);
+}
+
+.gallery-gravity-toggle.is-on .gallery-gravity-track {
+  background-color: var(--prim-hero-espresso);
+}
+
+.gallery-gravity-knob {
+  position: absolute;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background-color: var(--prim-hero-card);
+  transition: transform 220ms var(--ease-out);
+}
+
+.gallery-gravity-toggle.is-on .gallery-gravity-knob {
+  transform: translateX(16px);
+}
+
+/* Desktop Borderless Obsidian Hover Cursor Pill */
 .gallery-cursor {
   position: fixed;
   top: 0;
@@ -2693,19 +2916,19 @@ main:not(:has(.hero-viewport)):not(.funnel-main) {
   pointer-events: none;
   display: none;
   flex-direction: column;
-  align-items: center;
-  gap: 0.125rem;
+  align-items: flex-start;
+  gap: 0.1rem;
   padding: 0.45rem 0.75rem;
   margin-left: 18px;
-  margin-top: -28px;
+  margin-top: -32px;
   border-radius: var(--radius-sm);
   border: 0;
-  background-color: var(--gallery-cursor-bg);
-  -webkit-backdrop-filter: blur(12px) saturate(1.3);
-  backdrop-filter: blur(12px) saturate(1.3);
+  background-color: rgba(13, 11, 11, 0.88);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
   box-shadow: none;
   opacity: 0;
-  transition: opacity 160ms var(--ease-out);
+  transition: opacity 150ms var(--ease-out);
   will-change: transform, opacity;
 }
 
@@ -2755,7 +2978,34 @@ main:not(:has(.hero-viewport)):not(.funnel-main) {
   }
 }
 
-/* Reduced-Motion / Fallback Editorial Grid */
+/* Reduced-Motion / Fallback Editorial Grid (Borderless, Shadowless) */
+.gallery-fallback-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.9rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: var(--prim-hero-stone);
+  color: var(--prim-hero-espresso);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-hover) var(--ease-out),
+    color var(--duration-hover) var(--ease-out),
+    transform var(--duration-press) var(--ease-out);
+}
+
+.gallery-fallback-tab:active {
+  transform: scale(0.97);
+}
+
+.gallery-fallback-tab.is-active {
+  background-color: var(--prim-hero-espresso);
+  color: var(--prim-hero-alabaster);
+}
+
 .gallery-fallback-grid {
   display: grid;
   grid-template-columns: repeat(1, minmax(0, 1fr));

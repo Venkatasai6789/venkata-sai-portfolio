@@ -1,32 +1,53 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { PORTFOLIO, type GalleryItem } from '../data/portfolio';
+import {
+  PORTFOLIO,
+  type GalleryItem,
+  type GalleryProjectId,
+} from '../data/portfolio';
 import type { GalleryHelixController } from '../lib/gallery-helix';
 import { GalleryLightbox } from './GalleryLightbox';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const GALLERY_ITEMS = PORTFOLIO.gallery.items;
-const PHRASE_WORDS = PORTFOLIO.gallery.phrase.split(' ');
+const GALLERY_PROJECTS = PORTFOLIO.gallery.projects;
+const PHRASE_LINES = PORTFOLIO.gallery.phraseLines;
+const TOTAL_WORDS = PHRASE_LINES.reduce(
+  (sum, line) => sum + line.split(' ').length,
+  0
+);
 const BLUR_SLICES = [0, 1, 2, 3, 4] as const;
 
 /**
- * Minimal, finite 6G Studio-inspired 3D cylindrical Gallery section.
- * Cards orbit 360° behind and in front of a crisp 2-line centered phrase,
- * emerge bottom-to-top through optical RGB lens stretch + stepped CSS edge blur,
- * and exit completely upward before the section lifts like a curtain over Footer.
+ * 6G Studio-inspired 3D cylindrical Gallery featuring all 30 project posters
+ * across Incident Response AI, Sentinel Forensics, P.U.L.S.E., NetFuse, KICKS,
+ * and Kalasalingam Radio. Includes a curved architectural grid, 4-column calm
+ * cylinder orbit, centered 2-line blur-reveal statement, interactive project
+ * rail, Zero Gravity drift toggle, and orchestrated intro/outro choreography.
  */
 export function GallerySection() {
   const sectionRef = useRef<HTMLElement>(null);
   const backCanvasRef = useRef<HTMLCanvasElement>(null);
   const frontCanvasRef = useRef<HTMLCanvasElement>(null);
   const phraseRef = useRef<HTMLParagraphElement>(null);
+  const hudLeftRef = useRef<HTMLDivElement>(null);
+  const hudRightRef = useRef<HTMLElement>(null);
+  const hudBotLeftRef = useRef<HTMLDivElement>(null);
+  const hudBotRightRef = useRef<HTMLDivElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
+  const cursorProjectRef = useRef<HTMLSpanElement>(null);
   const cursorTitleRef = useRef<HTMLSpanElement>(null);
+  const counterNumRef = useRef<HTMLSpanElement>(null);
+  const counterProjectRef = useRef<HTMLSpanElement>(null);
   const helixRef = useRef<GalleryHelixController | null>(null);
 
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [activeProject, setActiveProject] = useState<'all' | GalleryProjectId>('all');
+  const [zeroGravity, setZeroGravity] = useState(false);
+  const latestFilterRef = useRef<'all' | GalleryProjectId>('all');
+  const latestGravityRef = useRef(false);
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== 'undefined'
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -36,6 +57,11 @@ export function GallerySection() {
 
   const selectedItem: GalleryItem | null =
     selectedIndex !== null ? (GALLERY_ITEMS[selectedIndex] ?? null) : null;
+
+  const filteredFallbackItems =
+    activeProject === 'all'
+      ? GALLERY_ITEMS
+      : GALLERY_ITEMS.filter((entry) => entry.projectId === activeProject);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -47,7 +73,17 @@ export function GallerySection() {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  // Initialize dual-layer Three.js 3D helix lazily off critical path
+  useEffect(() => {
+    latestFilterRef.current = activeProject;
+    helixRef.current?.setActiveProject(activeProject);
+  }, [activeProject]);
+
+  useEffect(() => {
+    latestGravityRef.current = zeroGravity;
+    helixRef.current?.setZeroGravity(zeroGravity);
+  }, [zeroGravity]);
+
+  // Initialize Three.js 6G Studio cylindrical gallery lazily off critical path
   useEffect(() => {
     if (reducedMotion || webglFailed) return;
     const frontEl = frontCanvasRef.current;
@@ -68,15 +104,15 @@ export function GallerySection() {
           reducedMotion,
           onCardHover: ({ item, clientX, clientY }) => {
             const cursorEl = cursorRef.current;
+            const projEl = cursorProjectRef.current;
             const titleEl = cursorTitleRef.current;
             if (!cursorEl) return;
             if (!item) {
               cursorEl.classList.remove('is-active');
               return;
             }
-            if (titleEl) {
-              titleEl.textContent = item.title;
-            }
+            if (projEl) projEl.textContent = item.projectTitle;
+            if (titleEl) titleEl.textContent = item.title;
             cursorEl.style.transform = `translate3d(${clientX.toFixed(1)}px, ${clientY.toFixed(1)}px, 0)`;
             cursorEl.classList.add('is-active');
           },
@@ -86,7 +122,17 @@ export function GallerySection() {
               setSelectedIndex(idx);
             }
           },
+          onActiveWaveChange: ({ item }) => {
+            if (counterNumRef.current) {
+              counterNumRef.current.textContent = item.indexLabel;
+            }
+            if (counterProjectRef.current) {
+              counterProjectRef.current.textContent = item.projectTitle;
+            }
+          },
         });
+        controller.setActiveProject(latestFilterRef.current);
+        controller.setZeroGravity(latestGravityRef.current);
         helixRef.current = controller;
 
         resizeObserver = new ResizeObserver(() => {
@@ -108,7 +154,7 @@ export function GallerySection() {
     };
   }, [reducedMotion, webglFailed]);
 
-  // GSAP ScrollTrigger driving finite 360° helix + Luke Baffait word-blur phrase reveal
+  // Orchestrated Intro -> Word-Blur Phrase -> Outro Choreography via GSAP ScrollTrigger
   useLayoutEffect(() => {
     if (reducedMotion || webglFailed) return;
     const sectionEl = sectionRef.current;
@@ -116,48 +162,85 @@ export function GallerySection() {
     if (!sectionEl || !phraseEl) return;
 
     let cancelled = false;
-    const wordEls = Array.from(phraseEl.querySelectorAll<HTMLElement>('.gallery-phrase-word'));
-    const skipWordBlur =
+    const wordEls = Array.from(
+      phraseEl.querySelectorAll<HTMLElement>('.gallery-phrase-word')
+    );
+    const hudNodes = [
+      hudLeftRef.current,
+      hudRightRef.current,
+      hudBotLeftRef.current,
+      hudBotRightRef.current,
+    ].filter((el): el is HTMLElement => Boolean(el));
+
+    const skipBlur =
       window.matchMedia('(max-width: 767px)').matches ||
       window.matchMedia('(pointer: coarse)').matches;
 
-    const renderPhraseAtProgress = (progress: number) => {
-      // Envelope + vertical parallax drift modeled on lukebaffait.fr circle-gallery.js
-      const globalP = Math.min(1, Math.max(0, (progress - 0.02) / 0.86));
-      const travelY = skipWordBlur ? 44 : 72;
-      const yOffset = travelY * (0.5 - globalP);
-      phraseEl.style.transform = `translate3d(0, ${yOffset.toFixed(1)}px, 0)`;
+    const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+    const easeInQuad = (t: number) => t * t;
+    const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
-      const revealEnd = 0.44;
+    const renderSceneChoreography = (progress: number) => {
+      // Phase 1 — Intro arrival (0.00 -> 0.14): smooth settle from peek into full room
+      const introP = easeOutCubic(clamp01(progress / 0.14));
+      // Phase 3 — Outro curtain exit (0.84 -> 0.99): clean dissolve & upward exit before Footer lifts
+      const outroRaw = clamp01((progress - 0.84) / 0.15);
+      const outroP = easeInQuad(outroRaw);
+
+      helixRef.current?.setAtmosphere({ intro: introP, outro: outroP });
+
+      // Centered 2-line phrase: balanced silhouette on landing -> slow word-by-word unblur -> clean outro lift
+      const revealP = clamp01((progress - 0.03) / 0.50);
       wordEls.forEach((w, wi) => {
-        if (globalP < revealEnd) {
-          const revealP = globalP / revealEnd;
-          const wordT = revealP * (wordEls.length + 4) - wi;
-          const wP = Math.max(0, Math.min(1, wordT / 3));
-          w.style.opacity = wP.toFixed(3);
-          if (!skipWordBlur) {
-            w.style.filter = `blur(${(8 * (1 - wP)).toFixed(1)}px)`;
-          }
-        } else {
-          w.style.opacity = '1';
-          if (!skipWordBlur) {
-            w.style.filter = 'blur(0px)';
-          }
+        // Every word starts visibly balanced as a soft silhouette (never blank half-line gaps)
+        const baseFloor = wi < 5 ? 0.34 : 0.14;
+        const wordT = revealP * (TOTAL_WORDS + 3.2) - wi;
+        const localP = clamp01(wordT / 2.8);
+        const easedW = easeOutCubic(localP);
+        const opacity = baseFloor + (1 - baseFloor) * easedW;
+        w.style.opacity = opacity.toFixed(3);
+        if (!skipBlur) {
+          const maxBlur = wi < 5 ? 3.5 : 7.5;
+          const blurPx = maxBlur * (1 - easedW);
+          w.style.filter = `blur(${blurPx.toFixed(1)}px)`;
         }
       });
 
-      let phraseAlpha = 1;
-      if (progress < 0.04) {
-        phraseAlpha = Math.max(0.15, progress / 0.04);
-      }
+      const introShiftY = (1 - introP) * (skipBlur ? 16 : 26);
+      const driftY = (0.5 - progress) * (skipBlur ? 12 : 20);
+      const outroShiftY = -outroP * (skipBlur ? 22 : 34);
+      const phraseY = introShiftY + driftY + outroShiftY;
+      const phraseAlpha = clamp01((0.72 + 0.28 * introP) * (1 - outroP));
+      phraseEl.style.transform = `translate3d(0, ${phraseY.toFixed(1)}px, 0)`;
       phraseEl.style.opacity = phraseAlpha.toFixed(3);
+      if (!skipBlur && outroP > 0.01) {
+        phraseEl.style.filter = `blur(${(outroP * 4).toFixed(1)}px)`;
+      } else if (!skipBlur) {
+        phraseEl.style.filter = 'none';
+      }
+
+      // Staggered 6G Studio mask-rise (Intro) / mask-leave (Outro) on quiet perimeter HUD
+      hudNodes.forEach((el, idx) => {
+        const staggerIn = idx * 0.025;
+        const staggerOut = idx * 0.018;
+        const hIn = easeOutCubic(clamp01((progress - staggerIn) / 0.12));
+        const hOut = easeInQuad(clamp01((progress - (0.83 + staggerOut)) / 0.13));
+        const vis = clamp01((0.45 + 0.55 * hIn) * (1 - hOut));
+        const ty = (1 - hIn) * 14 - hOut * 14;
+        const clipBottom = hOut * 100;
+        const clipTop = (1 - hIn) * 28;
+        el.style.opacity = vis.toFixed(3);
+        el.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0)`;
+        el.style.clipPath = `inset(${clipTop.toFixed(1)}% 0% ${clipBottom.toFixed(1)}% 0%)`;
+        el.style.pointerEvents = vis > 0.35 ? '' : 'none';
+      });
     };
 
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
 
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        renderPhraseAtProgress(0);
+        renderSceneChoreography(0);
 
         ScrollTrigger.create({
           trigger: sectionEl,
@@ -165,10 +248,10 @@ export function GallerySection() {
           end: 'bottom bottom',
           scrub: true,
           onUpdate: (self) => {
-            // Finite 0..0.86 helix range so all 14 cards rise cleanly past top edge before curtain lift
-            const helixProgress = Math.min(1, self.progress / 0.86);
-            helixRef.current?.setProgress(helixProgress);
-            renderPhraseAtProgress(self.progress);
+            // Finite 0..0.90 scroll range sweeps all 30 posters cleanly past the top optical lens rim before curtain lift
+            const wallProgress = Math.min(1, self.progress / 0.90);
+            helixRef.current?.setProgress(wallProgress);
+            renderSceneChoreography(self.progress);
           },
         });
       });
@@ -196,7 +279,11 @@ export function GallerySection() {
     setSelectedIndex((curr) => (curr === null ? 0 : (curr + 1) % GALLERY_ITEMS.length));
   };
 
+  const activeFilterObj =
+    GALLERY_PROJECTS.find((p) => p.id === activeProject) ?? GALLERY_PROJECTS[0];
   const showFallbackGrid = reducedMotion || webglFailed;
+
+  let runningWordIdx = 0;
 
   return (
     <section
@@ -206,80 +293,132 @@ export function GallerySection() {
       aria-labelledby="gallery-heading"
       className={`section-anchor relative z-10 -mt-px gallery-track${showFallbackGrid ? ' gallery-track--static' : ''}`}
     >
-
       <h2 id="gallery-heading" className="sr-only">
-        Event &amp; Project Archive Gallery
+        Project Poster Gallery — 30 Posters Across 6 Projects
       </h2>
 
       {showFallbackGrid ? (
         <div className="mx-auto max-w-[1440px] px-[var(--hero-padding-x)] py-20 md:py-28">
-          <p className="mx-auto max-w-[680px] text-center text-[clamp(1.625rem,3vw,2.65rem)] font-semibold leading-[1.22] tracking-[-0.03em] text-[var(--f-fg)] text-balance">
-            {PORTFOLIO.gallery.phrase}
-          </p>
+          <div className="mx-auto max-w-[740px] text-center">
+            <p className="gallery-phrase-static">
+              {PHRASE_LINES.map((line) => (
+                <span key={line} className="block">
+                  {line}
+                </span>
+              ))}
+            </p>
+            <p className="mt-4 text-[0.9375rem] text-[var(--f-fg2)] tabular-nums">
+              06 Projects · 30 Posters
+            </p>
+          </div>
 
-          <div className="gallery-fallback-grid mt-14">
-            {GALLERY_ITEMS.map((item, idx) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setSelectedIndex(idx)}
-                className="gallery-fallback-card group text-left"
-              >
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--prim-hero-stone)]">
-                  <img
-                    src={item.image.src}
-                    alt={item.image.alt}
-                    width={item.image.width}
-                    height={item.image.height}
-                    loading="eager"
-                    decoding="sync"
-                    className="h-full w-full object-cover transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-[1.022]"
-                  />
-                </div>
-                <div className="p-4">
-                  <p className="text-[1.05rem] font-bold tracking-[-0.02em] text-[var(--f-fg)]">
-                    {item.title}
-                  </p>
-                  <p className="mt-1 text-[0.84375rem] leading-snug text-[var(--f-fg2)]">
-                    {item.eventContext}
-                  </p>
-                </div>
-              </button>
-            ))}
+          <div
+            role="tablist"
+            aria-label="Filter gallery by project"
+            className="mt-10 flex flex-wrap items-center justify-center gap-2"
+          >
+            {GALLERY_PROJECTS.map((proj) => {
+              const isSelected = activeProject === proj.id;
+              return (
+                <button
+                  key={proj.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setActiveProject(proj.id)}
+                  className={`gallery-fallback-tab${isSelected ? ' is-active' : ''}`}
+                >
+                  <span>{proj.label}</span>
+                  <span className="tabular-nums opacity-65">{proj.count}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="gallery-fallback-grid mt-12">
+            {filteredFallbackItems.map((item) => {
+              const realIdx = GALLERY_ITEMS.findIndex((entry) => entry.id === item.id);
+              const isPortrait = item.image.height > item.image.width;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setSelectedIndex(realIdx)}
+                  className="gallery-fallback-card group text-left"
+                >
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--prim-hero-stone)]">
+                    <img
+                      src={item.thumbSrc}
+                      alt={item.image.alt}
+                      width={item.image.width}
+                      height={item.image.height}
+                      loading="eager"
+                      decoding="sync"
+                      className={`h-full w-full object-cover transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-[1.022]${isPortrait ? ' object-top' : ''}`}
+                    />
+                  </div>
+                  <div className="flex items-baseline justify-between gap-3 p-4">
+                    <div className="min-w-0">
+                      <p className="truncate text-[0.9375rem] font-bold tracking-[-0.02em] text-[var(--f-fg)]">
+                        {item.title}
+                      </p>
+                      <p className="mt-0.5 truncate text-[0.8125rem] text-[var(--f-fg2)]">
+                        {item.projectTitle}
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-[0.75rem] font-semibold text-[var(--f-fg3)] tabular-nums">
+                      {item.indexLabel}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
       ) : (
         <div className="gallery-sticky">
-          {/* Layer 1 (z: 1): Rear-arc WebGL cards passing BEHIND the 2-line centered phrase */}
+          {/* Layer 1 (z: 1): Curved architectural cylinder grid + Rear-arc posters */}
           <canvas
             ref={backCanvasRef}
             className="gallery-canvas gallery-canvas--back"
             aria-hidden="true"
           />
 
-          {/* Layer 2 (z: 5): Minimal 2-Line Centered Phrase (Luke Baffait word-blur reveal) */}
+          {/* Layer 2 (z: 5): Mathematically Centered 2-Line Editorial Statement */}
           <div className="gallery-phrase-stage">
             <p ref={phraseRef} className="gallery-phrase">
               <span className="sr-only">{PORTFOLIO.gallery.phrase}</span>
-              <span aria-hidden="true">
-                {PHRASE_WORDS.map((word, index) => (
-                  <Fragment key={`${word}-${index}`}>
-                    <span className="gallery-phrase-word">{word}</span>
-                    {index < PHRASE_WORDS.length - 1 ? ' ' : null}
-                  </Fragment>
-                ))}
-              </span>
+              {PHRASE_LINES.map((line, lineIdx) => {
+                const words = line.split(' ');
+                return (
+                  <span
+                    key={`line-${lineIdx}`}
+                    className="gallery-phrase-line"
+                    aria-hidden="true"
+                  >
+                    {words.map((word, wIdx) => {
+                      const currentIdx = runningWordIdx++;
+                      return (
+                        <Fragment key={`${word}-${currentIdx}`}>
+                          <span className="gallery-phrase-word">{word}</span>
+                          {wIdx < words.length - 1 ? '\u00A0' : null}
+                        </Fragment>
+                      );
+                    })}
+                  </span>
+                );
+              })}
             </p>
           </div>
 
-          {/* Layer 3 (z: 10): Front-arc WebGL cards sweeping IN FRONT of the centered phrase + raycast */}
+          {/* Layer 3 (z: 10): Front-arc posters sweeping IN FRONT of phrase + hover/drag/click */}
           <canvas
             ref={frontCanvasRef}
             className="gallery-canvas gallery-canvas--front"
             aria-hidden="true"
           />
 
-          {/* Layer 4 (z: 12): 5-Layer Stepped Edge Blur Bands matching 6G Studio .edge-blur */}
+          {/* Layer 4 (z: 12): 5-Layer Stepped Edge Blur Bands matching 6G Studio */}
           <div className="gallery-edge-blur gallery-edge-blur--top" aria-hidden="true">
             {BLUR_SLICES.map((slice) => (
               <span
@@ -297,25 +436,97 @@ export function GallerySection() {
             ))}
           </div>
 
-          {/* Visually hidden keyboard-only archive launcher (zero visual clutter) */}
+          {/* Layer 5 (z: 16): Quiet 6G Studio-inspired Perimeter Metadata & Project Rail */}
+          <div ref={hudLeftRef} className="gallery-hud gallery-hud--left" aria-hidden="true">
+            <span className="gallery-hud-label">Selected Archive</span>
+            <span className="gallery-hud-value tabular-nums">
+              {activeProject === 'all'
+                ? '06 Projects · 30 Posters'
+                : `${activeFilterObj.label} · ${activeFilterObj.count} Posters`}
+            </span>
+          </div>
+
+          <nav
+            ref={hudRightRef}
+            aria-label="Filter gallery by project"
+            className="gallery-hud gallery-hud--right"
+          >
+            <span className="gallery-hud-label mb-2 block">Projects</span>
+            <ul className="m-0 flex list-none flex-col items-end gap-1.5 p-0">
+              {GALLERY_PROJECTS.map((proj) => {
+                const isActive = activeProject === proj.id;
+                return (
+                  <li key={proj.id}>
+                    <button
+                      type="button"
+                      onClick={() => setActiveProject(proj.id)}
+                      aria-pressed={isActive}
+                      className={`gallery-rail-btn${isActive ? ' is-active' : ''}`}
+                    >
+                      {isActive ? (
+                        <span className="gallery-rail-marker" aria-hidden="true" />
+                      ) : null}
+                      <span>{proj.label}</span>
+                      <span className="gallery-rail-count tabular-nums">{proj.count}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+
+          <div
+            ref={hudBotLeftRef}
+            className="gallery-hud gallery-hud--bottom-left"
+            aria-hidden="true"
+          >
+            <span className="gallery-counter-num tabular-nums">
+              <span ref={counterNumRef}>01</span>
+              <span className="opacity-45"> / 30</span>
+            </span>
+            <span ref={counterProjectRef} className="gallery-counter-project">
+              Incident Response AI
+            </span>
+          </div>
+
+          <div
+            ref={hudBotRightRef}
+            className="gallery-hud gallery-hud--bottom-right"
+          >
+            <button
+              type="button"
+              role="switch"
+              aria-checked={zeroGravity}
+              onClick={() => setZeroGravity((prev) => !prev)}
+              className={`gallery-gravity-toggle${zeroGravity ? ' is-on' : ''}`}
+            >
+              <span className="gallery-gravity-label">Zero Gravity</span>
+              <span className="gallery-gravity-track" aria-hidden="true">
+                <span className="gallery-gravity-knob" />
+              </span>
+            </button>
+          </div>
+
+          {/* Visually hidden keyboard-only archive launcher (all 30 posters accessible) */}
           <ul className="sr-only">
             {GALLERY_ITEMS.map((item, idx) => (
               <li key={item.id}>
                 <button type="button" onClick={() => setSelectedIndex(idx)}>
-                  Inspect {item.title}: {item.eventContext}
+                  Inspect {item.projectTitle} — {item.title}: {item.eventContext}
                 </button>
               </li>
             ))}
           </ul>
 
-          {/* Desktop Glassmorphism Hover Pill */}
+          {/* Desktop Borderless Obsidian Hover Pill */}
           <div ref={cursorRef} className="gallery-cursor" aria-hidden="true">
-            <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-[var(--prim-ember-400)]">
-              Inspect
-            </span>
+            <span
+              ref={cursorProjectRef}
+              className="text-[0.6875rem] font-semibold tracking-[0.04em] text-[var(--prim-ember-400)]"
+            />
             <span
               ref={cursorTitleRef}
-              className="max-w-[18ch] truncate text-[0.8125rem] font-semibold text-white"
+              className="max-w-[20ch] truncate text-[0.8125rem] font-semibold text-white"
             />
           </div>
         </div>

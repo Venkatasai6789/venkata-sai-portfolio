@@ -112,9 +112,9 @@ export function getHomePageAssetUrls(): string[] {
     ordered.add(group.posterImage.src);
   }
 
-  // 6. Gallery 3D helix textures & lightbox images
+  // 6. Gallery 3D cylindrical wall lightweight WebP textures (full-res PNGs load on Lightbox open)
   for (const item of PORTFOLIO.gallery.items) {
-    ordered.add(item.image.src);
+    ordered.add(item.thumbSrc);
   }
 
   return Array.from(ordered);

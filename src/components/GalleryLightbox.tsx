@@ -91,7 +91,7 @@ export function GalleryLightbox({
               <span aria-hidden="true" className="text-white/25">
                 ·
               </span>
-              <span>{item.category}</span>
+              <span>{item.projectTitle}</span>
               <span aria-hidden="true" className="text-white/25">
                 ·
               </span>
@@ -150,7 +150,7 @@ export function GalleryLightbox({
                 <div className="shrink-0">
                   <LetsTalkActionButton
                     to={item.detailRoute}
-                    label="Explore Milestone"
+                    label="View Case Study"
                     direction="ne"
                     size="default"
                     onClick={onClose}

@@ -47,9 +47,7 @@ export function SkillsSection() {
       cleanupLiquid?.();
 
       const reduced = reducedMq.matches;
-      const enableDesktopPeek =
-        window.matchMedia('(min-width: 992px)').matches &&
-        window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      const enableDesktopPeek = window.matchMedia('(min-width: 810px)').matches;
 
       if (enableDesktopPeek) {
         peek = createMelonPeekController(frameEl, {
@@ -69,7 +67,7 @@ export function SkillsSection() {
       }
     };
 
-    const desktopMq = window.matchMedia('(min-width: 992px)');
+    const desktopMq = window.matchMedia('(min-width: 810px)');
     mountControllers();
     reducedMq.addEventListener('change', mountControllers);
     desktopMq.addEventListener('change', mountControllers);

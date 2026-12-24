@@ -83,7 +83,7 @@ export interface SkillGroup {
   posterTitle: string;
   posterThesis: string;
   posterAccentTag: string;
-  posterTone: 'obsidian' | 'crimson';
+  posterTone: 'obsidian' | 'crimson' | 'alabaster';
   posterImage: {
     src: string;
     alt: string;
@@ -131,17 +131,40 @@ export interface FooterConfig {
   copyright: string;
 }
 
-export type GalleryCategory = 'Hackathons' | 'Leadership' | 'Patent & IoT' | 'Systems';
+export type GalleryProjectId =
+  | 'incident-response'
+  | 'sentinel-forensics'
+  | 'pulse'
+  | 'netfuse'
+  | 'kicks'
+  | 'kalasalingam-radio';
+
+export type GalleryCategory =
+  | 'Incident Response AI'
+  | 'Sentinel Forensics'
+  | 'P.U.L.S.E.'
+  | 'NetFuse'
+  | 'KICKS'
+  | 'Kalasalingam Radio';
+
+export interface GalleryProjectFilter {
+  id: 'all' | GalleryProjectId;
+  label: string;
+  count: string;
+}
 
 export interface GalleryItem {
   id: string;
   indexLabel: string;
+  projectId: GalleryProjectId;
+  projectTitle: GalleryCategory;
   title: string;
   eventContext: string;
   category: GalleryCategory;
   year: string;
   caption: string;
-  detailRoute?: string;
+  detailRoute: string;
+  thumbSrc: string;
   image: {
     src: string;
     alt: string;
@@ -152,7 +175,9 @@ export interface GalleryItem {
 }
 
 export interface GalleryConfig {
+  phraseLines: readonly [string, string];
   phrase: string;
+  projects: readonly GalleryProjectFilter[];
   items: GalleryItem[];
 }
 
@@ -1154,10 +1179,10 @@ export const PORTFOLIO = {
       posterTitle: 'Kinetic Interfaces',
       posterThesis: 'Responsive web and Flutter UI paired with component systems and smooth motion.',
       posterAccentTag: 'Web · Flutter · Motion',
-      posterTone: 'crimson',
+      posterTone: 'alabaster',
       posterImage: {
         src: '/assets/skills/frontend-motion.webp',
-        alt: 'Layered floating plaster UI viewport frames and smoked glass motion panels on deep crimson',
+        alt: 'Obsidian desktop display, smartphone mockup, and frosted cubic-bezier UI tiles orbited by a crimson motion spline overlapping bold MOTION typography on warm alabaster',
         width: 960,
         height: 1200,
       },
@@ -1181,10 +1206,10 @@ export const PORTFOLIO = {
       posterTitle: 'Resilient APIs',
       posterThesis: 'Python APIs, real-time WebSockets, ML app interfaces, and Nginx load balancing.',
       posterAccentTag: 'APIs · WebSockets · Nginx',
-      posterTone: 'crimson',
+      posterTone: 'obsidian',
       posterImage: {
         src: '/assets/skills/backend.webp',
-        alt: 'Minimalist plaster modular server node blocks and conduit channels on deep crimson',
+        alt: 'Balanced obsidian beam supporting a crimson API gateway monolith, queue modules, and warm-titanium server blades linked by glowing red routing arcs overlapping bold BALANCING typography on obsidian',
         width: 960,
         height: 1200,
       },
@@ -1204,10 +1229,10 @@ export const PORTFOLIO = {
       posterTitle: 'Structured & Vector Data',
       posterThesis: 'Relational, document, cloud-synced, and vector databases for apps and RAG.',
       posterAccentTag: 'SQL · NoSQL · Vector DB',
-      posterTone: 'obsidian',
+      posterTone: 'alabaster',
       posterImage: {
         src: '/assets/skills/databases-devops.webp',
-        alt: 'Stacked sculptural stone database cylinder discs and modular container blocks on obsidian',
+        alt: 'Stacked obsidian and warm-titanium database discs orbited by a continuous crimson ring linking vector cubes, an octahedron, diamond nodes, and a smoked-glass record card below bold VECTORS typography on warm alabaster',
         width: 960,
         height: 1200,
       },
@@ -1230,7 +1255,7 @@ export const PORTFOLIO = {
       posterTone: 'obsidian',
       posterImage: {
         src: '/assets/skills/ai-ml.webp',
-        alt: 'Sculptural matte plaster neural tensor prism intersected by a glowing vermilion scan plane on obsidian',
+        alt: 'Human hand reaching toward a matte-obsidian robotic hand across a glowing crimson diamond node surrounded by bokeh dark-glass LangChain, Embeddings, RAG, and Agentic Skills icon tiles below bold APPLIED AI typography',
         width: 960,
         height: 1200,
       },
@@ -1249,10 +1274,10 @@ export const PORTFOLIO = {
       posterTitle: 'Hardware To Software',
       posterThesis: 'Direct ESP and Arduino Uno integration with local communication and Blynk control.',
       posterAccentTag: 'ESP · Uno · Integration',
-      posterTone: 'crimson',
+      posterTone: 'alabaster',
       posterImage: {
         src: '/assets/skills/security-iot.webp',
-        alt: 'Tactile ceramic cryptographic shield monolith beside precision copper microcontroller pins on deep crimson',
+        alt: 'Matte-obsidian robotic hand holding a custom black ESP32 microcontroller board with crimson wireless telemetry arcs linked through a diamond node to a smoked-glass sensor card beside bold IoT SYSTEMS typography on warm alabaster',
         width: 960,
         height: 1200,
       },
@@ -1275,7 +1300,7 @@ export const PORTFOLIO = {
       posterTone: 'obsidian',
       posterImage: {
         src: '/assets/skills/languages.webp',
-        alt: 'Sculptural matte stone architectural code brackets sliced by an ember laser line on obsidian',
+        alt: 'Classical warm-alabaster marble thinker behind an open obsidian laptop linked through a crimson diamond node to bokeh Git, Figma, code, and AI terminal icon tiles overlapping bold WORKFLOW typography on obsidian',
         width: 960,
         height: 1200,
       },
@@ -1348,250 +1373,655 @@ export const PORTFOLIO = {
     copyright: '© Ponaka Venkata Sai, 2026',
   } satisfies FooterConfig,
   gallery: {
+    phraseLines: [
+      'Every event and build is a',
+      'chance to explore, lead and ship.',
+    ],
     phrase: 'Every event and build is a chance to explore, lead and ship.',
+    projects: [
+      { id: 'all', label: 'All Posters', count: '30' },
+      { id: 'incident-response', label: 'Incident Response AI', count: '05' },
+      { id: 'sentinel-forensics', label: 'Sentinel Forensics', count: '05' },
+      { id: 'pulse', label: 'P.U.L.S.E.', count: '05' },
+      { id: 'netfuse', label: 'NetFuse', count: '05' },
+      { id: 'kicks', label: 'KICKS', count: '05' },
+      { id: 'kalasalingam-radio', label: 'Kalasalingam Radio', count: '05' },
+    ],
     items: [
+      // Wave 1 — Hero Posters (01–06)
       {
-        id: 'gal-future-60',
+        id: 'gal-aurora-hero',
         indexLabel: '01',
-        title: 'Future 6.0 · 1st Place',
-        eventContext: 'CII Yi YUVA Finale · StartupTN',
-        category: 'Hackathons',
+        projectId: 'incident-response',
+        projectTitle: 'Incident Response AI',
+        title: 'Aurora SRE Mesh',
+        eventContext: 'Autonomous Alert Triage · Telegram 2FA',
+        category: 'Incident Response AI',
         year: '2026',
         caption:
-          'Awarded 1st Place and official StartupTN Certificate for MARGAURA civic road-safety routing and eyes-free semantic haptics.',
-        image: {
-          src: '/assets/experience/hackathons-first-place.jpg',
-          alt: 'First place hackathon trophy showcase featuring MARGAURA mobile navigation and KICKS storefront',
-          width: 1280,
-          height: 800,
-        },
-        tint: ['#161110', '#4c0f06', '#b71102', '#211917'],
-      },
-      {
-        id: 'gal-kare-acm-portals',
-        indexLabel: '02',
-        title: 'KARE ACM Live Portals',
-        eventContext: 'KARE ACM Student Chapter · Webmaster',
-        category: 'Leadership',
-        year: '2026',
-        caption:
-          'Promoted from Web Developer to Webmaster—shipping the official KARE ACM chapter hub and DSFRUTAR 2K26 registration portal.',
-        image: {
-          src: '/assets/experience/kare-acm-portals/phase-4.jpg',
-          alt: 'Official KARE ACM chapter platform and DSFRUTAR 2K26 registration portal screens',
-          width: 1280,
-          height: 800,
-        },
-        tint: ['#0d0b0b', '#2b0a07', '#6a0c03', '#161110'],
-      },
-      {
-        id: 'gal-national-podiums',
-        indexLabel: '03',
-        title: 'INNOVATRON & CHRONOVERSE',
-        eventContext: 'Karunya University · National Podiums',
-        category: 'Hackathons',
-        year: '2026',
-        caption:
-          'Secured 2nd Prize at INNOVATRON 2026 (MediConnect) and 3rd Place at CHRONOVERSE ’26 (Smart AI Parking) with verified test suites.',
-        image: {
-          src: '/assets/experience/hackathons-podiums/phase-2.jpg',
-          alt: 'INNOVATRON 2026 and CHRONOVERSE 26 national hackathon podium showcase',
-          width: 1280,
-          height: 800,
-        },
-        tint: ['#161110', '#6a0c03', '#e04412', '#211917'],
-      },
-      {
-        id: 'gal-smart-ir-patent',
-        indexLabel: '04',
-        title: 'Smart IR Hub Patent',
-        eventContext: 'Indian Patent Office · No. 202541057483 A',
-        category: 'Patent & IoT',
-        year: '2025',
-        caption:
-          'Published Indian Patent Application No. 202541057483 A bridging omnidirectional embedded infrared arrays with networked automation.',
-        image: {
-          src: '/assets/experience/smart-ir-patent/phase-2.jpg',
-          alt: 'Smart IR Hub embedded hardware architecture and technical patent render',
-          width: 1280,
-          height: 800,
-        },
-        tint: ['#0a0808', '#4c0f06', '#b82909', '#161110'],
-      },
-      {
-        id: 'gal-incident-response',
-        indexLabel: '05',
-        title: 'Incident Response AI',
-        eventContext: 'Autonomous SRE & Guardrails',
-        category: 'Systems',
-        year: '2026',
-        caption:
-          '20-route FastAPI + pgvector HNSW RAG pipeline with Gemini 2.5 Flash triage, Telegram approvals, and 59 pytest chaos/security tests.',
+          'Aurora SRE autonomous incident engine uniting live distributed service mesh topology with human-in-the-loop Telegram 2FA remediation approval.',
         detailRoute: '/projects/incident-response',
+        thumbSrc: '/assets/gallery/aurora-sre-hero.webp',
         image: {
-          src: '/assets/projects/incident-response-live.png',
-          alt: 'Incident Response AI distributed service mesh topology and live fault-injection console',
-          width: 1440,
-          height: 900,
+          src: '/assets/projects/aurora-sre-hero.png',
+          alt: 'Aurora SRE Autonomous Incident Response platform displaying distributed service mesh topology and live Telegram 2FA approval gate',
+          width: 1448,
+          height: 1086,
         },
-        tint: ['#0d0b0b', '#6a0c03', '#ec4107', '#161110'],
+        tint: ['#132528', '#0f2c32', '#0f3435', '#153742'],
       },
       {
-        id: 'gal-scorecraft-workshops',
-        indexLabel: '06',
-        title: 'Scorecraft Workshops',
-        eventContext: 'Scorecraft Club · Secretary',
-        category: 'Leadership',
-        year: '2025',
-        caption:
-          'Coordinated 2 competitive hackathons and 2 hands-on engineering workshops helping undergraduate teams turn classroom theory into demos.',
-        image: {
-          src: '/assets/experience/scorecraft-club/phase-3.jpg',
-          alt: 'Scorecraft Club competitive build sprints and technical workshop portal',
-          width: 1280,
-          height: 800,
-        },
-        tint: ['#161110', '#4c0f06', '#e41802', '#0d0b0b'],
-      },
-      {
-        id: 'gal-aprixia-clinical',
-        indexLabel: '07',
-        title: 'Aprixia Acoustic ML',
-        eventContext: '94.48% LOSO Balanced Accuracy',
-        category: 'Systems',
+        id: 'gal-sentinel-hero',
+        indexLabel: '02',
+        projectId: 'sentinel-forensics',
+        projectTitle: 'Sentinel Forensics',
+        title: 'Security Suite Hub',
+        eventContext: '16 Kotlin Modules · Offline TFLite',
+        category: 'Sentinel Forensics',
         year: '2026',
         caption:
-          'Air-gapped Childhood Apraxia of Speech screening uniting ESP32 I2S capture, openSMILE, and HuBERT embeddings across 86 backend tests.',
-        detailRoute: '/projects/aprixia',
-        image: {
-          src: '/assets/projects/aprixia-dashboard.png',
-          alt: 'Aprixia clinical dashboard tracking speech risk evaluations and acoustic metrics',
-          width: 1024,
-          height: 640,
-        },
-        tint: ['#0a0808', '#2b0a07', '#b71102', '#161110'],
-      },
-      {
-        id: 'gal-kalasalingam-radio',
-        indexLabel: '08',
-        title: 'Kalasalingam Radio',
-        eventContext: '48 FastAPI Routes · OTP 2FA',
-        category: 'Leadership',
-        year: '2026',
-        caption:
-          'University community radio web platform engineered with 6 FastAPI routers, email OTP 2FA, RBAC, audit logs, and live audio streaming.',
-        image: {
-          src: '/assets/experience/kalasalingam-radio/phase-3.jpg',
-          alt: 'Kalasalingam Community Radio live streaming interface and episode queue',
-          width: 1280,
-          height: 800,
-        },
-        tint: ['#161110', '#4c0f06', '#f67624', '#0d0b0b'],
-      },
-      {
-        id: 'gal-sentinel-forensics',
-        indexLabel: '09',
-        title: 'Sentinel Forensics',
-        eventContext: '16 Kotlin Modules · 12 TFLite',
-        category: 'Systems',
-        year: '2026',
-        caption:
-          'Zero-cloud Android digital forensics suite running SRM noise residuals, 2D DCT checks, and 12 quantized TFLite models offline.',
+          'On-device Android security dashboard uniting 100% posture monitoring with six offline forensic scan domains and zero forced cloud uploads.',
         detailRoute: '/projects/sentinel-forensics',
+        thumbSrc: '/assets/gallery/sentinel-hero.webp',
         image: {
-          src: '/assets/projects/sentinel-dashboard.png',
-          alt: 'Sentinel Forensics Android security hub and offline quick-scan modules',
-          width: 1080,
-          height: 2400,
+          src: '/assets/projects/sentinel-hero.png',
+          alt: 'Sentinel Forensics Android security suite home dashboard displaying 100 protection score and six local quick-scan forensic modules',
+          width: 1448,
+          height: 1086,
         },
-        tint: ['#0d0b0b', '#6a0c03', '#b82909', '#161110'],
+        tint: ['#dce2f2', '#dde3f2', '#dee3f3', '#dbe2f2'],
       },
       {
-        id: 'gal-ui-doppelganger',
-        indexLabel: '10',
-        title: 'UI-DOPPELGANGER 1st',
-        eventContext: 'KICKS Storefront · 2026',
-        category: 'Hackathons',
+        id: 'gal-pulse-hero',
+        indexLabel: '03',
+        projectId: 'pulse',
+        projectTitle: 'P.U.L.S.E.',
+        title: 'Habitat Intelligence',
+        eventContext: 'Flutter · ESP32 · Gemini Advisory',
+        category: 'P.U.L.S.E.',
         year: '2026',
         caption:
-          'Captured 1st Place at UI-DOPPELGANGER 2026 by crafting an interactive React 19 & Tailwind CSS footwear storefront under finale time limits.',
-        image: {
-          src: '/assets/experience/hackathons-first-place/phase-3.jpg',
-          alt: 'KICKS interactive sneaker storefront awarded 1st place at UI-DOPPELGANGER 2026',
-          width: 1280,
-          height: 800,
-        },
-        tint: ['#161110', '#4c0f06', '#e04412', '#211917'],
-      },
-      {
-        id: 'gal-klyro-kiosk',
-        indexLabel: '11',
-        title: 'Klyro Exam Kiosk',
-        eventContext: 'WinUI 3 · 285 Passing Tests',
-        category: 'Systems',
-        year: '2026',
-        caption:
-          'Tamper-resistant Windows assessment browser with Dual-WebView Zero State-Loss recovery, 4-probe network health, and offline invigilator PIN.',
-        detailRoute: '/projects/klyro',
-        image: {
-          src: '/assets/projects/klyro-invigilator.png',
-          alt: 'Klyro offline invigilator PIN authorization overlay inside WinUI 3 kiosk browser',
-          width: 1514,
-          height: 1013,
-        },
-        tint: ['#0a0808', '#2b0a07', '#6a0c03', '#161110'],
-      },
-      {
-        id: 'gal-pulse-iot',
-        indexLabel: '12',
-        title: 'P.U.L.S.E. IoT Bench',
-        eventContext: 'ESP32-D0WD-V3 · 600 ms Telemetry',
-        category: 'Patent & IoT',
-        year: '2026',
-        caption:
-          'Physical ESP32 capacitive soil and DHT11 hardware node streaming 600 ms telemetry via SoftAP/mDNS to an offline-first Flutter client.',
+          'Pollinator Habitat Intelligence ecosystem uniting offline-first Flutter field monitoring, ESP32 sensor telemetry, and advisory-only Gemini insights.',
         detailRoute: '/projects/pulse',
+        thumbSrc: '/assets/gallery/pulse-hero.webp',
         image: {
-          src: '/assets/projects/pulse-hardware.jpg',
-          alt: 'Physical ESP32 hardware prototype showing live soil moisture status on 16x2 I2C LCD',
-          width: 1280,
-          height: 960,
+          src: '/assets/projects/pulse-hero.png',
+          alt: 'P.U.L.S.E. Pollinator Habitat Intelligence showcase displaying five mobile views across field monitoring, PHI scoring, ESP32 telemetry, and Gemini AI insights',
+          width: 1448,
+          height: 1086,
         },
-        tint: ['#161110', '#4c0f06', '#ec4107', '#0d0b0b'],
+        tint: ['#dcdbcd', '#e9e6dd', '#c4c9b6', '#d2d6ca'],
       },
       {
-        id: 'gal-acm-event-ops',
-        indexLabel: '13',
-        title: 'ACM Campus Hackathons',
-        eventContext: '4 Hackathons · 2 Workshops',
-        category: 'Leadership',
-        year: '2025',
-        caption:
-          'Organized four campus hackathons and two technical bootcamps—coordinating participant check-ins, mentoring desks, and judging tracks.',
-        image: {
-          src: '/assets/experience/kare-acm-portals/phase-2.jpg',
-          alt: 'Campus hackathon and workshop check-in operations dashboard',
-          width: 1280,
-          height: 800,
-        },
-        tint: ['#0d0b0b', '#6a0c03', '#e41802', '#161110'],
-      },
-      {
-        id: 'gal-scorecraft-gate',
-        indexLabel: '14',
-        title: 'Scorecraft GATE Exams',
-        eventContext: 'Competitive CS Rigor · 2026',
-        category: 'Leadership',
+        id: 'gal-netfuse-hero',
+        indexLabel: '04',
+        projectId: 'netfuse',
+        projectTitle: 'NetFuse',
+        title: 'Bonded Speed Gauge',
+        eventContext: '159 Mbps · Wi-Fi + 5G Live Probe',
+        category: 'NetFuse',
         year: '2026',
         caption:
-          'Conducted two full-length competitive GATE mock examinations and peer problem-breakdown sessions across core Computer Science fundamentals.',
+          'Live 159 Mbps bonded throughput combining Wi-Fi (75.6 Mbps) and Airtel 5G (83.3 Mbps) at 28 ms latency inside the Frost Light client.',
+        detailRoute: '/projects/netfuse',
+        thumbSrc: '/assets/gallery/netfuse-hero.webp',
         image: {
-          src: '/assets/experience/scorecraft-club/phase-4.jpg',
-          alt: 'Scorecraft Club GATE mock examination analytics and review interface',
-          width: 1280,
-          height: 800,
+          src: '/assets/projects/netfuse-hero.png',
+          alt: 'NetFuse Light Theme Speed Dashboard held in hand displaying 159 Mbps bonded download, 32.7 Mbps upload, 28 ms latency, and live combined Wi-Fi plus Airtel 5G telemetry',
+          width: 1448,
+          height: 1086,
         },
-        tint: ['#161110', '#2b0a07', '#b71102', '#0a0808'],
+        tint: ['#d7dcef', '#e3e6f4', '#93959c', '#d9dce6'],
+      },
+      {
+        id: 'gal-kicks-hero',
+        indexLabel: '05',
+        projectId: 'kicks',
+        projectTitle: 'KICKS',
+        title: '1st Place Showcase',
+        eventContext: 'UI-DOPPELGANGER ’26 · ₹7,000 Prize',
+        category: 'KICKS',
+        year: '2026',
+        caption:
+          '1st Place Champion UI-DOPPELGANGER ’26 winner showcase pairing the KICKS kinetic storefront with the ₹7,000 championship award.',
+        detailRoute: '/projects/kicks',
+        thumbSrc: '/assets/gallery/kicks-hero.webp',
+        image: {
+          src: '/assets/projects/kicks-hero.png',
+          alt: 'KICKS First Prize Showcase presenting the desktop STEP INTO GREATNESS storefront beside the GFG Club UI Doppler 1st Place medal and 7,000 rupee prize award',
+          width: 1448,
+          height: 1086,
+        },
+        tint: ['#2d2f4f', '#322b34', '#474660', '#46374b'],
+      },
+      {
+        id: 'gal-radio-hero',
+        indexLabel: '06',
+        projectId: 'kalasalingam-radio',
+        projectTitle: 'Kalasalingam Radio',
+        title: '88.4 MHz Identity',
+        eventContext: 'Public Sans · Community Radio',
+        category: 'Kalasalingam Radio',
+        year: '2026',
+        caption:
+          'Public Sans and #025ba9/#f48927 institutional identity paired with the 88.4 MHz Voice of Kalasalingam University hero experience.',
+        detailRoute: '/projects/kalasalingam-radio',
+        thumbSrc: '/assets/gallery/radio-hero.webp',
+        image: {
+          src: '/assets/projects/radio-hero.png',
+          alt: 'Kalasalingam Radio 88.4 MHz Public Sans design system tokens (#025ba9, #f48927, #f8f9fa) paired with the hero header and Listen Now CTA',
+          width: 1448,
+          height: 1086,
+        },
+        tint: ['#d28d53', '#cfa481', '#477091', '#316693'],
+      },
+      // Wave 2 — Core Experience Posters (07–12)
+      {
+        id: 'gal-aurora-observability',
+        indexLabel: '07',
+        projectId: 'incident-response',
+        projectTitle: 'Incident Response AI',
+        title: 'Day & Night Console',
+        eventContext: 'Dual-Theme Token Parity',
+        category: 'Incident Response AI',
+        year: '2026',
+        caption:
+          'Adaptive Light and Dark observability console built in React 19 with synchronized SLO, alert noise, and service-mesh state.',
+        detailRoute: '/projects/incident-response',
+        thumbSrc: '/assets/gallery/aurora-sre-observability.webp',
+        image: {
+          src: '/assets/projects/aurora-sre-observability.png',
+          alt: 'Aurora SRE dual-theme Day and Night Observability views showing Light and Dark adaptive UI token parity',
+          width: 1448,
+          height: 1086,
+        },
+        tint: ['#798385', '#2a4244', '#2a4245', '#0b272d'],
+      },
+      {
+        id: 'gal-sentinel-guards',
+        indexLabel: '08',
+        projectId: 'sentinel-forensics',
+        projectTitle: 'Sentinel Forensics',
+        title: 'Call Shield & Vault',
+        eventContext: '131.1-Bit Entropy Protection',
+        category: 'Sentinel Forensics',
+        year: '2026',
+        caption:
+          'Manipulated-media detection onboarding paired with real-time Call Shield scam screening and an Android Keystore password vault.',
+        detailRoute: '/projects/sentinel-forensics',
+        thumbSrc: '/assets/gallery/sentinel-suite-guards.webp',
+        image: {
+          src: '/assets/projects/sentinel-suite-guards.png',
+          alt: 'Sentinel Forensics showcase featuring manipulated-media detection onboarding, real-time Call Shield scam screening, and 131.1-bit Password Vault strength auditor',
+          width: 1448,
+          height: 1086,
+        },
+        tint: ['#a9b9db', '#c1cdea', '#b6c3de', '#a0b0d6'],
+      },
+      {
+        id: 'gal-pulse-dashboard',
+        indexLabel: '09',
+        projectId: 'pulse',
+        projectTitle: 'P.U.L.S.E.',
+        title: 'Action Dashboard',
+        eventContext: 'Site KPIs & PHI Classification',
+        category: 'P.U.L.S.E.',
+        year: '2026',
+        caption:
+          'Field data to habitat action: site KPI summary, Step 2 shelter and water assessment controls, and instant PHI classification.',
+        detailRoute: '/projects/pulse',
+        thumbSrc: '/assets/gallery/pulse-action-dashboard.webp',
+        image: {
+          src: '/assets/projects/pulse-action-dashboard.png',
+          alt: 'P.U.L.S.E. Habitat Action Dashboard displaying Home KPI cards, PHI gauge results, and Step 2 shelter and water assessment controls',
+          width: 1448,
+          height: 1086,
+        },
+        tint: ['#ddd8cc', '#e6e5d6', '#a8a88b', '#d5d7ca'],
+      },
+      {
+        id: 'gal-netfuse-overview',
+        indexLabel: '10',
+        projectId: 'netfuse',
+        projectTitle: 'NetFuse',
+        title: 'Connection Bonding',
+        eventContext: 'HTTP Boost · Media3 Player',
+        category: 'NetFuse',
+        year: '2026',
+        caption:
+          'Multi-link Wi-Fi and 5G bonding, HTTP/BitTorrent chunk boost, 219 Mbps link probing, and adaptive Media3 buffer telemetry.',
+        detailRoute: '/projects/netfuse',
+        thumbSrc: '/assets/gallery/netfuse-overview.webp',
+        image: {
+          src: '/assets/projects/netfuse-overview.png',
+          alt: 'NetFuse Bond Your Connections showcase highlighting multi-link bonding, HTTP and torrent boost, Links speed test at 219 Mbps down, and Media3 4K multi-link video player',
+          width: 1470,
+          height: 1070,
+        },
+        tint: ['#d6daf0', '#d4dae0', '#e6e9f8', '#e7eaf7'],
+      },
+      {
+        id: 'gal-kicks-editorial',
+        indexLabel: '11',
+        projectId: 'kicks',
+        projectTitle: 'KICKS',
+        title: 'Editorial Hierarchy',
+        eventContext: 'STEP INTO GREATNESS · Archive',
+        category: 'KICKS',
+        year: '2026',
+        caption:
+          'Brutalist editorial UI hierarchy spanning STEP INTO GREATNESS hero, Curated Drops, The Art of the Sneaker, and 001 // Archive rail.',
+        detailRoute: '/projects/kicks',
+        thumbSrc: '/assets/gallery/kicks-editorial.webp',
+        image: {
+          src: '/assets/projects/kicks-editorial.png',
+          alt: 'KICKS Editorial Sneaker Showcase displaying STEP INTO GREATNESS hero, CURATED FOR THE BOLD drop grid, THE ART OF THE SNEAKER feature, 001 Archive rail, and Philosophy footer',
+          width: 1448,
+          height: 1086,
+        },
+        tint: ['#474c58', '#6c5d4d', '#5d252d', '#636364'],
+      },
+      {
+        id: 'gal-radio-website',
+        indexLabel: '12',
+        projectId: 'kalasalingam-radio',
+        projectTitle: 'Kalasalingam Radio',
+        title: 'Public Broadcast Site',
+        eventContext: 'radio.kalasalingam.ac.in',
+        category: 'Kalasalingam Radio',
+        year: '2026',
+        caption:
+          'Live campus radio web platform presenting station mission, 88.4 MHz coverage, RJ voices behind the mic, and listener updates.',
+        detailRoute: '/projects/kalasalingam-radio',
+        thumbSrc: '/assets/gallery/radio-website-mockup.webp',
+        image: {
+          src: '/assets/projects/radio-website-mockup.png',
+          alt: 'Live Kalasalingam Radio public site (radio.kalasalingam.ac.in) highlighting 88.4 MHz coverage, station mission, RJ team profiles, and listener testimonials',
+          width: 1448,
+          height: 1086,
+        },
+        tint: ['#939395', '#a7aab3', '#adaeb2', '#c6c0bf'],
+      },
+      // Wave 3 — Deep Technical Showcase Posters (13–18)
+      {
+        id: 'gal-aurora-recovery',
+        indexLabel: '13',
+        projectId: 'incident-response',
+        projectTitle: 'Incident Response AI',
+        title: 'Zero-Blast Recovery',
+        eventContext: '6-Stage Pipeline · 1.4s MTTR',
+        category: 'Incident Response AI',
+        year: '2026',
+        caption:
+          'Zero-blast-radius 6-stage remediation pipeline pairing pgvector HNSW SOP retrieval with sub-2s Gemini triage and MTTR analytics.',
+        detailRoute: '/projects/incident-response',
+        thumbSrc: '/assets/gallery/aurora-sre-recovery.webp',
+        image: {
+          src: '/assets/projects/aurora-sre-recovery.png',
+          alt: 'Aurora SRE Zero-Blast-Radius Engine displaying sub-2s AI triage, 6-stage remediation pipeline, and 1.4s MTTR SLO analytics',
+          width: 1448,
+          height: 1086,
+        },
+        tint: ['#162a2b', '#0f262c', '#1b423d', '#122329'],
+      },
+      {
+        id: 'gal-sentinel-antivirus',
+        indexLabel: '14',
+        projectId: 'sentinel-forensics',
+        projectTitle: 'Sentinel Forensics',
+        title: 'Antivirus & Photo ELA',
+        eventContext: '14,850 Signatures · EXIF Audit',
+        category: 'Sentinel Forensics',
+        year: '2026',
+        caption:
+          'Offline 14,850-signature device antivirus scanner paired with 92%-confidence AI-generated photo forensics and EXIF analysis.',
+        detailRoute: '/projects/sentinel-forensics',
+        thumbSrc: '/assets/gallery/sentinel-antivirus-photo.webp',
+        image: {
+          src: '/assets/projects/sentinel-antivirus-photo.png',
+          alt: 'Sentinel Forensics dual Android showcase pairing 14,850-signature Device Antivirus subsystem status with 92 percent confidence AI-Generated Photo Forensics EXIF analysis',
+          width: 1448,
+          height: 1086,
+        },
+        tint: ['#dbdfeb', '#d6d8e9', '#d8dde9', '#dbdbe9'],
+      },
+      {
+        id: 'gal-pulse-esp32',
+        indexLabel: '15',
+        projectId: 'pulse',
+        projectTitle: 'P.U.L.S.E.',
+        title: 'ESP32 Honeycomb Node',
+        eventContext: 'Onshape CAD · 600 ms Telemetry',
+        category: 'P.U.L.S.E.',
+        year: '2026',
+        caption:
+          'Onshape 3D CAD and printed honeycomb ESP32 field node streaming live DHT11 climate and capacitive soil moisture telemetry.',
+        detailRoute: '/projects/pulse',
+        thumbSrc: '/assets/gallery/pulse-esp32-telemetry.webp',
+        image: {
+          src: '/assets/projects/pulse-esp32-telemetry.png',
+          alt: 'P.U.L.S.E. ESP32 Field Node Telemetry Showcase featuring Onshape 3D CAD enclosure renders, 3D-printed bee node, and live DHT11 and soil mobile screens',
+          width: 1448,
+          height: 1086,
+        },
+        tint: ['#4c4b42', '#c1beb4', '#a6a095', '#afaea3'],
+      },
+      {
+        id: 'gal-netfuse-boost',
+        indexLabel: '16',
+        projectId: 'netfuse',
+        projectTitle: 'NetFuse',
+        title: 'Two Links One Speed',
+        eventContext: '123.1 Mbps On-Device Boost',
+        category: 'NetFuse',
+        year: '2026',
+        caption:
+          'Seamless On-Device vs VPS switching paired with throughput-weighted dual-path HTTP and BitTorrent chunk downloading.',
+        detailRoute: '/projects/netfuse',
+        thumbSrc: '/assets/gallery/netfuse-boost.webp',
+        image: {
+          src: '/assets/projects/netfuse-boost.png',
+          alt: 'NetFuse Two Links One Speed three-screen elevation showing the 187 Mbps Frost Light dashboard, dual-link bonding core, and active 123.1 Mbps on-device Boost downloader',
+          width: 1448,
+          height: 1086,
+        },
+        tint: ['#cddaeb', '#cedcee', '#ced5e2', '#ced6e3'],
+      },
+      {
+        id: 'gal-kicks-collage',
+        indexLabel: '17',
+        projectId: 'kicks',
+        projectTitle: 'KICKS',
+        title: 'Product & Cart Flow',
+        eventContext: 'Dynamic Route · Slide-Out Cart',
+        category: 'KICKS',
+        year: '2026',
+        caption:
+          'Diagonal screen exploration showcasing /product/:id detail view, infinite marquee, and live React Context CartDrawer sync.',
+        detailRoute: '/projects/kicks',
+        thumbSrc: '/assets/gallery/kicks-collage.webp',
+        image: {
+          src: '/assets/projects/kicks-collage.png',
+          alt: 'KICKS diagonal screen exploration featuring the AIR MAX PULSE product detail view with BUY 1 GIVE 1 marquee and live slide-out CartDrawer at 150 dollars',
+          width: 1448,
+          height: 1086,
+        },
+        tint: ['#60636d', '#6e483a', '#69424c', '#4f2329'],
+      },
+      {
+        id: 'gal-radio-showcase',
+        indexLabel: '18',
+        projectId: 'kalasalingam-radio',
+        projectTitle: 'Kalasalingam Radio',
+        title: 'Digital Matrix',
+        eventContext: 'Episode Archive · Live Countdown',
+        category: 'Kalasalingam Radio',
+        year: '2026',
+        caption:
+          'Category-filtered Campus Broadcasts archive, Monday–Sunday live schedule countdown, and zero-overflow responsive mobile frames.',
+        detailRoute: '/projects/kalasalingam-radio',
+        thumbSrc: '/assets/gallery/radio-digital-showcase.webp',
+        image: {
+          src: '/assets/projects/radio-digital-showcase.png',
+          alt: 'Kalasalingam Radio 2x2 platform matrix showing hero player, Campus Broadcasts category search, Broadcast Schedule live countdown, and 3 mobile responsive frames',
+          width: 1448,
+          height: 1086,
+        },
+        tint: ['#637a8f', '#d0b5a3', '#d4cecb', '#c4bdba'],
+      },
+      // Wave 4 — Pipeline & System Architecture Posters (19–24)
+      {
+        id: 'gal-aurora-guardrail',
+        indexLabel: '19',
+        projectId: 'incident-response',
+        projectTitle: 'Incident Response AI',
+        title: '2FA Guardrail Gate',
+        eventContext: 'Approve & Execute Receipts',
+        category: 'Incident Response AI',
+        year: '2026',
+        caption:
+          'Deterministic SafetyGuard and Telegram 2FA operator approval gate printing audited container execution receipts.',
+        detailRoute: '/projects/incident-response',
+        thumbSrc: '/assets/gallery/aurora-sre-guardrail.webp',
+        image: {
+          src: '/assets/projects/aurora-sre-guardrail.png',
+          alt: 'Aurora SRE human-in-the-loop Telegram 2FA guardrail displaying Approve and Execute controls and container execution receipt',
+          width: 1448,
+          height: 1086,
+        },
+        tint: ['#263435', '#1d3437', '#1a3b38', '#16282e'],
+      },
+      {
+        id: 'gal-sentinel-deepfake',
+        indexLabel: '20',
+        projectId: 'sentinel-forensics',
+        projectTitle: 'Sentinel Forensics',
+        title: 'Deepfake Pipeline',
+        eventContext: 'SRM · 2D DCT · rPPG · AV Sync',
+        category: 'Sentinel Forensics',
+        year: '2026',
+        caption:
+          'Multi-domain neural deepfake video analysis flagging facial inconsistencies, unnatural motion, and 16 kHz AV-sync mismatch.',
+        detailRoute: '/projects/sentinel-forensics',
+        thumbSrc: '/assets/gallery/sentinel-deepfake-pipeline.webp',
+        image: {
+          src: '/assets/projects/sentinel-deepfake-pipeline.png',
+          alt: 'Deepfake Forensics showcase displaying multi-domain neural video authenticity analysis flagging facial inconsistencies, unnatural motion, and audio-visual mismatch',
+          width: 1448,
+          height: 1086,
+        },
+        tint: ['#5a5f6e', '#575c6b', '#7a7c83', '#5c5a62'],
+      },
+      {
+        id: 'gal-pulse-phi',
+        indexLabel: '21',
+        projectId: 'pulse',
+        projectTitle: 'P.U.L.S.E.',
+        title: 'PHI Diagnostics',
+        eventContext: '4-Pillar Scoring · 5 Tiers',
+        category: 'P.U.L.S.E.',
+        year: '2026',
+        caption:
+          'Instant Pollinator Health Index diagnostics across four weighted field signals, risk checklists, and five conservation tiers.',
+        detailRoute: '/projects/pulse',
+        thumbSrc: '/assets/gallery/pulse-phi-diagnostics.webp',
+        image: {
+          src: '/assets/projects/pulse-phi-diagnostics.png',
+          alt: 'P.U.L.S.E. Instant PHI Diagnostics Showcase showing three fanned screens across Step 3 environment, Step 4 potential risks, and the 66 of 100 PHI gauge',
+          width: 1448,
+          height: 1086,
+        },
+        tint: ['#5a5d55', '#5a5e57', '#999b92', '#9a9d94'],
+      },
+      {
+        id: 'gal-netfuse-links',
+        indexLabel: '22',
+        projectId: 'netfuse',
+        projectTitle: 'NetFuse',
+        title: 'Link Policy Controls',
+        eventContext: 'Aggregate · Backup · Daily Cap',
+        category: 'NetFuse',
+        year: '2026',
+        caption:
+          'Per-interface Aggregate, Backup-only, and daily 1 GB cellular budget controls with independent link throughput probing.',
+        detailRoute: '/projects/netfuse',
+        thumbSrc: '/assets/gallery/netfuse-links.webp',
+        image: {
+          src: '/assets/projects/netfuse-links.png',
+          alt: 'NetFuse Frost Mode dual smartphone mockup showing Aggregate and Backup link controls, 219 Mbps merged speed probe, and daily 1 GB cellular data budget tracking',
+          width: 1448,
+          height: 1086,
+        },
+        tint: ['#e2e6f0', '#e1e5ee', '#d9dde9', '#e2e5f0'],
+      },
+      {
+        id: 'gal-kicks-responsive',
+        indexLabel: '23',
+        projectId: 'kicks',
+        projectTitle: 'KICKS',
+        title: 'Responsive Flow',
+        eventContext: 'Desktop & Mobile Storefront',
+        category: 'KICKS',
+        year: '2026',
+        caption:
+          'Full desktop hero and curated drop grid aligned beside the end-to-end mobile responsive storefront journey.',
+        detailRoute: '/projects/kicks',
+        thumbSrc: '/assets/gallery/kicks-responsive.webp',
+        image: {
+          src: '/assets/projects/kicks-responsive.png',
+          alt: 'KICKS side-by-side responsive layout comparing the desktop curated drop grid against the complete top-to-bottom mobile storefront journey',
+          width: 1187,
+          height: 1326,
+        },
+        tint: ['#6a6d80', '#6c6c73', '#825e64', '#787577'],
+      },
+      {
+        id: 'gal-radio-cms',
+        indexLabel: '24',
+        projectId: 'kalasalingam-radio',
+        projectTitle: 'Kalasalingam Radio',
+        title: 'Broadcast Manager',
+        eventContext: 'Supabase Pipeline · Draft CMS',
+        category: 'Kalasalingam Radio',
+        year: '2026',
+        caption:
+          'Admin Broadcast Manager handling thumbnail uploads, MP3 audio, live stream URLs, and draft-to-publish editorial workflows.',
+        detailRoute: '/projects/kalasalingam-radio',
+        thumbSrc: '/assets/gallery/radio-broadcast-manager.webp',
+        image: {
+          src: '/assets/projects/radio-broadcast-manager.png',
+          alt: 'Admin Broadcast Manager laptop interface with New Broadcast creation modal for thumbnails, MP3 audio, live stream URLs, and draft or publish workflows',
+          width: 1448,
+          height: 1086,
+        },
+        tint: ['#9a7e66', '#baa391', '#877567', '#90837a'],
+      },
+      // Wave 5 — Final Telemetry, Recognition & Audit Posters (25–30)
+      {
+        id: 'gal-aurora-postmortem',
+        indexLabel: '25',
+        projectId: 'incident-response',
+        projectTitle: 'Incident Response AI',
+        title: 'RCA Post-Mortem',
+        eventContext: 'HMAC-SHA256 · Supabase Archive',
+        category: 'Incident Response AI',
+        year: '2026',
+        caption:
+          'One-click HMAC-SHA256 signed email remediation dispatch paired with automated Supabase RCA post-mortem dossier archival.',
+        detailRoute: '/projects/incident-response',
+        thumbSrc: '/assets/gallery/aurora-sre-postmortem.webp',
+        image: {
+          src: '/assets/projects/aurora-sre-postmortem.png',
+          alt: 'Aurora SRE one-click HMAC-SHA256 email remediation alert and resolved Supabase RCA post-mortem dossier',
+          width: 1448,
+          height: 1086,
+        },
+        tint: ['#1b2b32', '#0f2f34', '#163c3f', '#093641'],
+      },
+      {
+        id: 'gal-sentinel-phishing',
+        indexLabel: '26',
+        projectId: 'sentinel-forensics',
+        projectTitle: 'Sentinel Forensics',
+        title: 'Phishing Link Scan',
+        eventContext: 'Punycode & OpenPhish Sandbox',
+        category: 'Sentinel Forensics',
+        year: '2026',
+        caption:
+          'Sandboxed phishing link scanner inspecting Punycode homographs, host obfuscation, and OpenPhish signatures at 90/100 risk.',
+        detailRoute: '/projects/sentinel-forensics',
+        thumbSrc: '/assets/gallery/sentinel-phishing-dashboard.webp',
+        image: {
+          src: '/assets/projects/sentinel-phishing-dashboard.png',
+          alt: 'Sentinel Forensics Phishing Link Scan bento dashboard highlighting 16 modules, Punycode homoglyph detection, host obfuscation, and OpenPhish matching at 90 out of 100 risk',
+          width: 1448,
+          height: 1086,
+        },
+        tint: ['#577bdf', '#dadae2', '#8e9cd5', '#d4d6e3'],
+      },
+      {
+        id: 'gal-pulse-ai',
+        indexLabel: '27',
+        projectId: 'pulse',
+        projectTitle: 'P.U.L.S.E.',
+        title: 'AI Habitat Advisory',
+        eventContext: 'SQLite v2 · Gemini Architecture',
+        category: 'P.U.L.S.E.',
+        year: '2026',
+        caption:
+          'Score-invariant Google Gemini habitat advisory architecture layered over weighted PHI math, local SQLite state, and trend logs.',
+        detailRoute: '/projects/pulse',
+        thumbSrc: '/assets/gallery/pulse-ai-assessment.webp',
+        image: {
+          src: '/assets/projects/pulse-ai-assessment.png',
+          alt: 'P.U.L.S.E. AI-Guided Habitat Assessment diagram detailing the 5 conservation tiers, PHI weighting formula, Gemini SQLite engine, telemetry, and trend actions',
+          width: 1448,
+          height: 1086,
+        },
+        tint: ['#e3e3d4', '#ece1d6', '#e9e8df', '#dee1d6'],
+      },
+      {
+        id: 'gal-netfuse-analytics',
+        indexLabel: '28',
+        projectId: 'netfuse',
+        projectTitle: 'NetFuse',
+        title: '422.4 Mbps Analytics',
+        eventContext: 'Peak Bound Probe · 6 KPI Rings',
+        category: 'NetFuse',
+        year: '2026',
+        caption:
+          'Peak 422.4 Mbps combined speed analytics combining per-interface share, Media3 buffer health, latency, and packet-loss rings.',
+        detailRoute: '/projects/netfuse',
+        thumbSrc: '/assets/gallery/netfuse-analytics.webp',
+        image: {
+          src: '/assets/projects/netfuse-analytics.png',
+          alt: 'NetFuse Speed Analytics Dashboard bento grid combining hand-held 187 Mbps live controls, 422.4 Mbps peak throughput line chart, and six radial KPI telemetry rings',
+          width: 1448,
+          height: 1086,
+        },
+        tint: ['#dbdde8', '#dde7f5', '#c1bcbf', '#e0eaf4'],
+      },
+      {
+        id: 'gal-kicks-prize',
+        indexLabel: '29',
+        projectId: 'kicks',
+        projectTitle: 'KICKS',
+        title: 'Euphoria ’26 Ceremony',
+        eventContext: 'KARE · Official 1st Place Award',
+        category: 'KICKS',
+        year: '2026',
+        caption:
+          'Official stage prize and certificate distribution ceremony at KARE Euphoria ’26 honoring UI-DOPPELGANGER / DevCut 1st Place.',
+        detailRoute: '/projects/kicks',
+        thumbSrc: '/assets/gallery/kicks-prize.webp',
+        image: {
+          src: '/assets/projects/kicks-prize.jpeg',
+          alt: 'Stage prize and winner certificate distribution ceremony at Kalasalingam Academy of Research and Education Euphoria 26 DevCut event',
+          width: 1600,
+          height: 1204,
+        },
+        tint: ['#8c8f97', '#8c8d95', '#626364', '#756256'],
+      },
+      {
+        id: 'gal-radio-audience',
+        indexLabel: '30',
+        projectId: 'kalasalingam-radio',
+        projectTitle: 'Kalasalingam Radio',
+        title: 'Audience Hub',
+        eventContext: '53 FastAPI Routes · SMTP Telemetry',
+        category: 'Kalasalingam Radio',
+        year: '2026',
+        caption:
+          'Audience Hub telemetry tracking 30-day subscriber growth, batched SMTP campaign open/click performance, and CSV export.',
+        detailRoute: '/projects/kalasalingam-radio',
+        thumbSrc: '/assets/gallery/radio-audience-hub.webp',
+        image: {
+          src: '/assets/projects/radio-audience-hub.png',
+          alt: 'Audience Hub admin telemetry dashboard tracking 30-day subscriber growth, open and click rates, campaign delivery batch status, and subscriber directory',
+          width: 1448,
+          height: 1086,
+        },
+        tint: ['#b9a18c', '#dec7b4', '#918075', '#aaa199'],
       },
     ],
   } satisfies GalleryConfig,
