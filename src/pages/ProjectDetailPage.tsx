@@ -50,7 +50,6 @@ function CaseStudySubpageHeader({
     };
 
     sync();
-    window.addEventListener('scroll', sync, { passive: true });
     window.addEventListener('resize', sync, { passive: true });
     const trigger = ScrollTrigger.create({
       start: 0,
@@ -61,7 +60,6 @@ function CaseStudySubpageHeader({
 
     return () => {
       trigger.kill();
-      window.removeEventListener('scroll', sync);
       window.removeEventListener('resize', sync);
     };
   }, [lightStageRef, resetKey]);

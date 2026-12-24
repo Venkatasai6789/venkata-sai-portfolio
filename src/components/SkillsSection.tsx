@@ -93,6 +93,9 @@ export function SkillsSection() {
 
       mm.add('(min-width: 992px) and (prefers-reduced-motion: no-preference)', () => {
         const q = gsap.utils.selector(skillsBg);
+        const items = q('.bg-item');
+        gsap.set(items, { scaleY: 0, transformOrigin: '50% 100%' });
+
         const skillsExitTl = gsap.timeline({
           scrollTrigger: {
             trigger: sectionEl,
@@ -102,10 +105,7 @@ export function SkillsSection() {
           },
         });
 
-        skillsExitTl
-          .to(q('[data-item-1]'), { height: '28rem', duration: 1, ease: 'none' }, 0)
-          .to(q('[data-item-2]'), { height: '38rem', duration: 1, ease: 'none' }, 0)
-          .to(q('[data-item-3]'), { height: '52rem', duration: 1, ease: 'none' }, 0);
+        skillsExitTl.to(items, { scaleY: 1, duration: 1, ease: 'none' }, 0);
       });
     }, sectionRef);
 
@@ -345,11 +345,11 @@ export function SkillsSection() {
 
       {/* 5-Column Stepped Scroll Wipe bridging Dark Skills into Light Gallery */}
       <div ref={skillsBgRef} className="skills-bg" aria-hidden="true">
-        <div data-item-1="" className="bg-item" />
-        <div data-item-2="" className="bg-item" />
-        <div data-item-3="" className="bg-item" />
-        <div data-item-2="" className="bg-item" />
-        <div data-item-1="" className="bg-item" />
+        <div data-item-1="" className="bg-item" style={{ height: '28rem' }} />
+        <div data-item-2="" className="bg-item" style={{ height: '38rem' }} />
+        <div data-item-3="" className="bg-item" style={{ height: '52rem' }} />
+        <div data-item-2="" className="bg-item" style={{ height: '38rem' }} />
+        <div data-item-1="" className="bg-item" style={{ height: '28rem' }} />
       </div>
     </section>
   );

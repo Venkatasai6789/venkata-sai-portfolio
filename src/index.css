@@ -46,7 +46,8 @@
   }
 
   html.lenis.lenis-stopped {
-    overflow: clip;
+    /* Root scroll is locked cleanly by lockPageScroll() without toggling scrollbar width */
+    touch-action: none;
   }
 
   body {
@@ -72,11 +73,11 @@
     display: none;
   }
 
-  html.motion-theme-live:has(.f-page) {
+  html.motion-theme-live.has-theme-backdrop {
     background-color: var(--f-bg);
   }
 
-  html.motion-theme-live body:has(.f-page) {
+  html.motion-theme-live.has-theme-backdrop body {
     background-color: transparent;
   }
 
@@ -104,9 +105,9 @@
   }
 
   html.f-solid .topbar {
-    color: var(--f-fg);
-    --nav-link-color: var(--f-fg2);
-    --nav-link-hover-color: var(--f-fg);
+    color: var(--topbar-edge-fg, var(--f-fg));
+    --nav-link-color: var(--topbar-edge-fg2, var(--f-fg2));
+    --nav-link-hover-color: var(--topbar-edge-fg, var(--f-fg));
   }
 
   html.f-solid.f-over-footer .topbar {
@@ -212,7 +213,6 @@
   display: block;
   line-height: 1.2;
   color: inherit;
-  will-change: transform;
   transition:
     transform var(--duration-roll) var(--ease-roll),
     color var(--duration-hover) ease;
@@ -315,7 +315,6 @@
 
 .hero-depth-char {
   display: inline-block;
-  will-change: transform, opacity;
 }
 
 /* ==========================================================================
@@ -422,7 +421,7 @@ html.f-solid .topbar.cs-topbar--light {
   }
 }
 
-html.motion-theme-live body:has(.f-page) .cs-dark-stage {
+html.motion-theme-live.has-theme-backdrop .cs-dark-stage {
   background-color: var(--prim-obsidian-950);
   --f-bg: var(--prim-obsidian-950);
   --f-fg: var(--prim-white-100);
@@ -431,7 +430,7 @@ html.motion-theme-live body:has(.f-page) .cs-dark-stage {
   --f-rule: rgba(255, 224, 198, 0.14);
 }
 
-html.motion-theme-live body:has(.f-page) .cs-light-stage {
+html.motion-theme-live.has-theme-backdrop .cs-light-stage {
   background-color: var(--prim-hero-alabaster);
   --f-bg: var(--prim-hero-alabaster);
   --f-fg: var(--prim-hero-espresso);
@@ -450,6 +449,8 @@ html.motion-theme-live body:has(.f-page) .cs-light-stage {
   height: 0;
   margin-right: -1px;
   background-color: var(--hero-exit-wipe-bg);
+  transform-origin: 50% 100%;
+  transform: scaleY(0);
 }
 
 .bg-item:last-child {
@@ -514,7 +515,6 @@ html.motion-theme-live body:has(.f-page) .cs-light-stage {
 .cta-label-in {
   grid-area: 1 / 1;
   display: block;
-  will-change: transform;
   transition: transform 360ms var(--ease-roll);
 }
 
@@ -554,7 +554,6 @@ html.motion-theme-live body:has(.f-page) .cs-light-stage {
 
 .cta-arrow-glyph {
   grid-area: 1 / 1;
-  will-change: transform;
   transition: transform 360ms var(--ease-roll);
 }
 
@@ -862,6 +861,20 @@ main:not(:has(.hero-viewport)):not(.funnel-main) {
   position: relative;
 }
 
+#projects,
+.wks {
+  /* Lock Selected Projects / Explore cards to static light tokens so Hero/Exp/Skills theme shifts never repaint offscreen cards */
+  --f-bg: var(--prim-hero-alabaster);
+  --f-fg: var(--prim-hero-espresso);
+  --f-fg2: rgba(22, 13, 11, 0.72);
+  --f-fg3: rgba(22, 13, 11, 0.56);
+  --f-rule: rgba(22, 13, 11, 0.14);
+  --f-card-bg: var(--prim-hero-card);
+  --f-stage-bg: var(--prim-hero-stone);
+  --f-chip-bg: var(--prim-hero-stone);
+  --f-chip-ink: var(--prim-hero-espresso);
+}
+
 .wkc {
   position: sticky;
   top: var(--project-card-sticky-top);
@@ -1037,7 +1050,6 @@ main:not(:has(.hero-viewport)):not(.funnel-main) {
 
 .wkc-stage-media {
   transition: transform 540ms var(--ease-out);
-  will-change: transform;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1159,7 +1171,6 @@ main:not(:has(.hero-viewport)):not(.funnel-main) {
   background-color: var(--prim-hero-scarlet);
   border: 0;
   overflow: hidden;
-  will-change: transform, opacity;
 }
 
 .f-face__img {
@@ -1175,7 +1186,6 @@ main:not(:has(.hero-viewport)):not(.funnel-main) {
 
 .about-reveal-word {
   display: inline-block;
-  will-change: opacity;
 }
 
 .about-section ::selection {
@@ -1197,7 +1207,7 @@ main:not(:has(.hero-viewport)):not(.funnel-main) {
    ========================================================================== */
 
 .cs-word-reveal {
-  will-change: opacity, transform;
+  display: inline-block;
 }
 
 .cs-meta-grid {
@@ -1329,7 +1339,6 @@ main:not(:has(.hero-viewport)):not(.funnel-main) {
 
 .cs-hover-zoom {
   transition: transform 540ms var(--ease-out);
-  will-change: transform;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1911,8 +1920,9 @@ main:not(:has(.hero-viewport)):not(.funnel-main) {
    ========================================================================== */
 
 @media screen and (min-width: 992px) {
-  /* Lock desktop Experience to #FAF1EA Alabaster so the 5 rising OKLab dark columns carve cleanly across the exit runway */
-  html.motion-theme-live body:has(.f-page) #experience.exp-light-stage {
+  /* Lock desktop Experience to #FAF1EA Alabaster so the 5 rising OKLab columns carve cleanly across the exit runway;
+     #achievements stays transparent so its background tracks .exp-bg seamlessly at every scroll frame */
+  html.motion-theme-live.has-theme-backdrop #experience.exp-light-stage {
     background-color: var(--prim-hero-alabaster);
     --f-fg: var(--prim-hero-espresso);
     --f-fg2: rgba(22, 13, 11, 0.72);
@@ -2145,7 +2155,7 @@ main:not(:has(.hero-viewport)):not(.funnel-main) {
 
 @media screen and (min-width: 992px) {
   /* Lock desktop Skills to #0A0808 Obsidian so the 5 rising OKLab cream columns carve cleanly across the exit runway */
-  html.motion-theme-live body:has(.f-page) #skills.skills-dark-stage {
+  html.motion-theme-live.has-theme-backdrop #skills.skills-dark-stage {
     background-color: var(--prim-obsidian-950);
     --f-fg: var(--prim-white-100);
     --f-fg2: var(--prim-white-72);
@@ -2570,28 +2580,18 @@ main:not(:has(.hero-viewport)):not(.funnel-main) {
 }
 
 .gallery-edge-slice--0 {
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
 }
 
 .gallery-edge-slice--1 {
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-}
-
-.gallery-edge-slice--2 {
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
 
-.gallery-edge-slice--3 {
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-}
-
-.gallery-edge-slice--4 {
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
+.gallery-edge-slice--2 {
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
 }
 
 @media (max-width: 767px) and (pointer: coarse) {
@@ -2599,65 +2599,45 @@ main:not(:has(.hero-viewport)):not(.funnel-main) {
     display: none;
   }
 
-  .gallery-edge-slice--3 {
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
+  .gallery-edge-slice--1 {
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
   }
 
-  .gallery-edge-slice--4 {
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+  .gallery-edge-slice--2 {
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
   }
 }
 
 .gallery-edge-blur--top .gallery-edge-slice--0 {
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.84) 74%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.84) 74%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.78) 66%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.78) 66%, transparent 100%);
 }
 
 .gallery-edge-blur--top .gallery-edge-slice--1 {
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.72) 55%, transparent 82%);
-  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.72) 55%, transparent 82%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.56) 38%, transparent 72%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.56) 38%, transparent 72%);
 }
 
 .gallery-edge-blur--top .gallery-edge-slice--2 {
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.6) 38%, transparent 64%);
-  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.6) 38%, transparent 64%);
-}
-
-.gallery-edge-blur--top .gallery-edge-slice--3 {
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.48) 22%, transparent 44%);
-  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.48) 22%, transparent 44%);
-}
-
-.gallery-edge-blur--top .gallery-edge-slice--4 {
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.36) 10%, transparent 26%);
-  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.36) 10%, transparent 26%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.42) 16%, transparent 38%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.42) 16%, transparent 38%);
 }
 
 .gallery-edge-blur--bottom .gallery-edge-slice--0 {
-  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.84) 74%, transparent 100%);
-  mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.84) 74%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.78) 66%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.78) 66%, transparent 100%);
 }
 
 .gallery-edge-blur--bottom .gallery-edge-slice--1 {
-  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.72) 55%, transparent 82%);
-  mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.72) 55%, transparent 82%);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.56) 38%, transparent 72%);
+  mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.56) 38%, transparent 72%);
 }
 
 .gallery-edge-blur--bottom .gallery-edge-slice--2 {
-  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.6) 38%, transparent 64%);
-  mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.6) 38%, transparent 64%);
-}
-
-.gallery-edge-blur--bottom .gallery-edge-slice--3 {
-  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.48) 22%, transparent 44%);
-  mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.48) 22%, transparent 44%);
-}
-
-.gallery-edge-blur--bottom .gallery-edge-slice--4 {
-  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.36) 10%, transparent 26%);
-  mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.36) 10%, transparent 26%);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.42) 16%, transparent 38%);
+  mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.42) 16%, transparent 38%);
 }
 
 /* Mathematically Centered 2-Line Editorial Statement (z: 5, between back & front canvases) */
@@ -2692,7 +2672,7 @@ main:not(:has(.hero-viewport)):not(.funnel-main) {
 }
 
 .gallery-phrase {
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
 }
 
 .gallery-phrase-line {

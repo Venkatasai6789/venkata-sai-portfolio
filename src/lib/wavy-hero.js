@@ -206,9 +206,33 @@ export function initWavyHero({
   const imgTex = gl.createTexture();
 
   // Cached rect prevents forced synchronous layout reads on every pointermove
+  const coarseMq = window.matchMedia("(pointer: coarse)");
   let cachedRect = el.getBoundingClientRect();
+  let canvasW = 0;
+  let canvasH = 0;
+  const syncCanvasSize = (force = false) => {
+    const cssW = Math.max(320, el.clientWidth);
+    const cssH = Math.max(180, el.clientHeight);
+    const isCompactMobile = coarseMq.matches && window.innerWidth < 768;
+    const maxDpr = isCompactMobile ? 1 : coarseMq.matches ? 1.5 : 2;
+    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+    const w = Math.max(320, Math.round(cssW * dpr));
+    const h = Math.max(180, Math.round(cssH * dpr));
+    // Avoid reallocating the WebGL drawing buffer on minor mobile URL-bar height churn (prevents 1-frame flash)
+    if (!force && coarseMq.matches && Math.abs(w - canvasW) < 2 && Math.abs(h - canvasH) < Math.round(12 * dpr)) {
+      return;
+    }
+    if (canvasW !== w || canvasH !== h) {
+      canvasW = w;
+      canvasH = h;
+      canvas.width = w;
+      canvas.height = h;
+    }
+  };
+  syncCanvasSize(true);
   const refreshRect = () => {
     cachedRect = el.getBoundingClientRect();
+    syncCanvasSize(false);
   };
 
   // Mouse drift state (tracks pointer across hero with smooth momentum)
@@ -227,7 +251,10 @@ export function initWavyHero({
   window.addEventListener("resize", refreshRect, { passive: true });
   el.addEventListener("pointerleave", onPointerLeave, { passive: true });
 
-  const coarseMq = window.matchMedia("(pointer: coarse)");
+  const resizeObserver =
+    typeof ResizeObserver !== "undefined" ? new ResizeObserver(refreshRect) : null;
+  resizeObserver?.observe(el);
+
   let rafId = 0, lastTs = null, elapsed = 0, destroyed = false;
   let isVisible = true, isDocVisible = !document.hidden, textureUploaded = false;
   const FREQ = 5.0 * (0.168 / ((16 / 9 + 1) * 0.5));
@@ -284,11 +311,8 @@ export function initWavyHero({
     smoothMX += (targetMX - smoothMX) * mouseMomentum;
     smoothMY += (targetMY - smoothMY) * mouseMomentum;
 
-    const maxDpr = coarseMq.matches ? 1.5 : 2;
-    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
-    const w = Math.max(320, Math.round(el.clientWidth * dpr));
-    const h = Math.max(180, Math.round(el.clientHeight * dpr));
-    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    const w = canvasW || Math.max(320, canvas.width);
+    const h = canvasH || Math.max(180, canvas.height);
 
     const theta = (2 * Math.PI * elapsed) / loopDuration;
     const tVal = 0.95 + radius * Math.sin(theta);
@@ -379,6 +403,7 @@ export function initWavyHero({
       destroyed = true;
       pauseLoop();
       visibilityObserver?.disconnect();
+      resizeObserver?.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
       el.removeEventListener("pointerenter", refreshRect);
       window.removeEventListener("pointermove", onPointerMove);

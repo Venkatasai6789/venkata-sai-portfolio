@@ -519,8 +519,8 @@ export function HeroSection({
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-[calc(clamp(4rem,8vh,6.25rem)+10px)] z-[2] mx-auto flex w-full max-w-[1640px] justify-center overflow-hidden px-[var(--hero-padding-x)]"
       >
-        <div ref={depthScrollRef} className="w-full will-change-transform">
-          <div ref={depthPointerRef} className="w-full will-change-transform">
+        <div ref={depthScrollRef} className="w-full md:will-change-transform">
+          <div ref={depthPointerRef} className="w-full md:will-change-transform">
             <span translate="no" className="hero-depth-wordmark">
               {DEPTH_WORDMARK_CHARS.map((char, index) => (
                 <span key={`${char}-${index}`} className="hero-depth-char-clip">
@@ -534,8 +534,8 @@ export function HeroSection({
 
       {/* Layer 3: Centered transparent photographic portrait anchored flush to bottom */}
       <div className="pointer-events-none absolute inset-x-0 bottom-[-6px] z-10 flex justify-center overflow-hidden">
-        <div ref={portraitScrollRef} className="will-change-transform">
-          <div ref={portraitPointerRef} className="will-change-transform">
+        <div ref={portraitScrollRef} className="md:will-change-transform">
+          <div ref={portraitPointerRef} className="md:will-change-transform">
             <img
               ref={portraitImgRef}
               src="/assets/portrait-hero.png"
@@ -579,8 +579,8 @@ export function HeroSection({
 
         {/* Desktop Right Let's Talk Card: bottom gap matches left-side role copy top spacing */}
         <div className="hidden md:block md:absolute md:bottom-[var(--hero-editorial-gap)] md:right-[var(--hero-padding-x)]">
-          <div ref={cardScrollRef} className="will-change-transform">
-            <div ref={cardPointerRef} className="will-change-transform">
+          <div ref={cardScrollRef} className="md:will-change-transform">
+            <div ref={cardPointerRef} className="md:will-change-transform">
               <div data-hero-card>
                 <LetsTalkCard className="w-[348px] lg:w-[392px]" />
               </div>

@@ -307,13 +307,19 @@ export function mountMelonThemeEngine(options: MountMelonThemeOptions = {}): () 
   let lastSolid: boolean | null = null;
   let lastFooterExposed: boolean | null = null;
   let lastEdgeFg = '';
-  let lastHeroFade = '';
-  let lastEmission = '';
+  let lastPageVisible: boolean | null = null;
+  let lastBgCss = '';
+  let lastFgCss = '';
+  let lastFg2Css = '';
+  let lastFg3Css = '';
+  let lastRuleCss = '';
+  let lastRootTone: ToneKind | null = null;
   let toneTrigger: ScrollTrigger | null = null;
 
   // Cached DOM references & document geometry to eliminate per-frame getBoundingClientRect thrashing
   let heroEl: HTMLElement | null = document.getElementById('hero');
-  let heroHeight = 0;
+  let aboutEl: HTMLElement | null = document.getElementById('about');
+  let topbarEl: HTMLElement | null = document.querySelector<HTMLElement>('.topbar');
   let upperCurtain: HTMLElement | null = document.querySelector<HTMLElement>('.upper-curtain-wrapper');
   let upperBottomDoc = Number.POSITIVE_INFINITY;
   let footerShell: HTMLElement | null = document.querySelector<HTMLElement>('footer.footer-shell');
@@ -323,17 +329,22 @@ export function mountMelonThemeEngine(options: MountMelonThemeOptions = {}): () 
   let expOuterCol: HTMLElement | null = expEl?.querySelector<HTMLElement>('.exp-bg > [data-item-1]') ?? null;
   let expTopDoc = Number.POSITIVE_INFINITY;
   let expBottomDoc = Number.NEGATIVE_INFINITY;
+  let achEl: HTMLElement | null = document.getElementById('achievements');
   let skillsEl: HTMLElement | null = document.getElementById('skills');
   let skillsOuterCol: HTMLElement | null = skillsEl?.querySelector<HTMLElement>('.skills-bg > [data-item-1]') ?? null;
   let skillsTopDoc = Number.POSITIVE_INFINITY;
   let skillsBottomDoc = Number.NEGATIVE_INFINITY;
+  let galleryStickyEl: HTMLElement | null = document.querySelector<HTMLElement>('.gallery-sticky');
+  let galleryTrackEl: HTMLElement | null = document.getElementById('gallery');
+  let wipeContainers: HTMLElement[] = [];
 
   const isPhoneViewport = () => window.innerWidth < 810;
 
   const refreshCachedNodes = () => {
     const scrollY = window.scrollY || window.pageYOffset || 0;
     heroEl = document.getElementById('hero');
-    heroHeight = heroEl ? Math.max(320, heroEl.offsetHeight) : 0;
+    aboutEl = document.getElementById('about');
+    topbarEl = document.querySelector<HTMLElement>('.topbar');
 
     upperCurtain = document.querySelector<HTMLElement>('.upper-curtain-wrapper');
     upperBottomDoc = upperCurtain
@@ -361,6 +372,8 @@ export function mountMelonThemeEngine(options: MountMelonThemeOptions = {}): () 
       expBottomDoc = Number.NEGATIVE_INFINITY;
     }
 
+    achEl = document.getElementById('achievements');
+
     skillsEl = document.getElementById('skills');
     skillsOuterCol = skillsEl?.querySelector<HTMLElement>('.skills-bg > [data-item-1]') ?? null;
     if (skillsEl) {
@@ -371,6 +384,12 @@ export function mountMelonThemeEngine(options: MountMelonThemeOptions = {}): () 
       skillsTopDoc = Number.POSITIVE_INFINITY;
       skillsBottomDoc = Number.NEGATIVE_INFINITY;
     }
+
+    galleryTrackEl = document.getElementById('gallery');
+    galleryStickyEl = galleryTrackEl?.querySelector<HTMLElement>('.gallery-sticky') ?? null;
+    wipeContainers = Array.from(
+      document.querySelectorAll<HTMLElement>('.hero-bg:not(.cs-leading-wipe), .exp-bg, .skills-bg'),
+    );
   };
 
   const computeBands = () => {
@@ -447,17 +466,6 @@ export function mountMelonThemeEngine(options: MountMelonThemeOptions = {}): () 
         : window.scrollY || window.pageYOffset || 0;
     const phone = isPhoneViewport();
 
-    // Drive Melon --hero-fade (3% -> 22% of hero scroll height) using cached height
-    if (heroEl && heroHeight > 0) {
-      const ratio = scrollY / heroHeight;
-      const fade = Math.max(0, Math.min(1, (ratio - 0.03) / 0.19));
-      const formatted = fade.toFixed(3);
-      if (formatted !== lastHeroFade) {
-        lastHeroFade = formatted;
-        rootEl.style.setProperty('--hero-fade', formatted);
-      }
-    }
-
     let fromTone: ToneKind = initialTone;
     let toTone: ToneKind = initialTone;
     let progress = 0;
@@ -498,14 +506,6 @@ export function mountMelonThemeEngine(options: MountMelonThemeOptions = {}): () 
     const toSpec = TONE_PALETTES[toTone];
 
     const bg = progress === 0 ? fromSpec.bg : mixOklab(fromSpec.bgLab, toSpec.bgLab, progress);
-    const cardBg =
-      progress === 0 ? fromSpec.cardBg : mixOklab(fromSpec.cardLab, toSpec.cardLab, progress);
-    const stageBg =
-      progress === 0 ? fromSpec.stageBg : mixOklab(fromSpec.stageLab, toSpec.stageLab, progress);
-    const chipBg =
-      progress === 0 ? fromSpec.chipBg : mixOklab(fromSpec.chipLab, toSpec.chipLab, progress);
-    const chipAlpha =
-      fromSpec.chipAlpha + (toSpec.chipAlpha - fromSpec.chipAlpha) * progress;
 
     // Pick cleaner contrasting foreground ink against interpolated background
     const activeFgSpec =
@@ -520,11 +520,13 @@ export function mountMelonThemeEngine(options: MountMelonThemeOptions = {}): () 
 
     const ruleAlpha =
       fromSpec.ruleAlpha + (toSpec.ruleAlpha - fromSpec.ruleAlpha) * progress;
-    const inv = fromSpec.inv + (toSpec.inv - fromSpec.inv) * progress;
 
     const firstBandStart = bands[0]?.fromY ?? 0;
     const pageVisible = !heroEl || scrollY >= Math.max(0, firstBandStart - 1);
-    pageBackdrop.style.visibility = pageVisible ? 'visible' : 'hidden';
+    if (pageVisible !== lastPageVisible) {
+      lastPageVisible = pageVisible;
+      pageBackdrop.style.visibility = pageVisible ? 'visible' : 'hidden';
+    }
 
     // Flip topbar solid smoothly when Hero clears topbar OR OKLab curtain crosses into dark-ink tone
     const isSolid =
@@ -548,6 +550,7 @@ export function mountMelonThemeEngine(options: MountMelonThemeOptions = {}): () 
     }
 
     let nextEdgeFg = '';
+    let nextEdgeFg2 = '';
     if (isSolid && !footerExposedAtTop && !phone && window.innerWidth >= 992) {
       const probeEdgeDocY = scrollY + 48;
       if (
@@ -558,6 +561,7 @@ export function mountMelonThemeEngine(options: MountMelonThemeOptions = {}): () 
       ) {
         if (expOuterCol.getBoundingClientRect().top > 48) {
           nextEdgeFg = 'rgb(22 13 11)';
+          nextEdgeFg2 = 'rgba(22, 13, 11, 0.72)';
         }
       } else if (
         skillsEl?.classList.contains('skills-dark-stage') &&
@@ -567,44 +571,108 @@ export function mountMelonThemeEngine(options: MountMelonThemeOptions = {}): () 
       ) {
         if (skillsOuterCol.getBoundingClientRect().top > 48) {
           nextEdgeFg = 'rgb(255 255 255)';
+          nextEdgeFg2 = 'rgba(255, 255, 255, 0.86)';
         }
       }
     }
     if (nextEdgeFg !== lastEdgeFg) {
       lastEdgeFg = nextEdgeFg;
-      if (nextEdgeFg) {
-        rootEl.style.setProperty('--topbar-edge-fg', nextEdgeFg);
-      } else {
-        rootEl.style.removeProperty('--topbar-edge-fg');
+      if (topbarEl) {
+        if (nextEdgeFg) {
+          topbarEl.style.setProperty('--topbar-edge-fg', nextEdgeFg);
+          topbarEl.style.setProperty('--topbar-edge-fg2', nextEdgeFg2);
+        } else {
+          topbarEl.style.removeProperty('--topbar-edge-fg');
+          topbarEl.style.removeProperty('--topbar-edge-fg2');
+        }
       }
     }
 
     const bgCss = formatRgb(bg);
-    const cardCss = formatRgb(cardBg);
-    const stageCss = formatRgb(stageBg);
     const fgCss = formatRgb(fg);
     const fg2Css = formatRgba(fg, fg2Alpha);
     const fg3Css = formatRgba(fg, Math.max(activeFgSpec.fg3Alpha, fg2Alpha - 0.14));
     const ruleCss = formatRgba(fg, ruleAlpha);
-    const chipBgCss =
-      chipAlpha >= 0.99 ? formatRgb(chipBg) : formatRgba(chipBg, chipAlpha);
-    const chipInkCss = fgCss;
-    const invStr = inv.toFixed(3);
+    const activeTone: ToneKind = activeFgSpec === TONE_PALETTES.light ? 'light' : 'dark';
 
-    const key = `${bgCss}|${cardCss}|${fgCss}|${fg2Css}|${ruleCss}|${chipBgCss}`;
-    if (key === lastEmission) return;
-    lastEmission = key;
+    // Paint background directly on surface targets instead of invalidating all 1,600+ nodes via :root --f-bg
+    if (bgCss !== lastBgCss) {
+      lastBgCss = bgCss;
+      pageBackdrop.style.backgroundColor = bgCss;
+      rootEl.style.backgroundColor = bgCss;
+      if (upperCurtain) upperCurtain.style.backgroundColor = bgCss;
+      if (galleryTrackEl) galleryTrackEl.style.backgroundColor = bgCss;
+      if (galleryStickyEl) galleryStickyEl.style.backgroundColor = bgCss;
+      for (const wipe of wipeContainers) {
+        wipe.style.setProperty('--hero-exit-wipe-bg', bgCss);
+      }
+    }
 
-    rootEl.style.setProperty('--f-bg', bgCss);
-    rootEl.style.setProperty('--f-fg', fgCss);
-    rootEl.style.setProperty('--f-fg2', fg2Css);
-    rootEl.style.setProperty('--f-fg3', fg3Css);
-    rootEl.style.setProperty('--f-rule', ruleCss);
-    rootEl.style.setProperty('--f-card-bg', cardCss);
-    rootEl.style.setProperty('--f-stage-bg', stageCss);
-    rootEl.style.setProperty('--f-chip-bg', chipBgCss);
-    rootEl.style.setProperty('--f-chip-ink', chipInkCss);
-    rootEl.style.setProperty('--f-inv', invStr);
+    // Scope live foreground/rule interpolation strictly to transitioning nodes instead of :root (cuts 1,600-node recalcs to ~40 nodes)
+    const isDesktopWipeMode = !phone && window.innerWidth >= 992;
+    const inkTargets: (HTMLElement | null)[] = isDesktopWipeMode
+      ? [topbarEl, aboutEl, achEl]
+      : [topbarEl, aboutEl, expEl, achEl, skillsEl];
+
+    if (fgCss !== lastFgCss) {
+      lastFgCss = fgCss;
+      for (const el of inkTargets) {
+        el?.style.setProperty('--f-fg', fgCss);
+      }
+    }
+    if (fg2Css !== lastFg2Css) {
+      lastFg2Css = fg2Css;
+      for (const el of inkTargets) {
+        el?.style.setProperty('--f-fg2', fg2Css);
+      }
+    }
+    if (fg3Css !== lastFg3Css) {
+      lastFg3Css = fg3Css;
+      for (const el of inkTargets) {
+        el?.style.setProperty('--f-fg3', fg3Css);
+      }
+    }
+    if (ruleCss !== lastRuleCss) {
+      lastRuleCss = ruleCss;
+      for (const el of inkTargets) {
+        el?.style.setProperty('--f-rule', ruleCss);
+      }
+    }
+
+    // Keep :root fallback tokens synced strictly when the discrete tone polarity flips (once per band, never per frame)
+    if (activeTone !== lastRootTone) {
+      lastRootTone = activeTone;
+      rootEl.style.setProperty('--f-fg', formatRgb(activeFgSpec.fg));
+      rootEl.style.setProperty('--f-fg2', formatRgba(activeFgSpec.fg, activeFgSpec.fgBaseAlpha));
+      rootEl.style.setProperty('--f-fg3', formatRgba(activeFgSpec.fg, activeFgSpec.fg3Alpha));
+      rootEl.style.setProperty('--f-rule', formatRgba(activeFgSpec.fg, activeFgSpec.ruleAlpha));
+      rootEl.style.setProperty('--f-card-bg', formatRgb(activeFgSpec.cardBg));
+      rootEl.style.setProperty('--f-stage-bg', formatRgb(activeFgSpec.stageBg));
+      rootEl.style.setProperty(
+        '--f-chip-bg',
+        activeFgSpec.chipAlpha >= 0.99
+          ? formatRgb(activeFgSpec.chipBg)
+          : formatRgba(activeFgSpec.chipBg, activeFgSpec.chipAlpha),
+      );
+      rootEl.style.setProperty('--f-chip-ink', formatRgb(activeFgSpec.fg));
+      rootEl.style.setProperty('--f-inv', activeFgSpec.inv.toFixed(3));
+    }
+  };
+
+  const resetLastStyles = () => {
+    lastPageVisible = null;
+    lastBgCss = '';
+    lastFgCss = '';
+    lastFg2Css = '';
+    lastFg3Css = '';
+    lastRuleCss = '';
+    lastRootTone = null;
+    for (const el of [expEl, achEl, skillsEl]) {
+      if (!el) continue;
+      for (const prop of ['--f-fg', '--f-fg2', '--f-fg3', '--f-rule']) {
+        el.style.removeProperty(prop);
+      }
+    }
   };
 
   const scheduleUpdate = () => {
@@ -617,11 +685,11 @@ export function mountMelonThemeEngine(options: MountMelonThemeOptions = {}): () 
 
   const onResize = () => {
     computeBands();
-    lastEmission = '';
+    resetLastStyles();
     applyThemeAtScroll();
   };
 
-  rootEl.classList.add('motion-theme-live');
+  rootEl.classList.add('motion-theme-live', 'has-theme-backdrop');
   computeBands();
   applyThemeAtScroll();
 
@@ -633,7 +701,6 @@ export function mountMelonThemeEngine(options: MountMelonThemeOptions = {}): () 
     onUpdate: (self) => applyThemeAtScroll(self.scroll()),
     onRefresh: (self) => {
       computeBands();
-      lastEmission = '';
       applyThemeAtScroll(self.scroll());
     },
   });
@@ -648,7 +715,6 @@ export function mountMelonThemeEngine(options: MountMelonThemeOptions = {}): () 
           resizeRafId = window.requestAnimationFrame(() => {
             resizeRafId = 0;
             computeBands();
-            lastEmission = '';
             scheduleUpdate();
           });
         })
@@ -667,9 +733,19 @@ export function mountMelonThemeEngine(options: MountMelonThemeOptions = {}): () 
     toneTrigger = null;
     window.removeEventListener('resize', onResize);
     resizeObserver?.disconnect();
-    rootEl.classList.remove('motion-theme-live', 'f-solid', 'f-over-footer');
-    rootEl.style.removeProperty('--hero-fade');
+    rootEl.classList.remove('motion-theme-live', 'has-theme-backdrop', 'f-solid', 'f-over-footer');
     rootEl.style.removeProperty('--topbar-edge-fg');
+    rootEl.style.removeProperty('background-color');
+    if (topbarEl) {
+      topbarEl.style.removeProperty('--topbar-edge-fg');
+      topbarEl.style.removeProperty('--topbar-edge-fg2');
+    }
+    for (const el of [topbarEl, aboutEl, expEl, achEl, skillsEl]) {
+      if (!el) continue;
+      for (const prop of ['--f-fg', '--f-fg2', '--f-fg3', '--f-rule']) {
+        el.style.removeProperty(prop);
+      }
+    }
     for (const prop of [
       '--f-bg',
       '--f-fg',
@@ -685,5 +761,12 @@ export function mountMelonThemeEngine(options: MountMelonThemeOptions = {}): () 
       rootEl.style.removeProperty(prop);
     }
     pageBackdrop.style.visibility = 'hidden';
+    pageBackdrop.style.removeProperty('background-color');
+    if (upperCurtain) upperCurtain.style.removeProperty('background-color');
+    if (galleryTrackEl) galleryTrackEl.style.removeProperty('background-color');
+    if (galleryStickyEl) galleryStickyEl.style.removeProperty('background-color');
+    for (const wipe of wipeContainers) {
+      wipe.style.removeProperty('--hero-exit-wipe-bg');
+    }
   };
 }

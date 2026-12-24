@@ -394,9 +394,9 @@ export function createGalleryHelixController(
     }
   });
 
-  // Start Wave 1 rising immediately at entry; keep trailing posters moving into the Footer curtain lift
-  const minCursor = -2.0;
-  const maxCursor = Math.max(0, items.length - 1) + 5.4;
+  // Span from pre-entry scroll (top bottom) continuously through Footer curtain lift (bottom top)
+  const minCursor = -3.8;
+  const maxCursor = Math.max(0, items.length - 1) + 5.2;
 
   let destroyed = false;
   let reducedMotion = options.reducedMotion;

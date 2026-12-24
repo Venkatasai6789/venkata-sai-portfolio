@@ -280,7 +280,7 @@
 }
 
 /* When OKLab scroll backdrop (.f-page) is live inside body, sections yield their background cleanly to the fixed page stage */
-html.motion-theme-live body:has(.f-page) [data-tone-section] {
+html.motion-theme-live.has-theme-backdrop [data-tone-section] {
   --f-bg: inherit;
   --f-fg: inherit;
   --f-fg2: inherit;
@@ -294,6 +294,6 @@ html.motion-theme-live body:has(.f-page) [data-tone-section] {
   background-color: transparent;
 }
 
-html.motion-theme-live body:has(.f-page) [data-tone-section='dark']#hero {
+html.motion-theme-live.has-theme-backdrop [data-tone-section='dark']#hero {
   background-color: transparent;
 }

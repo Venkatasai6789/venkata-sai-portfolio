@@ -447,7 +447,7 @@ export function CaseStudyStageFigure({
 
   return (
     <div ref={containerRef} className={className}>
-      <div ref={figureDriftRef} className="will-change-transform">
+      <div ref={figureDriftRef} className="md:will-change-transform">
         <figure className="m-0">
           <div
             ref={stageRef}

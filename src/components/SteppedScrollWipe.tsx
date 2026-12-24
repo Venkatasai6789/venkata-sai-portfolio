@@ -25,8 +25,8 @@ export function SteppedScrollWipe({
   heights = ['20rem', '30rem', '45rem'],
   fillColor,
   className = 'hero-bg',
-  start = 'clamp(top bottom)',
-  end = 'clamp(top top)',
+  start = 'clamp(bottom bottom)',
+  end = 'clamp(bottom top)',
   scrub = 1,
 }: SteppedScrollWipeProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -41,6 +41,9 @@ export function SteppedScrollWipe({
 
       mm.add('(min-width: 992px) and (prefers-reduced-motion: no-preference)', () => {
         const q = gsap.utils.selector(el);
+        const items = q('.bg-item');
+        gsap.set(items, { scaleY: 0, transformOrigin: '50% 100%' });
+
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: el,
@@ -50,26 +53,24 @@ export function SteppedScrollWipe({
           },
         });
 
-        tl.to(q('[data-item-1]'), { height: hOuter, duration: 1, ease: 'none' }, 0)
-          .to(q('[data-item-2]'), { height: hMid, duration: 1, ease: 'none' }, 0)
-          .to(q('[data-item-3]'), { height: hCenter, duration: 1, ease: 'none' }, 0);
+        tl.to(items, { scaleY: 1, duration: 1, ease: 'none' }, 0);
       });
     }, containerRef);
 
     return () => ctx.revert();
   }, [hOuter, hMid, hCenter, start, end, scrub]);
 
-  const itemStyle: CSSProperties | undefined = fillColor
+  const baseStyle: CSSProperties | undefined = fillColor
     ? { backgroundColor: fillColor }
     : undefined;
 
   return (
     <div ref={containerRef} className={className} aria-hidden="true">
-      <div data-item-1="" className="bg-item" style={itemStyle} />
-      <div data-item-2="" className="bg-item" style={itemStyle} />
-      <div data-item-3="" className="bg-item" style={itemStyle} />
-      <div data-item-2="" className="bg-item" style={itemStyle} />
-      <div data-item-1="" className="bg-item" style={itemStyle} />
+      <div data-item-1="" className="bg-item" style={{ ...baseStyle, height: hOuter }} />
+      <div data-item-2="" className="bg-item" style={{ ...baseStyle, height: hMid }} />
+      <div data-item-3="" className="bg-item" style={{ ...baseStyle, height: hCenter }} />
+      <div data-item-2="" className="bg-item" style={{ ...baseStyle, height: hMid }} />
+      <div data-item-1="" className="bg-item" style={{ ...baseStyle, height: hOuter }} />
     </div>
   );
 }

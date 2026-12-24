@@ -493,7 +493,7 @@ function FullCinematicFooter({
       {/* Three-Zone Minimalist Editorial Grid Aligned on Two Consistent Axes */}
       <div
         ref={contentParallaxRef}
-        className="footer-inner mx-auto flex w-full max-w-[1640px] flex-1 flex-col justify-between will-change-transform"
+        className="footer-inner mx-auto flex w-full max-w-[1640px] flex-1 flex-col justify-between md:will-change-transform"
       >
         {/* Top Zone: Minimal Brand Mark */}
         <div className="footer-top-row">

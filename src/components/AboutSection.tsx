@@ -250,7 +250,14 @@ export function AboutSection() {
                 aria-hidden="true"
                 className="inline-flex items-center gap-2 text-[clamp(2.75rem,4.2vw,3.875rem)] font-bold leading-[0.94] tracking-[-0.035em] text-[var(--about-stat-value-ink)] tabular-nums"
               >
-                <span data-stat-value>{metric.value}</span>
+                <span className="inline-grid align-baseline [contain:layout_style]">
+                  <span className="invisible col-start-1 row-start-1" aria-hidden="true">
+                    {metric.value.toLocaleString('en-US')}
+                  </span>
+                  <span data-stat-value className="col-start-1 row-start-1 text-left">
+                    {metric.value}
+                  </span>
+                </span>
                 {metric.suffix ? <HeroPalettePlusIcon /> : null}
               </span>
             </dd>

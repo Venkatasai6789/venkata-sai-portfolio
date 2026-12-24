@@ -193,9 +193,12 @@ export function ExperienceAchievementsSection() {
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
 
-      // Reverse Hero->About 5-column stepped scroll wipe (desktop >= 992px, synced to --f-bg)
+      // Reverse Hero->About 5-column stepped scroll wipe (desktop >= 992px, GPU scaleY synced to --f-bg)
       mm.add('(min-width: 992px) and (prefers-reduced-motion: no-preference)', () => {
         const q = gsap.utils.selector(expBg);
+        const items = q('.bg-item');
+        gsap.set(items, { scaleY: 0, transformOrigin: '50% 100%' });
+
         const expExitTl = gsap.timeline({
           scrollTrigger: {
             trigger: sectionEl,
@@ -205,10 +208,7 @@ export function ExperienceAchievementsSection() {
           },
         });
 
-        expExitTl
-          .to(q('[data-item-1]'), { height: '28rem', duration: 1, ease: 'none' }, 0)
-          .to(q('[data-item-2]'), { height: '38rem', duration: 1, ease: 'none' }, 0)
-          .to(q('[data-item-3]'), { height: '52rem', duration: 1, ease: 'none' }, 0);
+        expExitTl.to(items, { scaleY: 1, duration: 1, ease: 'none' }, 0);
       });
     }, experienceRef);
 
@@ -243,11 +243,11 @@ export function ExperienceAchievementsSection() {
 
         {/* 5-Column Stepped Scroll Wipe bridging Light Experience into Dark Achievements */}
         <div ref={expBgRef} className="exp-bg" aria-hidden="true">
-          <div data-item-1="" className="bg-item" />
-          <div data-item-2="" className="bg-item" />
-          <div data-item-3="" className="bg-item" />
-          <div data-item-2="" className="bg-item" />
-          <div data-item-1="" className="bg-item" />
+          <div data-item-1="" className="bg-item" style={{ height: '28rem' }} />
+          <div data-item-2="" className="bg-item" style={{ height: '38rem' }} />
+          <div data-item-3="" className="bg-item" style={{ height: '52rem' }} />
+          <div data-item-2="" className="bg-item" style={{ height: '38rem' }} />
+          <div data-item-1="" className="bg-item" style={{ height: '28rem' }} />
         </div>
       </section>
 

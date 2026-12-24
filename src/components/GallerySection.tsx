@@ -22,9 +22,9 @@ const WAVE_TAIL = 3.4;
  * Minimal 6G Studio-inspired 3D Gallery containing strictly the 30 floating
  * curved project posters and the mathematically centered 2-line statement on a
  * pure #FAF1EA alabaster stage (zero grid lines, zero HUD chrome, zero hover or
- * click-to-expand interactions). Intro and Outro share identical word-by-word
- * upward revelation physics, and the trailing outro continues directly as the
- * Gallery curtain lifts to reveal the atmospheric Footer underneath.
+ * click-to-expand interactions). Intro coordinates directly with entering the
+ * viewport (top bottom -> top top) identically to how Outro coordinates with
+ * revealing the atmospheric Footer underneath (bottom bottom -> bottom top).
  */
 export function GallerySection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -91,8 +91,8 @@ export function GallerySection() {
     };
   }, [reducedMotion, webglFailed]);
 
-  // Coordinated scroll choreography across BOTH pinned travel (top top -> bottom bottom)
-  // AND the upward Footer curtain lift (bottom bottom -> bottom top) — zero dead pause
+  // Continuous 3-phase ScrollTrigger across entry (top bottom -> top top),
+  // pinned showcase (top top -> bottom bottom), and Footer lift (bottom bottom -> bottom top)
   useLayoutEffect(() => {
     if (reducedMotion || webglFailed) return;
     const sectionEl = sectionRef.current;
@@ -107,7 +107,6 @@ export function GallerySection() {
       window.matchMedia('(max-width: 767px)').matches ||
       window.matchMedia('(pointer: coarse)').matches;
 
-    const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
     const easeInOutQuad = (t: number) =>
       t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
     const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -116,28 +115,48 @@ export function GallerySection() {
     const wordBlur = 6.0;
     const phraseTravel = skipBlur ? 96 : 152;
 
-    const renderSceneChoreography = (scrollP: number, pinRatio: number) => {
-      // Normalized progress inside pinned section (0 -> 1) and during curtain lift (0 -> 1)
-      const pinP = clamp01(scrollP / Math.max(0.01, pinRatio));
-      const liftP = clamp01((scrollP - pinRatio) / Math.max(0.01, 1 - pinRatio));
+    const renderSceneChoreography = (
+      scrollP: number,
+      entryRatio: number,
+      pinEndRatio: number
+    ) => {
+      const entrySpan = Math.max(0.01, entryRatio);
+      const pinSpan = Math.max(0.01, pinEndRatio - entryRatio);
+      const liftSpan = Math.max(0.01, 1 - pinEndRatio);
 
-      // Keep posters gliding smoothly right past the moment the Footer begins to reveal
-      const wallEndScroll = Math.min(1, pinRatio + (1 - pinRatio) * 0.58);
-      const wallProgress = clamp01(scrollP / wallEndScroll);
+      // Normalized sub-progress for each physical phase:
+      //  - entryP: 0 -> 1 as #gallery rises from bottom of viewport to y = 0
+      //  - pinP:   0 -> 1 while #gallery is pinned filling the full viewport
+      //  - liftP:  0 -> 1 as #gallery lifts off the top revealing Footer below
+      const entryP = clamp01(scrollP / entrySpan);
+      const pinP = clamp01((scrollP - entryRatio) / pinSpan);
+      const liftP = clamp01((scrollP - pinEndRatio) / liftSpan);
+
+      // Continuous poster wall motion from entry right into the Footer curtain lift
+      const wallStartScroll = entryRatio * 0.12;
+      const wallEndScroll = Math.min(1, pinEndRatio + liftSpan * 0.58);
+      const wallProgress = clamp01(
+        (scrollP - wallStartScroll) / Math.max(0.01, wallEndScroll - wallStartScroll)
+      );
       helixRef.current?.setProgress(wallProgress);
 
-      // Intro settle (0 -> 0.16 of pinned travel) & curtain-synced outro fade (liftP 0.05 -> 0.52)
-      const introP = easeOutCubic(clamp01(pinP / 0.16));
+      // Symmetric poster atmosphere settle on entry & fade on Footer lift
+      const introP = easeInOutQuad(clamp01((entryP - 0.10) / 0.85));
       const stageOutroP = easeInOutQuad(clamp01((liftP - 0.04) / 0.48));
       helixRef.current?.setAtmosphere({ intro: introP, outro: stageOutroP });
 
-      // Symmetric mirror text revelation wave:
-      //  - Intro (pinP 0.02 -> 0.36): exact same 3.8-word easeInOutQuad upward wave as Outro
-      //  - Hold  (pinP 0.36 -> 0.72): razor-sharp dead center framed by orbiting posters
-      //  - Outro (pinP 0.72 -> liftP 0.36): keeps lifting & dissolving WHILE the Footer uncovers below
-      const enterProgress = clamp01((pinP - 0.02) / 0.34);
-      const exitEndScroll = Math.min(1, pinRatio + (1 - pinRatio) * 0.36);
-      const exitStartScroll = pinRatio * 0.72;
+      // Symmetric mirror text wave coordinated with BOTH entering and exiting curtains:
+      //  - Intro (entryP 0.62 -> pinP 0.24): emerges upward as #gallery finishes filling the screen
+      //  - Hold  (pinP 0.24 -> pinP 0.72): razor-sharp dead center framed by orbiting posters
+      //  - Outro (pinP 0.72 -> liftP 0.36): rises & dissolves identically as Footer uncovers below
+      const enterStartScroll = entryRatio * 0.62;
+      const enterEndScroll = entryRatio + pinSpan * 0.24;
+      const enterProgress = clamp01(
+        (scrollP - enterStartScroll) / Math.max(0.01, enterEndScroll - enterStartScroll)
+      );
+
+      const exitStartScroll = entryRatio + pinSpan * 0.72;
+      const exitEndScroll = Math.min(1, pinEndRatio + liftSpan * 0.36);
       const exitProgress = clamp01(
         (scrollP - exitStartScroll) / Math.max(0.01, exitEndScroll - exitStartScroll)
       );
@@ -146,7 +165,7 @@ export function GallerySection() {
       const exitEased = easeInOutQuad(exitProgress);
 
       wordEls.forEach((w, wi) => {
-        // Identical wave physics for BOTH Intro arrival and Outro exit
+        // Identical 3.8-word easeInOutQuad wave physics for BOTH Intro arrival and Outro exit
         const inWordT = enterProgress * (TOTAL_WORDS + WAVE_TAIL) - wi;
         const inLocalP = easeInOutQuad(clamp01(inWordT / WAVE_SPREAD));
         const inOpacity = inLocalP;
@@ -166,14 +185,14 @@ export function GallerySection() {
         }
       });
 
-      // Whole phrase drifts continuously upward with symmetrical intro/outro travel
+      // Whole phrase drifts continuously upward with mirrored intro & outro travel
       const introRiseY = (1 - enterEased) * phraseTravel;
-      const holdMid = clamp01((pinP - 0.36) / 0.36);
+      const holdMid = clamp01((pinP - 0.24) / 0.48);
       const holdDriftY = (0.5 - holdMid) * (skipBlur ? 10 : 16);
       const outroRiseY = -exitEased * phraseTravel;
       const phraseY = introRiseY + holdDriftY + outroRiseY;
 
-      // Phrase wrapper never double-fades words; visibility stays crisp while words run the wave
+      // Never double-fade individual words; wrapper hides strictly outside active range
       const phraseAlpha = enterProgress <= 0.001 || exitProgress >= 0.999 ? 0 : 1;
       phraseEl.style.transform = `translate3d(0, ${phraseY.toFixed(1)}px, 0)`;
       phraseEl.style.opacity = phraseAlpha.toFixed(3);
@@ -183,24 +202,31 @@ export function GallerySection() {
       const mm = gsap.matchMedia();
 
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        const computePinRatio = () => {
+        const computeRatios = () => {
           const totalH = Math.max(1, sectionEl.offsetHeight);
           const vh = Math.max(1, window.innerHeight);
-          return Math.max(0.2, Math.min(0.95, (totalH - vh) / totalH));
+          const fullSpan = Math.max(1, totalH + vh);
+          return {
+            entryRatio: Math.max(0.05, Math.min(0.45, vh / fullSpan)),
+            pinEndRatio: Math.max(0.55, Math.min(0.95, totalH / fullSpan)),
+          };
         };
 
-        renderSceneChoreography(0, computePinRatio());
+        const initRatios = computeRatios();
+        renderSceneChoreography(0, initRatios.entryRatio, initRatios.pinEndRatio);
 
         ScrollTrigger.create({
           trigger: sectionEl,
-          start: 'top top',
+          start: 'top bottom',
           end: 'bottom top',
           scrub: true,
           onUpdate: (self) => {
-            renderSceneChoreography(self.progress, computePinRatio());
+            const { entryRatio, pinEndRatio } = computeRatios();
+            renderSceneChoreography(self.progress, entryRatio, pinEndRatio);
           },
           onRefresh: (self) => {
-            renderSceneChoreography(self.progress, computePinRatio());
+            const { entryRatio, pinEndRatio } = computeRatios();
+            renderSceneChoreography(self.progress, entryRatio, pinEndRatio);
           },
         });
       });
