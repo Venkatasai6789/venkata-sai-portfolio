@@ -1181,7 +1181,7 @@ export const PORTFOLIO = {
       posterAccentTag: 'Web · Flutter · Motion',
       posterTone: 'alabaster',
       posterImage: {
-        src: '/assets/skills/frontend-motion.webp',
+        src: '/assets/skills/frontend-motion-v2.webp',
         alt: 'Obsidian desktop display, smartphone mockup, and frosted cubic-bezier UI tiles orbited by a crimson motion spline overlapping bold MOTION typography on warm alabaster',
         width: 960,
         height: 1200,
@@ -1208,7 +1208,7 @@ export const PORTFOLIO = {
       posterAccentTag: 'APIs · WebSockets · Nginx',
       posterTone: 'obsidian',
       posterImage: {
-        src: '/assets/skills/backend.webp',
+        src: '/assets/skills/backend-v2.webp',
         alt: 'Balanced obsidian beam supporting a crimson API gateway monolith, queue modules, and warm-titanium server blades linked by glowing red routing arcs overlapping bold BALANCING typography on obsidian',
         width: 960,
         height: 1200,
@@ -1231,7 +1231,7 @@ export const PORTFOLIO = {
       posterAccentTag: 'SQL · NoSQL · Vector DB',
       posterTone: 'alabaster',
       posterImage: {
-        src: '/assets/skills/databases-devops.webp',
+        src: '/assets/skills/databases-devops-v2.webp',
         alt: 'Stacked obsidian and warm-titanium database discs orbited by a continuous crimson ring linking vector cubes, an octahedron, diamond nodes, and a smoked-glass record card below bold VECTORS typography on warm alabaster',
         width: 960,
         height: 1200,
@@ -1254,7 +1254,7 @@ export const PORTFOLIO = {
       posterAccentTag: 'RAG · LangChain · Agents',
       posterTone: 'obsidian',
       posterImage: {
-        src: '/assets/skills/ai-ml.webp',
+        src: '/assets/skills/ai-ml-v2.webp',
         alt: 'Human hand reaching toward a matte-obsidian robotic hand across a glowing crimson diamond node surrounded by bokeh dark-glass LangChain, Embeddings, RAG, and Agentic Skills icon tiles below bold APPLIED AI typography',
         width: 960,
         height: 1200,
@@ -1276,7 +1276,7 @@ export const PORTFOLIO = {
       posterAccentTag: 'ESP · Uno · Integration',
       posterTone: 'alabaster',
       posterImage: {
-        src: '/assets/skills/security-iot.webp',
+        src: '/assets/skills/security-iot-v2.webp',
         alt: 'Matte-obsidian robotic hand holding a custom black ESP32 microcontroller board with crimson wireless telemetry arcs linked through a diamond node to a smoked-glass sensor card beside bold IoT SYSTEMS typography on warm alabaster',
         width: 960,
         height: 1200,
@@ -1299,7 +1299,7 @@ export const PORTFOLIO = {
       posterAccentTag: 'Dev · AI · Design',
       posterTone: 'obsidian',
       posterImage: {
-        src: '/assets/skills/languages.webp',
+        src: '/assets/skills/languages-v2.webp',
         alt: 'Classical warm-alabaster marble thinker behind an open obsidian laptop linked through a crimson diamond node to bokeh Git, Figma, code, and AI terminal icon tiles overlapping bold WORKFLOW typography on obsidian',
         width: 960,
         height: 1200,
