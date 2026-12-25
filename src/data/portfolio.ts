@@ -386,7 +386,7 @@ export const PORTFOLIO = {
         'Controlling the capture chain from I2S MEMS hardware all the way to layer-9 speech embeddings proved essential — reliable clinical AI begins with deterministic signal acquisition and privacy-preserving design.',
       ],
       stack: ['Python', 'PyTorch', 'HuBERT', 'FastAPI', 'React 19', 'ESP32 C++'],
-      github: 'https://github.com/Venkatasai6789/Apraxia',
+      github: 'https://github.com/Venkatasai6789/Prosoda',
       previewLayout: 'desktop',
       framelessStage: true,
       screenshots: [
