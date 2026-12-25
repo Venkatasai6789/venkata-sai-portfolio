@@ -401,8 +401,8 @@ export const PORTFOLIO = {
         {
           src: '/assets/projects/prosoda-macbook-mockup.png',
           alt: 'Prosoda clinical interface presented on a Space Black MacBook Pro studio hardware mockup',
-          width: 2496,
-          height: 1664,
+          width: 2400,
+          height: 1800,
           caption: 'Prosoda clinical workstation interface in studio hardware context',
           frameless: true,
         },
@@ -2080,8 +2080,8 @@ export const PORTFOLIO = {
         image: {
           src: '/assets/projects/prosoda-macbook-mockup.png',
           alt: 'Prosoda clinical interface presented on a Space Black MacBook Pro studio hardware mockup',
-          width: 2496,
-          height: 1664,
+          width: 2400,
+          height: 1800,
         },
         tint: ['#022d58', '#032e5b', '#5b493b', '#625141'],
       },
