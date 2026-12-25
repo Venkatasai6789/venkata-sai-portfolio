@@ -133,6 +133,7 @@ export interface FooterConfig {
 
 export type GalleryProjectId =
   | 'incident-response'
+  | 'prosoda'
   | 'sentinel-forensics'
   | 'pulse'
   | 'netfuse'
@@ -141,6 +142,7 @@ export type GalleryProjectId =
 
 export type GalleryCategory =
   | 'Incident Response AI'
+  | 'Prosoda'
   | 'Sentinel Forensics'
   | 'P.U.L.S.E.'
   | 'NetFuse'
@@ -341,8 +343,8 @@ export const PORTFOLIO = {
       ],
     },
     {
-      id: 'aprixia',
-      title: 'Aprixia',
+      id: 'prosoda',
+      title: 'Prosoda',
       category: 'Clinical ML · IoT',
       subtitle: 'Speech disorder screening & ESP32 acoustic suite',
       editorialHeadline: 'Privacy-local speech screening with ESP32 acoustics',
@@ -355,9 +357,9 @@ export const PORTFOLIO = {
       summary:
         'Privacy-local clinical screening platform fusing 88 openSMILE acoustic features and 768-dim HuBERT embeddings with a 30+ endpoint FastAPI API, React dashboard, and ESP32 I2S mic.',
       overview:
-        'Aprixia bridges calibrated hardware speech capture and transformer acoustic representation learning for Childhood Apraxia of Speech screening. An ESP32 + INMP441 I2S MEMS microphone captures 16 kHz mono PCM speech locally, feeding an 856-dimension feature pipeline (openSMILE eGeMAPSv02 + HuBERT layer-9 embeddings) exposed over 30+ FastAPI endpoints to a clinical React 19 dashboard.',
+        'Prosoda bridges calibrated hardware speech capture and transformer acoustic representation learning for Childhood Apraxia of Speech screening. An ESP32 + INMP441 I2S MEMS microphone captures 16 kHz mono PCM speech locally, feeding an 856-dimension feature pipeline (openSMILE eGeMAPSv02 + HuBERT layer-9 embeddings) exposed over 30+ FastAPI endpoints to a clinical React 19 dashboard.',
       boldOverview:
-        'Aprixia bridges calibrated ESP32 hardware voice capture and transformer acoustic representation learning to deliver Childhood Apraxia of Speech screening completely offline on clinical premises.',
+        'Prosoda bridges calibrated ESP32 hardware voice capture and transformer acoustic representation learning to deliver Childhood Apraxia of Speech screening completely offline on clinical premises.',
       challenge: [
         'Pediatric speech disorder screening relies on sensitive voice recordings that cannot safely leave clinical premises for cloud inference, while consumer microphones introduce inconsistent gain and room artifacts.',
         'Identifying Childhood Apraxia of Speech accurately required combining prosodic, articulatory, and temporal acoustic biomarkers across unseen speakers without overfitting.',
@@ -389,27 +391,43 @@ export const PORTFOLIO = {
       framelessStage: true,
       screenshots: [
         {
-          src: '/assets/projects/aprixia-dashboard.png',
-          alt: 'Aprixia clinical overview dashboard displaying assessment metrics and recent patient evaluations',
-          width: 1024,
-          height: 640,
+          src: '/assets/projects/prosoda-clinical-overview.png',
+          alt: 'Prosoda clinical overview studio poster displaying pediatric speech screening metrics and recent assessments',
+          width: 2400,
+          height: 1800,
           caption: 'Clinical overview dashboard tracking screenings and elevated CAS flags',
           frameless: true,
         },
         {
-          src: '/assets/projects/aprixia-results.png',
-          alt: 'Aprixia acoustic assessment results view with clinical radar metrics and risk breakdown',
-          width: 1024,
-          height: 640,
-          caption: 'Multimodal risk stratification & 3-domain acoustic radar breakdown',
+          src: '/assets/projects/prosoda-macbook-mockup.png',
+          alt: 'Prosoda clinical interface presented on a Space Black MacBook Pro studio hardware mockup',
+          width: 2496,
+          height: 1664,
+          caption: 'Prosoda clinical workstation interface in studio hardware context',
           frameless: true,
         },
         {
-          src: '/assets/projects/aprixia-audio.png',
-          alt: 'Aprixia audio laboratory waveform inspection and ESP32 hardware capture interface',
-          width: 1024,
-          height: 640,
-          caption: 'Audio laboratory waveform inspector and ESP32 I2S device gateway',
+          src: '/assets/projects/prosoda-acoustic-laboratory.png',
+          alt: 'Prosoda acoustic laboratory displaying synchronized waveform, 64-band Log-Mel spectrogram, and pYIN F0 pitch contour',
+          width: 2400,
+          height: 1800,
+          caption: 'Acoustic laboratory waveform, Log-Mel spectrogram, and pYIN pitch contour',
+          frameless: true,
+        },
+        {
+          src: '/assets/projects/prosoda-case-study-hero.png',
+          alt: 'Prosoda editorial case study cover featuring floating frosted clinical interface over cerulean horizon',
+          width: 2400,
+          height: 1800,
+          caption: 'Editorial case study showcase and frosted clinical interface framing',
+          frameless: true,
+        },
+        {
+          src: '/assets/projects/prosoda-modular-bento.png',
+          alt: 'Prosoda modular detail bento showcasing Assessment Volume and Pitch / Prosody radar comparison',
+          width: 2400,
+          height: 1800,
+          caption: 'Modular detail system with Assessment Volume and Pitch / Prosody radar comparison',
           frameless: true,
         },
       ],
@@ -1379,8 +1397,9 @@ export const PORTFOLIO = {
     ],
     phrase: 'Every event and build is a chance to explore, lead and ship.',
     projects: [
-      { id: 'all', label: 'All Posters', count: '30' },
+      { id: 'all', label: 'All Posters', count: '35' },
       { id: 'incident-response', label: 'Incident Response AI', count: '05' },
+      { id: 'prosoda', label: 'Prosoda', count: '05' },
       { id: 'sentinel-forensics', label: 'Sentinel Forensics', count: '05' },
       { id: 'pulse', label: 'P.U.L.S.E.', count: '05' },
       { id: 'netfuse', label: 'NetFuse', count: '05' },
@@ -2022,6 +2041,112 @@ export const PORTFOLIO = {
           height: 1086,
         },
         tint: ['#b9a18c', '#dec7b4', '#918075', '#aaa199'],
+      },
+      // Wave 6 — Prosoda Clinical & Acoustic Posters (31–35)
+      {
+        id: 'gal-prosoda-clinical-overview',
+        indexLabel: '31',
+        projectId: 'prosoda',
+        projectTitle: 'Prosoda',
+        title: 'Clinical Overview',
+        eventContext: '94.48% LOSO · Privacy-Local Screening',
+        category: 'Prosoda',
+        year: '2026',
+        caption:
+          'Prosoda clinical overview studio poster displaying pediatric speech screening metrics, active evaluations, and elevated CAS flags.',
+        detailRoute: '/projects/prosoda',
+        thumbSrc: '/assets/gallery/prosoda-clinical-overview.webp',
+        image: {
+          src: '/assets/projects/prosoda-clinical-overview.png',
+          alt: 'Prosoda clinical overview studio poster displaying pediatric speech screening metrics and recent assessments',
+          width: 2400,
+          height: 1800,
+        },
+        tint: ['#0e3469', '#0f3d7a', '#a5d5f8', '#e9f2fc'],
+      },
+      {
+        id: 'gal-prosoda-macbook-mockup',
+        indexLabel: '32',
+        projectId: 'prosoda',
+        projectTitle: 'Prosoda',
+        title: 'Studio Hardware Mockup',
+        eventContext: 'React 19 · FastAPI · ESP32 I2S',
+        category: 'Prosoda',
+        year: '2026',
+        caption:
+          'Prosoda clinical workstation interface seated pixel-for-pixel inside a Space Black MacBook Pro studio frame.',
+        detailRoute: '/projects/prosoda',
+        thumbSrc: '/assets/gallery/prosoda-macbook-mockup.webp',
+        image: {
+          src: '/assets/projects/prosoda-macbook-mockup.png',
+          alt: 'Prosoda clinical interface presented on a Space Black MacBook Pro studio hardware mockup',
+          width: 2496,
+          height: 1664,
+        },
+        tint: ['#022d58', '#032e5b', '#5b493b', '#625141'],
+      },
+      {
+        id: 'gal-prosoda-acoustic-laboratory',
+        indexLabel: '33',
+        projectId: 'prosoda',
+        projectTitle: 'Prosoda',
+        title: 'Acoustic Laboratory',
+        eventContext: '856-Dim openSMILE + HuBERT',
+        category: 'Prosoda',
+        year: '2026',
+        caption:
+          'Synchronized Waveform, 64-band Log-Mel Spectrogram, and pYIN F0 pitch contour analysis inside the Prosoda Acoustic Laboratory.',
+        detailRoute: '/projects/prosoda',
+        thumbSrc: '/assets/gallery/prosoda-acoustic-laboratory.webp',
+        image: {
+          src: '/assets/projects/prosoda-acoustic-laboratory.png',
+          alt: 'Prosoda acoustic laboratory displaying synchronized waveform, 64-band Log-Mel spectrogram, and pYIN F0 pitch contour',
+          width: 2400,
+          height: 1800,
+        },
+        tint: ['#0f3c79', '#0e3468', '#e9f2fc', '#a3d5f8'],
+      },
+      {
+        id: 'gal-prosoda-case-study-hero',
+        indexLabel: '34',
+        projectId: 'prosoda',
+        projectTitle: 'Prosoda',
+        title: 'Editorial Horizon',
+        eventContext: 'Clinical Atmosphere · Air-Gapped ML',
+        category: 'Prosoda',
+        year: '2026',
+        caption:
+          'Flagship Prosoda editorial cover pairing luminous cerulean morning air with the floating frosted clinical interface.',
+        detailRoute: '/projects/prosoda',
+        thumbSrc: '/assets/gallery/prosoda-case-study-hero.webp',
+        image: {
+          src: '/assets/projects/prosoda-case-study-hero.png',
+          alt: 'Prosoda editorial case study cover featuring floating frosted clinical interface over cerulean horizon',
+          width: 2400,
+          height: 1800,
+        },
+        tint: ['#215d8e', '#044f8a', '#332f21', '#302e17'],
+      },
+      {
+        id: 'gal-prosoda-modular-bento',
+        indexLabel: '35',
+        projectId: 'prosoda',
+        projectTitle: 'Prosoda',
+        title: 'Modular Detail Bento',
+        eventContext: 'Assessment Volume · Prosody Radar',
+        category: 'Prosoda',
+        year: '2026',
+        caption:
+          'Sky-ice triptych isolating Assessment Volume and Pitch / Prosody radar comparison modules alongside the offset dashboard frame.',
+        detailRoute: '/projects/prosoda',
+        thumbSrc: '/assets/gallery/prosoda-modular-bento.webp',
+        image: {
+          src: '/assets/projects/prosoda-modular-bento.png',
+          alt: 'Prosoda modular detail bento showcasing Assessment Volume and Pitch / Prosody radar comparison',
+          width: 2400,
+          height: 1800,
+        },
+        tint: ['#93cffb', '#c6e4fc', '#f4f8ff', '#c7e3fd'],
       },
     ],
   } satisfies GalleryConfig,
