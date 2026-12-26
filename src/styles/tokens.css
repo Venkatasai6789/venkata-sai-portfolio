@@ -1,6 +1,6 @@
 /* ==========================================================================
    Three-Layer Design Token Architecture — LOCKED PORTFOLIO PALETTE
-   Obsidian (#0A0808 / #0D0B0B / #161110) + Ember (#E04412 / #F67624) + White
+   Obsidian (#0A0808 / #0D0B0B / #161110) + Hero Red (#B71102 / #E41802) + White
    Do not override with external reference palettes (e.g., Oxnod Ivory/Green).
    Primitive -> Semantic -> Component
    Grounded in pixel measurements of the hero reference & UI/UX Pro Max
@@ -13,10 +13,10 @@
   --prim-obsidian-850: #161110;
   --prim-obsidian-800: #211917;
 
-  --prim-ember-800: #4c0f06;
-  --prim-ember-600: #b82909;
-  --prim-ember-500: #e04412;
-  --prim-ember-400: #f67624;
+  --prim-ember-800: #2a0a07;
+  --prim-ember-600: #6a0c03;
+  --prim-ember-500: #b71102;
+  --prim-ember-400: #e41802;
 
   /* Pixel-Extracted Hero Background Palette (Cinematic_Red-Orange_Glow_Gradient.png, 589,824 px) */
   --prim-hero-void: #0a0402;
@@ -24,7 +24,7 @@
   --prim-hero-maroon: #6a0c03;
   --prim-hero-crimson: #b71102;
   --prim-hero-scarlet: #e41802;
-  --prim-hero-vermilion: #ec4107;
+  --prim-hero-vermilion: #b71102;
   --prim-hero-cream: #ffe0c6;
 
   --prim-white-100: #ffffff;
@@ -147,11 +147,11 @@
   --project-ink-body: var(--f-fg2);
   --project-metric-label-ink: var(--f-fg3);
   --project-metric-value-ink: var(--f-fg);
-  --project-tag-bg: var(--f-chip-bg);
-  --project-tag-ink: var(--f-chip-ink);
+  --project-tag-bg: rgba(183, 17, 2, 0.08);
+  --project-tag-ink: rgba(106, 12, 3, 0.88);
   --project-card-radius: 16px;
   --project-card-media-radius: 0px;
-  --project-tag-radius: 4px;
+  --project-tag-radius: var(--radius-md);
   --project-card-shadow: none;
   --project-card-shadow-hover: none;
   --project-card-sticky-top: 88px;
@@ -208,7 +208,7 @@
   --skills-frame-border: rgba(255, 224, 198, 0.16);
   --skills-chip-bg: rgba(10, 8, 8, 0.56);
   --skills-chip-border: rgba(255, 224, 198, 0.14);
-  --skills-chip-hover-border: rgba(246, 118, 36, 0.54);
+  --skills-chip-hover-border: rgba(228, 24, 2, 0.54);
   --skills-liquid-from: var(--prim-hero-scarlet);
 
   /* Gallery 3D Helix Stage & Curtain-Reveal Footer Tokens (Light #FAF1EA Alabaster) */

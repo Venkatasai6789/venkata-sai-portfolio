@@ -496,8 +496,8 @@ function buildThroughFrag(): string {
   const black = cs.getPropertyValue('--prim-obsidian-950').trim() || '#0a0808';
   const deep = cs.getPropertyValue('--prim-hero-crimson').trim() || '#b71102';
   const red = cs.getPropertyValue('--prim-hero-scarlet').trim() || '#e41802';
-  const hot = cs.getPropertyValue('--prim-ember-400').trim() || '#f67624';
-  const pale = cs.getPropertyValue('--prim-hero-cream').trim() || '#ffe0c6';
+  const hot = cs.getPropertyValue('--prim-hero-scarlet').trim() || '#e41802';
+  const pale = '#fff2f0';
 
   const ramp = `vec3 ramp(float h){
   vec3 c = mix(${vec3Glsl(black)}, ${vec3Glsl(deep)}, smoothstep(0., .4, h));

@@ -1,4 +1,4 @@
-import { PORTFOLIO } from '../data/portfolio';
+import { PORTFOLIO, type ProjectSummary } from '../data/portfolio';
 
 export interface AssetPreloadProgress {
   loaded: number;
@@ -89,7 +89,8 @@ export function getHomePageAssetUrls(): string[] {
   ordered.add('/assets/about-face-badge.png');
 
   // 3. Selected Projects visible card previews (primary + mobile triptych)
-  for (const project of PORTFOLIO.featuredProjects) {
+  const projects: readonly ProjectSummary[] = PORTFOLIO.featuredProjects;
+  for (const project of projects) {
     if (project.previewLayout === 'mobile-trio') {
       for (const shot of project.screenshots.slice(0, 3)) {
         ordered.add(shot.src);

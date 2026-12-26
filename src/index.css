@@ -6,8 +6,8 @@
   --color-obsidian-950: #0a0808;
   --color-obsidian-900: #0d0b0b;
   --color-obsidian-850: #161110;
-  --color-ember-500: #e04412;
-  --color-ember-400: #f67624;
+  --color-ember-500: #b71102;
+  --color-ember-400: #e41802;
 }
 
 /* ==========================================================================
@@ -23,7 +23,7 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    -webkit-tap-highlight-color: rgba(224, 68, 18, 0.2);
+    -webkit-tap-highlight-color: rgba(183, 17, 2, 0.22);
   }
 
   @media (pointer: fine) {
@@ -56,7 +56,7 @@
     background-color: var(--surface-page);
     color: var(--ink-primary);
     overflow-x: clip;
-    caret-color: var(--prim-ember-400);
+    caret-color: var(--prim-hero-scarlet);
   }
 
   /* Melon Fixed OKLab Backdrop (.f-page) & Route Stage */
@@ -121,11 +121,11 @@
   }
 
   ::selection {
-    background-color: var(--prim-ember-500);
+    background-color: var(--prim-hero-crimson);
     color: var(--prim-white-100);
   }
 
-  /* Subtle dark-ember scrollbar */
+  /* Subtle dark-crimson scrollbar */
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
@@ -141,7 +141,7 @@
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(246, 118, 36, 0.55);
+    background: rgba(183, 17, 2, 0.65);
   }
 
   :focus-visible {
@@ -962,17 +962,13 @@ main:not(:has(.hero-viewport)):not(.funnel-main) {
 .wkc-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 1rem;
   font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
   color: var(--f-fg3);
-}
-
-.wkc-idx {
-  color: var(--prim-hero-crimson);
 }
 
 .wkc-title {
@@ -1014,11 +1010,11 @@ main:not(:has(.hero-viewport)):not(.funnel-main) {
 .wkc-tags li {
   padding: 0.4375rem 0.75rem;
   border-radius: var(--project-tag-radius);
-  background-color: var(--f-chip-bg);
+  background-color: var(--project-tag-bg);
   font-size: 0.78125rem;
   font-weight: 500;
   line-height: 1;
-  color: var(--f-chip-ink);
+  color: var(--project-tag-ink);
 }
 
 .wkc-bot {
@@ -1369,10 +1365,6 @@ main:not(:has(.hero-viewport)):not(.funnel-main) {
   .cs-stage:hover .cs-hover-zoom {
     transform: scale(1.018);
   }
-}
-
-[data-cs-explore] .wkc-idx {
-  color: var(--prim-hero-scarlet);
 }
 
 /* ==========================================================================

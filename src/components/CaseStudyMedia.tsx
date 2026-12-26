@@ -294,7 +294,7 @@ export function AnimatedProseGroup({
                 <li key={bullet} data-cs-bullet>
                   <span
                     aria-hidden="true"
-                    className="mt-[0.68rem] h-1.5 w-1.5 shrink-0 rounded-[1px] bg-[var(--prim-hero-vermilion)]"
+                    className="mt-[0.68rem] h-1.5 w-1.5 shrink-0 rounded-[1px] bg-[var(--prim-hero-crimson)]"
                   />
                   <span>{bullet}</span>
                 </li>
@@ -450,7 +450,7 @@ interface CaseStudyMobileTrioHeroProps {
 }
 
 /**
- * Flush 3-column mobile showcase used on portrait-trio projects (MARGAURA) so all
+ * Flush 3-column mobile showcase used on portrait-trio projects so all
  * three portrait screens align edge-to-edge inside a clean landscape stage without outer frames.
  */
 export function CaseStudyMobileTrioHero({ shots, eager = true }: CaseStudyMobileTrioHeroProps) {

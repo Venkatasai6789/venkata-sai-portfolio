@@ -10,7 +10,7 @@ gsap.registerPlugin(ScrollTrigger);
 /**
  * Project visual stage inside Selected Projects & Explore grids:
  * - desktop/hero captures fill the 4:3 preview pane flush edge-to-edge
- * - mobile-trio (MARGAURA) renders a flush 3-column vertical triptych matching 9:20 ratio inside 4:3
+ * - mobile-trio renders a flush 3-column vertical triptych matching 9:20 ratio inside 4:3
  */
 export function ProjectPreviewStage({
   project,
@@ -130,7 +130,6 @@ export function ProjectDeck({ projects, className = 'mt-8 md:mt-10' }: ProjectDe
   return (
     <div ref={deckRef} className={`wks ${className}`.trim()}>
       {projects.map((project, index) => {
-        const indexLabel = String(index + 1).padStart(2, '0');
         const visibleTags = project.stack.slice(0, 4);
 
         return (
@@ -155,7 +154,6 @@ export function ProjectDeck({ projects, className = 'mt-8 md:mt-10' }: ProjectDe
               {/* Left Borderless Editorial Column */}
               <div className="wkc-tx">
                 <div className="wkc-top">
-                  <span className="wkc-idx tabular-nums">{indexLabel}</span>
                   <span>{project.category}</span>
                 </div>
 

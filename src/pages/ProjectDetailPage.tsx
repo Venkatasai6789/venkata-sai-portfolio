@@ -16,7 +16,7 @@ import { ProjectCursorBubble } from '../components/ProjectCursorBubble';
 import { ProjectDeck } from '../components/ProjectDeck';
 import { SteppedScrollWipe } from '../components/SteppedScrollWipe';
 import { ThemeBackdrop } from '../components/ThemeBackdrop';
-import { PORTFOLIO } from '../data/portfolio';
+import { PORTFOLIO, type ProjectSummary } from '../data/portfolio';
 import { scrollWindowToTopInstant } from '../lib/scroll';
 import { useTopbarScroll } from '../lib/use-topbar-scroll';
 
@@ -172,7 +172,7 @@ export function ProjectDetailPage() {
   const darkDimRef = useRef<HTMLDivElement>(null);
   const lightStageRef = useRef<HTMLDivElement>(null);
   const exploreRef = useRef<HTMLElement>(null);
-  const projects = PORTFOLIO.featuredProjects;
+  const projects: readonly ProjectSummary[] = PORTFOLIO.featuredProjects;
   const currentIndex = projects.findIndex((item) => item.id === id);
   const project = currentIndex >= 0 ? projects[currentIndex] : undefined;
 

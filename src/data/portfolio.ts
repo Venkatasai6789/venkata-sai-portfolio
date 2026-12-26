@@ -134,7 +134,6 @@ export interface FooterConfig {
 export type GalleryProjectId =
   | 'ward'
   | 'prosoda'
-  | 'sentinel-forensics'
   | 'pulse'
   | 'netfuse'
   | 'kicks'
@@ -143,7 +142,6 @@ export type GalleryProjectId =
 export type GalleryCategory =
   | 'Ward'
   | 'Prosoda'
-  | 'Sentinel Forensics'
   | 'P.U.L.S.E.'
   | 'NetFuse'
   | 'KICKS'
@@ -436,267 +434,6 @@ export const PORTFOLIO = {
       verificationNotes: [
         '98.38% LOSO balanced accuracy and 0.9988 clip ROC-AUC across 2,429 UltraSuite clips (72 children), with <1e-10 ML parity.',
         '86 backend unit/integration/contract tests, 18 ML parity tests, and 10 Playwright E2E scenarios.',
-      ],
-    },
-    {
-      id: 'sentinel-forensics',
-      title: 'Sentinel Forensics',
-      category: 'Android Security · Edge AI',
-      subtitle: 'On-device mobile forensics, deepfake pipeline & endpoint security suite',
-      editorialHeadline: 'On-device mobile forensics and deepfake detection',
-      role: 'Android Security & Edge-AI Developer',
-      verificationStat: '16 modules · 12 TFLite',
-      year: '2026',
-      metricValue: '16',
-      metricLabel: 'Kotlin modules · 12 TFLite models',
-      highlight: '16 Kotlin modules · 12 on-device TFLite models',
-      summary:
-        'Native 16-module Clean MVVM Android security suite in Kotlin and Jetpack Compose running multi-domain deepfake video/audio analysis, ELA photo forensics, 14,850-signature malware scanning, and offline phishing link sandboxing.',
-      overview:
-        'Sentinel Forensics (com.deepfakeshield) is a 16-module Clean MVVM Android digital forensics and endpoint protection suite built with Jetpack Compose Material 3, Dagger Hilt, Room, CameraX, MediaCodec, ML Kit, and bundled TensorFlow Lite models targeting API 26–34. Running core inspection completely on-device with zero forced cloud uploads, it unifies multi-domain deepfake video analysis (dense 8-frame bursts, 3×3 SRM residuals, 8×8 2D DCT, YCbCr perimeter checks, CHROM rPPG pulse coherence, 16 kHz AV sync, and C2PA provenance scanning), Error Level Analysis + EXIF photo auditing, offline 14,850-signature YARA/APK malware scanning, sandboxed Punycode/OpenPhish link inspection, Call Shield screening, and an Android Keystore password entropy vault.',
-      boldOverview:
-        'Sentinel Forensics packs 16 Clean MVVM Kotlin modules and bundled TensorFlow Lite models into an offline Android suite for deepfake video analysis, photo ELA, phishing link sandboxing, and endpoint malware defense.',
-      challenge: [
-        'Mobile users encounter multi-vector threats — AI face-swapped videos, voice cloning, synthetic images, homoglyph phishing links, and sideloaded APKs — yet cloud scanners expose private media and fail offline.',
-        'Executing two-stage MediaMetadataRetriever frame bursts, frequency/noise residual transforms, and neural inference across API 26–34 devices without server round-trips required tight modular isolation and memory discipline.',
-      ],
-      approach: [
-        'Architected a 16-module Clean MVVM Kotlin and Jetpack Compose application (com.deepfakeshield) wired with Dagger Hilt, Room encryption, Android Keystore hardware crypto, and embedded Tor onion routing across 35+ navigation routes.',
-        'Paired deterministic spatial, spectral, and temporal signals (3×3 SRM residuals, 8×8 2D DCT rolloff, rPPG pulse coherence, ELA, EXIF metadata, and Punycode/OpenPhish link heuristics) with bundled TensorFlow Lite interpreters and a 14,850-signature local antivirus engine.',
-      ],
-      deliverablesSummary:
-        'Modular Android endpoint protection and forensic analysis pipeline built for zero-cloud execution:',
-      deliverables: [
-        '16-module Clean MVVM Kotlin & Material 3 Compose app',
-        'Two-stage deepfake video, rPPG & 16 kHz AV-sync pipeline',
-        'Photo ELA & AI-generated EXIF metadata auditor',
-        'Sandboxed phishing link scanner (Punycode & OpenPhish)',
-        '14,850-signature offline YARA / APK antivirus engine',
-        'Real-time Call Shield & Keystore entropy password vault',
-      ],
-      outcome: [
-        'Shipped with a universal prebuilt APK (assets/Sentinel-Forensics.apk) bundling 12 documented TensorFlow Lite models across 4 ABIs alongside zero forced cloud media uploads and HIBP k-Anonymity (5-char SHA-1) breach auditing.',
-        'Verified across 21 unit test suites (113 test cases) including VideoForensicsPipelineTest, ImageForensicsEngineTest, MessageShieldAnalyzerTest, PasswordVaultViewModelTest, and SafeBrowserAndPhotoViewModelTest.',
-      ],
-      finalThoughts: [
-        'Pairing deterministic spatial, spectral, and physiological transforms like SRM, 2D DCT, and rPPG with quantized edge models keeps mobile forensics transparent, responsive, and private offline.',
-      ],
-      stack: ['Kotlin', 'Jetpack Compose', 'TensorFlow Lite', 'Hilt', 'Room'],
-      github: 'https://github.com/Venkatasai6789/Sentinel-Forensics',
-      previewLayout: 'desktop',
-      framelessStage: true,
-      screenshots: [
-        {
-          src: '/assets/projects/sentinel-hero.png',
-          alt: 'Sentinel Forensics Android security suite home dashboard displaying 100 protection score and six local quick-scan forensic modules',
-          width: 1448,
-          height: 1086,
-          caption: 'On-device security dashboard uniting 100% posture monitoring with 6 offline forensic scan domains',
-          frameless: true,
-        },
-        {
-          src: '/assets/projects/sentinel-suite-guards.png',
-          alt: 'Sentinel Forensics showcase featuring manipulated-media detection onboarding, real-time Call Shield scam screening, and 131.1-bit Password Vault strength auditor',
-          width: 1448,
-          height: 1086,
-          caption: 'Manipulated-media detection onboarding paired with real-time Call Shield and 131.1-bit entropy Password Vault',
-          frameless: true,
-        },
-        {
-          src: '/assets/projects/sentinel-antivirus-photo.png',
-          alt: 'Sentinel Forensics dual Android showcase pairing 14,850-signature Device Antivirus subsystem status with 92 percent confidence AI-Generated Photo Forensics EXIF analysis',
-          width: 1448,
-          height: 1086,
-          caption: '14,850-signature offline device antivirus scanner alongside AI-generated EXIF and photo authenticity forensics',
-          frameless: true,
-        },
-        {
-          src: '/assets/projects/sentinel-deepfake-pipeline.png',
-          alt: 'Deepfake Forensics showcase displaying multi-domain neural video authenticity analysis flagging facial inconsistencies, unnatural motion, and audio-visual mismatch',
-          width: 1448,
-          height: 1086,
-          caption: 'Multi-domain neural deepfake pipeline flagging facial inconsistencies, unnatural motion, and 16 kHz AV-sync mismatch',
-          frameless: true,
-        },
-        {
-          src: '/assets/projects/sentinel-phishing-dashboard.png',
-          alt: 'Sentinel Forensics Phishing Link Scan bento dashboard highlighting 16 modules, Punycode homoglyph detection, host obfuscation, and OpenPhish matching at 90 out of 100 risk',
-          width: 1448,
-          height: 1086,
-          caption: 'Sandboxed phishing link scanner inspecting Punycode homographs, IP obfuscation, and OpenPhish signatures',
-          frameless: true,
-        },
-      ],
-      architectureHighlights: [
-        '16-module Clean MVVM Android architecture targeting API 26–34 with Dagger Hilt DI, Android Keystore encryption, and Room storage.',
-        'Multi-domain deepfake and image forensics combining 3×3 SRM noise residuals, 8×8 2D DCT spectral verification, YCbCr perimeter checks, CHROM rPPG pulse, and ELA.',
-        'Bundled TensorFlow Lite interpreters paired with a 14,850-signature YARA/APK antivirus scanner, Call Shield, and Punycode/OpenPhish link sandboxing.',
-      ],
-      verificationNotes: [
-        '113 unit test cases across 21 suites covering VideoForensicsPipeline, ImageForensicsEngine, MessageShieldAnalyzer, SafeBrowser, and PasswordVault.',
-        'Universal APK built with 4 native ABIs and zero forced cloud media uploads.',
-      ],
-    },
-    {
-      id: 'klyro',
-      title: 'Klyro',
-      category: 'Desktop Systems · Security',
-      subtitle: 'Tamper-resistant Windows examination kiosk browser',
-      editorialHeadline: 'Tamper-resistant Windows kiosk exam browser',
-      role: 'Desktop Systems & Security Developer',
-      verificationStat: '285 automated tests',
-      year: '2026',
-      metricValue: '285',
-      metricLabel: 'passing automated tests',
-      highlight: '4 modular projects · 285 passing automated tests',
-      summary:
-        'Windows kiosk assessment browser built in C#/.NET 8, WinUI 3, and WebView2 featuring Dual-WebView isolation, OS-level security controls, 4-probe network monitoring, and remote-access detection.',
-      overview:
-        'Engineered to prevent code loss and proctoring evasion during high-stakes university coding exams, Klyro pairs a native WinUI 3 shell with a Dual-WebView Zero State-Loss architecture. If campus Wi-Fi drops or captive portals expire, student code remains isolated and preserved while a secondary WebView handles re-authentication and invigilator PIN authorization.',
-      boldOverview:
-        'Engineered for high-stakes university coding assessments, Klyro pairs a native WinUI 3 desktop shell with a Dual-WebView Zero State-Loss architecture that protects in-progress exam work across network drops.',
-      challenge: [
-        'Campus Wi-Fi dropouts and expiring captive portals routinely lock students out of single-window exam browsers, wiping unsaved code or forcing disruptive kiosk exits.',
-        'Simultaneously, proctored university assessments demand strict OS-level lockdown, multi-layer remote-access/screen-capture detection, and reliable offline invigilator override controls.',
-      ],
-      approach: [
-        'Built a 4-project modular C#/.NET 8 solution uniting WinUI 3 with Dual-WebView2 isolation so the primary coding workspace stays preserved in memory while a secondary WebView handles re-authentication.',
-        'Implemented a deterministic 4-probe network health engine, 3-layer remote-access and screen-capture telemetry guards, and an offline invigilator PIN authorization modal.',
-      ],
-      deliverablesSummary:
-        'Standalone Windows x64 assessment browser delivering resilient state preservation and OS security enforcement:',
-      deliverables: [
-        '4-project modular C# / .NET 8 desktop solution',
-        'Dual-WebView2 Zero State-Loss exam isolation',
-        '4-probe deterministic network connectivity engine',
-        '3-layer remote-access & screen-capture guards',
-        'Offline invigilator PIN authorization overlay',
-        'Standalone Windows x64 installer (v1.2.0)',
-      ],
-      outcome: [
-        'Passed 285 automated tests validating OS security guards, deterministic network probes, and Zero State-Loss recovery.',
-        'Packaged and published as a standalone Windows x64 production installer under GitHub Releases v1.2.0.',
-      ],
-      finalThoughts: [
-        'Exam security breaks down when reliability fails first — isolating authentication recovery from the active workspace turned real-world campus Wi-Fi failures into recoverable states without weakening proctoring guarantees.',
-      ],
-      stack: ['C#', '.NET 8', 'WinUI 3', 'WebView2'],
-      github: 'https://github.com/Venkatasai6789/Klyro',
-      previewLayout: 'desktop',
-      framelessStage: true,
-      screenshots: [
-        {
-          src: '/assets/projects/klyro-welcome.png',
-          alt: 'Klyro startup diagnostic and welcome experience screen',
-          width: 1514,
-          height: 1013,
-          caption: 'Pre-exam posture verification & diagnostic welcome interface',
-          frameless: true,
-        },
-        {
-          src: '/assets/projects/klyro-invigilator.png',
-          alt: 'Klyro offline invigilator PIN authorization modal over WinUI 3 dark desktop shell',
-          width: 1514,
-          height: 1013,
-          caption: 'Offline exam hall invigilator PIN authorization overlay',
-          frameless: true,
-        },
-        {
-          src: '/assets/projects/klyro-test.png',
-          alt: 'Klyro isolated WebView2 secure coding assessment workspace',
-          width: 1536,
-          height: 1024,
-          caption: 'Dual-WebView isolated assessment surface with OS kiosk enforcement',
-          frameless: true,
-        },
-      ],
-      architectureHighlights: [
-        'Dual-WebView state isolation preventing loss of in-progress exam submissions during network re-authentication.',
-        'Deterministic 4-probe network health engine paired with 3-layer remote-access and screen-capture detection.',
-        'Clean 4-project .NET 8 solution packaged as a standalone Windows x64 installer (v1.2.0).',
-      ],
-      verificationNotes: [
-        '285 passing automated tests covering OS security guards, network probes, and state recovery.',
-        'Production Windows x64 installer published under GitHub Releases v1.2.0.',
-      ],
-    },
-    {
-      id: 'margaura',
-      title: 'MARGAURA',
-      category: 'Mobile · Civic Safety',
-      subtitle: 'Civic road safety & semantic haptic navigation app',
-      editorialHeadline: 'Civic road safety and semantic haptic navigation',
-      role: 'Mobile & Backend Developer',
-      verificationStat: '1st Place · Future 6.0',
-      year: '2026',
-      metricValue: '1st',
-      metricLabel: 'Future 6.0 (CII Yi YUVA Finale)',
-      highlight: '1st Place Future 6.0 · StartupTN Certificate',
-      summary:
-        'Cross-platform Flutter application backed by Node.js, Express, and PostgreSQL delivering color-coded route safety corridors, live hazard alerts, and eyes-free semantic haptic guidance.',
-      overview:
-        'MARGAURA transforms raw civic road hazard reports into actionable multi-modal navigation safety for walking, cycling, and driving. Built with Flutter, Node.js/Express, PostgreSQL, Google Maps, and Twilio Verify v2, it pairs risk-scored route corridors with a semantic haptic vibration engine and multilingual Indic support — earning 1st Place at Future 6.0 (CII Yi YUVA Finale).',
-      boldOverview:
-        'MARGAURA transforms crowdsourced road-hazard intelligence into multi-modal route safety corridors and eyes-free semantic haptic cues across walking, cycling, and driving modes.',
-      challenge: [
-        'Conventional navigation optimizes purely for travel speed, overlooking poorly lit stretches, faded crossings, and pothole clusters that put pedestrians and two-wheeler riders at risk.',
-        'Delivering live hazard warnings safely meant designing eyes-free feedback that conveys urgency without pulling commuter attention toward the screen in traffic.',
-      ],
-      approach: [
-        'Developed a cross-platform Flutter application connected to a Node.js, Express, and PostgreSQL spatial backend with Twilio Verify v2 OTP authentication and Google Maps corridor scoring.',
-        'Built a semantic haptic diagnostics lab and vibration engine mapping distinct tactile cues to potholes, faded crossings, and high-risk road segments alongside multilingual Indic onboarding.',
-      ],
-      deliverablesSummary:
-        'Full-stack civic navigation platform uniting spatial hazard modeling with tactile mobile guidance:',
-      deliverables: [
-        'Cross-platform Flutter client with Indic localization',
-        'Mode-aware walking, cycling & driving risk scoring',
-        'Eyes-free semantic haptic diagnostics & cues',
-        'Node.js, Express & PostgreSQL spatial hazard API',
-        'Intercity hazard corridor incident clustering',
-        'Twilio Verify v2 OTP identity authentication',
-      ],
-      outcome: [
-        'Awarded 1st Place at Future 6.0 (CII Yi YUVA Finale) along with official StartupTN Certificate recognition.',
-        'Demonstrated end-to-end color-coded route corridors, intercity risk clustering, and real-time semantic haptic alerts across mobile builds.',
-      ],
-      finalThoughts: [
-        'Designing safety navigation around human attention — moving urgent warnings from visual popups into unmistakable haptic patterns — makes hazard awareness practical when eyes need to stay on the road.',
-      ],
-      stack: ['Flutter', 'Dart', 'Node.js', 'Express', 'PostgreSQL'],
-      github: 'https://github.com/Venkatasai6789/Margaura',
-      previewLayout: 'mobile-trio',
-      screenshots: [
-        {
-          src: '/assets/projects/margaura-nav.png',
-          alt: 'MARGAURA live route safety navigation showing color-coded hazard corridors and risk summary',
-          width: 1080,
-          height: 2400,
-          caption: 'Live multi-modal route safety scoring & pothole/crossing risk alerts',
-        },
-        {
-          src: '/assets/projects/margaura-hazard.png',
-          alt: 'MARGAURA intercity hazard corridor mapping across multiple road risk points',
-          width: 1080,
-          height: 2400,
-          caption: 'Intercity hazard corridor visualization and active incident clustering',
-        },
-        {
-          src: '/assets/projects/margaura-haptic.png',
-          alt: 'MARGAURA semantic haptic diagnostics lab testing eyes-free vibration cues',
-          width: 1080,
-          height: 2400,
-          caption: 'Semantic haptic diagnostics lab for eyes-free hazard cues',
-        },
-      ],
-      architectureHighlights: [
-        'Dynamic road-corridor safety scoring differentiating walking, cycling, and driving risk profiles.',
-        'Eyes-free semantic haptic vibration engine signaling potholes, faded crossings, and high-risk stretches.',
-        'Node.js + Express + PostgreSQL spatial hazard backend with Twilio Verify v2 OTP authentication.',
-      ],
-      verificationNotes: [
-        '1st Place Winner at Future 6.0 (CII Yi YUVA Finale) with StartupTN recognition.',
-        'Verified cross-platform Flutter client with multilingual Indic onboarding.',
       ],
     },
     {
@@ -1394,17 +1131,16 @@ export const PORTFOLIO = {
     ],
     phrase: 'Every event and build is a chance to explore, lead and ship.',
     projects: [
-      { id: 'all', label: 'All Posters', count: '35' },
+      { id: 'all', label: 'All Posters', count: '30' },
       { id: 'ward', label: 'Ward', count: '05' },
       { id: 'prosoda', label: 'Prosoda', count: '05' },
-      { id: 'sentinel-forensics', label: 'Sentinel Forensics', count: '05' },
       { id: 'pulse', label: 'P.U.L.S.E.', count: '05' },
       { id: 'netfuse', label: 'NetFuse', count: '05' },
       { id: 'kicks', label: 'KICKS', count: '05' },
       { id: 'kalasalingam-radio', label: 'Kalasalingam Radio', count: '05' },
     ],
     items: [
-      // Wave 1 — Hero Posters (01–06)
+      // Wave 1 — Hero Posters (01–05)
       {
         id: 'gal-ward-bento',
         indexLabel: '01',
@@ -1427,29 +1163,8 @@ export const PORTFOLIO = {
         tint: ['#ffffff', '#ffffff', '#ffffff', '#ffffff'],
       },
       {
-        id: 'gal-sentinel-hero',
-        indexLabel: '02',
-        projectId: 'sentinel-forensics',
-        projectTitle: 'Sentinel Forensics',
-        title: 'Security Suite Hub',
-        eventContext: '16 Kotlin Modules · Offline TFLite',
-        category: 'Sentinel Forensics',
-        year: '2026',
-        caption:
-          'On-device Android security dashboard uniting 100% posture monitoring with six offline forensic scan domains and zero forced cloud uploads.',
-        detailRoute: '/projects/sentinel-forensics',
-        thumbSrc: '/assets/gallery/sentinel-hero.webp',
-        image: {
-          src: '/assets/projects/sentinel-hero.png',
-          alt: 'Sentinel Forensics Android security suite home dashboard displaying 100 protection score and six local quick-scan forensic modules',
-          width: 1448,
-          height: 1086,
-        },
-        tint: ['#dce2f2', '#dde3f2', '#dee3f3', '#dbe2f2'],
-      },
-      {
         id: 'gal-pulse-hero',
-        indexLabel: '03',
+        indexLabel: '02',
         projectId: 'pulse',
         projectTitle: 'P.U.L.S.E.',
         title: 'Habitat Intelligence',
@@ -1470,7 +1185,7 @@ export const PORTFOLIO = {
       },
       {
         id: 'gal-netfuse-hero',
-        indexLabel: '04',
+        indexLabel: '03',
         projectId: 'netfuse',
         projectTitle: 'NetFuse',
         title: 'Bonded Speed Gauge',
@@ -1491,7 +1206,7 @@ export const PORTFOLIO = {
       },
       {
         id: 'gal-kicks-hero',
-        indexLabel: '05',
+        indexLabel: '04',
         projectId: 'kicks',
         projectTitle: 'KICKS',
         title: '1st Place Showcase',
@@ -1512,7 +1227,7 @@ export const PORTFOLIO = {
       },
       {
         id: 'gal-radio-hero',
-        indexLabel: '06',
+        indexLabel: '05',
         projectId: 'kalasalingam-radio',
         projectTitle: 'Kalasalingam Radio',
         title: '88.4 MHz Identity',
@@ -1531,10 +1246,10 @@ export const PORTFOLIO = {
         },
         tint: ['#d28d53', '#cfa481', '#477091', '#316693'],
       },
-      // Wave 2 — Core Experience Posters (07–12)
+      // Wave 2 — Core Experience Posters (06–10)
       {
         id: 'gal-ward-isometric',
-        indexLabel: '07',
+        indexLabel: '06',
         projectId: 'ward',
         projectTitle: 'Ward',
         title: 'Agentic Flow & Chaos',
@@ -1554,29 +1269,8 @@ export const PORTFOLIO = {
         tint: ['#ebeae5', '#ecebe6', '#f1f0ee', '#f6f5f3'],
       },
       {
-        id: 'gal-sentinel-guards',
-        indexLabel: '08',
-        projectId: 'sentinel-forensics',
-        projectTitle: 'Sentinel Forensics',
-        title: 'Call Shield & Vault',
-        eventContext: '131.1-Bit Entropy Protection',
-        category: 'Sentinel Forensics',
-        year: '2026',
-        caption:
-          'Manipulated-media detection onboarding paired with real-time Call Shield scam screening and an Android Keystore password vault.',
-        detailRoute: '/projects/sentinel-forensics',
-        thumbSrc: '/assets/gallery/sentinel-suite-guards.webp',
-        image: {
-          src: '/assets/projects/sentinel-suite-guards.png',
-          alt: 'Sentinel Forensics showcase featuring manipulated-media detection onboarding, real-time Call Shield scam screening, and 131.1-bit Password Vault strength auditor',
-          width: 1448,
-          height: 1086,
-        },
-        tint: ['#a9b9db', '#c1cdea', '#b6c3de', '#a0b0d6'],
-      },
-      {
         id: 'gal-pulse-dashboard',
-        indexLabel: '09',
+        indexLabel: '07',
         projectId: 'pulse',
         projectTitle: 'P.U.L.S.E.',
         title: 'Action Dashboard',
@@ -1597,7 +1291,7 @@ export const PORTFOLIO = {
       },
       {
         id: 'gal-netfuse-overview',
-        indexLabel: '10',
+        indexLabel: '08',
         projectId: 'netfuse',
         projectTitle: 'NetFuse',
         title: 'Connection Bonding',
@@ -1618,7 +1312,7 @@ export const PORTFOLIO = {
       },
       {
         id: 'gal-kicks-editorial',
-        indexLabel: '11',
+        indexLabel: '09',
         projectId: 'kicks',
         projectTitle: 'KICKS',
         title: 'Editorial Hierarchy',
@@ -1639,7 +1333,7 @@ export const PORTFOLIO = {
       },
       {
         id: 'gal-radio-website',
-        indexLabel: '12',
+        indexLabel: '10',
         projectId: 'kalasalingam-radio',
         projectTitle: 'Kalasalingam Radio',
         title: 'Public Broadcast Site',
@@ -1658,10 +1352,10 @@ export const PORTFOLIO = {
         },
         tint: ['#939395', '#a7aab3', '#adaeb2', '#c6c0bf'],
       },
-      // Wave 3 — Deep Technical Showcase Posters (13–18)
+      // Wave 3 — Deep Technical Showcase Posters (11–15)
       {
         id: 'gal-ward-display',
-        indexLabel: '13',
+        indexLabel: '11',
         projectId: 'ward',
         projectTitle: 'Ward',
         title: 'Agent Workspace',
@@ -1681,29 +1375,8 @@ export const PORTFOLIO = {
         tint: ['#ece9e2', '#cfccc7', '#cccbc9', '#dedace'],
       },
       {
-        id: 'gal-sentinel-antivirus',
-        indexLabel: '14',
-        projectId: 'sentinel-forensics',
-        projectTitle: 'Sentinel Forensics',
-        title: 'Antivirus & Photo ELA',
-        eventContext: '14,850 Signatures · EXIF Audit',
-        category: 'Sentinel Forensics',
-        year: '2026',
-        caption:
-          'Offline 14,850-signature device antivirus scanner paired with 92%-confidence AI-generated photo forensics and EXIF analysis.',
-        detailRoute: '/projects/sentinel-forensics',
-        thumbSrc: '/assets/gallery/sentinel-antivirus-photo.webp',
-        image: {
-          src: '/assets/projects/sentinel-antivirus-photo.png',
-          alt: 'Sentinel Forensics dual Android showcase pairing 14,850-signature Device Antivirus subsystem status with 92 percent confidence AI-Generated Photo Forensics EXIF analysis',
-          width: 1448,
-          height: 1086,
-        },
-        tint: ['#dbdfeb', '#d6d8e9', '#d8dde9', '#dbdbe9'],
-      },
-      {
         id: 'gal-pulse-esp32',
-        indexLabel: '15',
+        indexLabel: '12',
         projectId: 'pulse',
         projectTitle: 'P.U.L.S.E.',
         title: 'ESP32 Honeycomb Node',
@@ -1724,7 +1397,7 @@ export const PORTFOLIO = {
       },
       {
         id: 'gal-netfuse-boost',
-        indexLabel: '16',
+        indexLabel: '13',
         projectId: 'netfuse',
         projectTitle: 'NetFuse',
         title: 'Two Links One Speed',
@@ -1745,7 +1418,7 @@ export const PORTFOLIO = {
       },
       {
         id: 'gal-kicks-collage',
-        indexLabel: '17',
+        indexLabel: '14',
         projectId: 'kicks',
         projectTitle: 'KICKS',
         title: 'Product & Cart Flow',
@@ -1766,7 +1439,7 @@ export const PORTFOLIO = {
       },
       {
         id: 'gal-radio-showcase',
-        indexLabel: '18',
+        indexLabel: '15',
         projectId: 'kalasalingam-radio',
         projectTitle: 'Kalasalingam Radio',
         title: 'Digital Matrix',
@@ -1785,10 +1458,10 @@ export const PORTFOLIO = {
         },
         tint: ['#637a8f', '#d0b5a3', '#d4cecb', '#c4bdba'],
       },
-      // Wave 4 — Pipeline & System Architecture Posters (19–24)
+      // Wave 4 — Pipeline & System Architecture Posters (16–20)
       {
         id: 'gal-ward-laptop',
-        indexLabel: '19',
+        indexLabel: '16',
         projectId: 'ward',
         projectTitle: 'Ward',
         title: 'Incident Detail Console',
@@ -1808,29 +1481,8 @@ export const PORTFOLIO = {
         tint: ['#ddd6ce', '#c7bdb5', '#e6e1dd', '#000000'],
       },
       {
-        id: 'gal-sentinel-deepfake',
-        indexLabel: '20',
-        projectId: 'sentinel-forensics',
-        projectTitle: 'Sentinel Forensics',
-        title: 'Deepfake Pipeline',
-        eventContext: 'SRM · 2D DCT · rPPG · AV Sync',
-        category: 'Sentinel Forensics',
-        year: '2026',
-        caption:
-          'Multi-domain neural deepfake video analysis flagging facial inconsistencies, unnatural motion, and 16 kHz AV-sync mismatch.',
-        detailRoute: '/projects/sentinel-forensics',
-        thumbSrc: '/assets/gallery/sentinel-deepfake-pipeline.webp',
-        image: {
-          src: '/assets/projects/sentinel-deepfake-pipeline.png',
-          alt: 'Deepfake Forensics showcase displaying multi-domain neural video authenticity analysis flagging facial inconsistencies, unnatural motion, and audio-visual mismatch',
-          width: 1448,
-          height: 1086,
-        },
-        tint: ['#5a5f6e', '#575c6b', '#7a7c83', '#5c5a62'],
-      },
-      {
         id: 'gal-pulse-phi',
-        indexLabel: '21',
+        indexLabel: '17',
         projectId: 'pulse',
         projectTitle: 'P.U.L.S.E.',
         title: 'PHI Diagnostics',
@@ -1851,7 +1503,7 @@ export const PORTFOLIO = {
       },
       {
         id: 'gal-netfuse-links',
-        indexLabel: '22',
+        indexLabel: '18',
         projectId: 'netfuse',
         projectTitle: 'NetFuse',
         title: 'Link Policy Controls',
@@ -1872,7 +1524,7 @@ export const PORTFOLIO = {
       },
       {
         id: 'gal-kicks-responsive',
-        indexLabel: '23',
+        indexLabel: '19',
         projectId: 'kicks',
         projectTitle: 'KICKS',
         title: 'Responsive Flow',
@@ -1893,7 +1545,7 @@ export const PORTFOLIO = {
       },
       {
         id: 'gal-radio-cms',
-        indexLabel: '24',
+        indexLabel: '20',
         projectId: 'kalasalingam-radio',
         projectTitle: 'Kalasalingam Radio',
         title: 'Broadcast Manager',
@@ -1912,10 +1564,10 @@ export const PORTFOLIO = {
         },
         tint: ['#9a7e66', '#baa391', '#877567', '#90837a'],
       },
-      // Wave 5 — Final Telemetry, Recognition & Audit Posters (25–30)
+      // Wave 5 — Final Telemetry, Recognition & Audit Posters (21–25)
       {
         id: 'gal-ward-mobile',
-        indexLabel: '25',
+        indexLabel: '21',
         projectId: 'ward',
         projectTitle: 'Ward',
         title: 'Mobile Companion',
@@ -1935,29 +1587,8 @@ export const PORTFOLIO = {
         tint: ['#c6c1bb', '#c7c2bc', '#a87f83', '#aaa9a4'],
       },
       {
-        id: 'gal-sentinel-phishing',
-        indexLabel: '26',
-        projectId: 'sentinel-forensics',
-        projectTitle: 'Sentinel Forensics',
-        title: 'Phishing Link Scan',
-        eventContext: 'Punycode & OpenPhish Sandbox',
-        category: 'Sentinel Forensics',
-        year: '2026',
-        caption:
-          'Sandboxed phishing link scanner inspecting Punycode homographs, host obfuscation, and OpenPhish signatures at 90/100 risk.',
-        detailRoute: '/projects/sentinel-forensics',
-        thumbSrc: '/assets/gallery/sentinel-phishing-dashboard.webp',
-        image: {
-          src: '/assets/projects/sentinel-phishing-dashboard.png',
-          alt: 'Sentinel Forensics Phishing Link Scan bento dashboard highlighting 16 modules, Punycode homoglyph detection, host obfuscation, and OpenPhish matching at 90 out of 100 risk',
-          width: 1448,
-          height: 1086,
-        },
-        tint: ['#577bdf', '#dadae2', '#8e9cd5', '#d4d6e3'],
-      },
-      {
         id: 'gal-pulse-ai',
-        indexLabel: '27',
+        indexLabel: '22',
         projectId: 'pulse',
         projectTitle: 'P.U.L.S.E.',
         title: 'AI Habitat Advisory',
@@ -1978,7 +1609,7 @@ export const PORTFOLIO = {
       },
       {
         id: 'gal-netfuse-analytics',
-        indexLabel: '28',
+        indexLabel: '23',
         projectId: 'netfuse',
         projectTitle: 'NetFuse',
         title: '422.4 Mbps Analytics',
@@ -1999,7 +1630,7 @@ export const PORTFOLIO = {
       },
       {
         id: 'gal-kicks-prize',
-        indexLabel: '29',
+        indexLabel: '24',
         projectId: 'kicks',
         projectTitle: 'KICKS',
         title: 'Euphoria ’26 Ceremony',
@@ -2020,7 +1651,7 @@ export const PORTFOLIO = {
       },
       {
         id: 'gal-radio-audience',
-        indexLabel: '30',
+        indexLabel: '25',
         projectId: 'kalasalingam-radio',
         projectTitle: 'Kalasalingam Radio',
         title: 'Audience Hub',
@@ -2039,10 +1670,10 @@ export const PORTFOLIO = {
         },
         tint: ['#b9a18c', '#dec7b4', '#918075', '#aaa199'],
       },
-      // Wave 6 — Prosoda Clinical & Acoustic Posters (31–35)
+      // Wave 6 — Prosoda Clinical & Acoustic Posters (26–30)
       {
         id: 'gal-prosoda-clinical-overview',
-        indexLabel: '31',
+        indexLabel: '26',
         projectId: 'prosoda',
         projectTitle: 'Prosoda',
         title: 'Clinical Overview',
@@ -2063,7 +1694,7 @@ export const PORTFOLIO = {
       },
       {
         id: 'gal-prosoda-macbook-mockup',
-        indexLabel: '32',
+        indexLabel: '27',
         projectId: 'prosoda',
         projectTitle: 'Prosoda',
         title: 'Studio Hardware Mockup',
@@ -2084,7 +1715,7 @@ export const PORTFOLIO = {
       },
       {
         id: 'gal-prosoda-acoustic-laboratory',
-        indexLabel: '33',
+        indexLabel: '28',
         projectId: 'prosoda',
         projectTitle: 'Prosoda',
         title: 'Acoustic Laboratory',
@@ -2105,7 +1736,7 @@ export const PORTFOLIO = {
       },
       {
         id: 'gal-prosoda-case-study-hero',
-        indexLabel: '34',
+        indexLabel: '29',
         projectId: 'prosoda',
         projectTitle: 'Prosoda',
         title: 'Editorial Horizon',
@@ -2126,7 +1757,7 @@ export const PORTFOLIO = {
       },
       {
         id: 'gal-prosoda-modular-bento',
-        indexLabel: '35',
+        indexLabel: '30',
         projectId: 'prosoda',
         projectTitle: 'Prosoda',
         title: 'Modular Detail Bento',
