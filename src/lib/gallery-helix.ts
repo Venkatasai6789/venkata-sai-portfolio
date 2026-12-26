@@ -394,9 +394,9 @@ export function createGalleryHelixController(
     }
   });
 
-  // Span from pre-entry scroll (top bottom) continuously through Footer curtain lift (bottom top)
-  const minCursor = -3.8;
-  const maxCursor = Math.max(0, items.length - 1) + 5.2;
+  // Span from pre-entry scroll continuously through the pinned showcase so all 30 posters pass center before Footer fade-out
+  const minCursor = -2.8;
+  const maxCursor = Math.max(0, items.length - 1) + 2.2;
 
   let destroyed = false;
   let reducedMotion = options.reducedMotion;

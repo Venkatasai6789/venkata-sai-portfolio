@@ -49,8 +49,8 @@ export function ProjectUTrack({
   const prevItemIdxRef = useRef<number[]>(new Array(POOL_SIZE).fill(-1));
 
   // Animation state held outside React render cycle for locked 60fps compositing
-  // Start inside Waves 1-4 so the opening arc displays diverse projects instead of 5 consecutive Prosoda slides
-  const phaseRef = useRef(18);
+  // Gallery items are interleaved evenly across all 6 projects, so phase 0 opens on full diversity
+  const phaseRef = useRef(0);
   const rateRef = useRef(1);
   const targetRateRef = useRef(1);
   const impulseVelRef = useRef(0);

@@ -132,9 +132,9 @@ export function GallerySection() {
       const pinP = clamp01((scrollP - entryRatio) / pinSpan);
       const liftP = clamp01((scrollP - pinEndRatio) / liftSpan);
 
-      // Continuous poster wall motion from entry right into the Footer curtain lift
-      const wallStartScroll = entryRatio * 0.12;
-      const wallEndScroll = Math.min(1, pinEndRatio + liftSpan * 0.58);
+      // Continuous poster wall motion tuned so every poster (01..30) crosses center before Footer curtain lift fades out
+      const wallStartScroll = entryRatio * 0.1;
+      const wallEndScroll = Math.min(1, pinEndRatio + liftSpan * 0.14);
       const wallProgress = clamp01(
         (scrollP - wallStartScroll) / Math.max(0.01, wallEndScroll - wallStartScroll)
       );
