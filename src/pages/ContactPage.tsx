@@ -10,6 +10,7 @@ import { PORTFOLIO } from '../data/portfolio';
 
 export function ContactPage() {
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [stepImpulseKey, setStepImpulseKey] = useState(0);
   const pageRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const wasTransitioningRef = useRef(false);
@@ -73,7 +74,7 @@ export function ContactPage() {
             duration: 0.72,
             clearProps: 'transform,opacity',
           },
-          0.22,
+          0.18,
         );
       });
     }, pageRef);
@@ -106,12 +107,12 @@ export function ContactPage() {
   return (
     <div
       ref={pageRef}
-      data-tone-section="light"
+      data-tone-section="dark"
       className="funnel-shell flex min-h-[100svh] flex-col justify-between"
     >
       <ThemeBackdrop watchKey="contact" />
 
-      {/* Minimal 2-Zone Stationary Light Header (Brand left, Back to Home right) */}
+      {/* Minimal 2-Zone Stationary Dark Header (Brand left, Back to Home right) */}
       <header
         ref={headerRef}
         data-contact-header
@@ -135,16 +136,25 @@ export function ContactPage() {
         />
       </header>
 
-      {/* Centered Light-Theme Multi-Step Conversational Contact Stage */}
+      {/* Centered Obsidian Dark-Theme Multi-Step Conversational Contact Stage */}
       <main
         id="main-content"
-        className="funnel-main relative z-20 mx-auto flex w-full max-w-[1120px] flex-1 flex-col items-center justify-center px-[var(--hero-padding-x)] py-6 sm:py-10"
+        className="funnel-main relative z-20 mx-auto flex w-full max-w-[1120px] flex-1 flex-col items-center justify-center px-[var(--hero-padding-x)] py-6 sm:py-8"
       >
-        <ContactFunnelStage onSubmittedChange={setIsSubmitted} />
+        <ContactFunnelStage
+          onSubmittedChange={setIsSubmitted}
+          onStepAdvance={() => setStepImpulseKey((k) => k + 1)}
+        />
       </main>
 
-      {/* Slow, Clean, Image-Only Bottom Side-Scrolling Strip */}
-      <ProjectUTrack projects={PORTFOLIO.featuredProjects} isDismissed={isSubmitted} />
+      {/* Concave 3D Cylindrical Gallery-Only Image Strip (Zero text, zero hover states) */}
+      <div className="relative z-10 pb-5 pt-2 sm:pb-8 sm:pt-3">
+        <ProjectUTrack
+          items={PORTFOLIO.gallery.items}
+          isDismissed={isSubmitted}
+          stepImpulseKey={stepImpulseKey}
+        />
+      </div>
     </div>
   );
 }

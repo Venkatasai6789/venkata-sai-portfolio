@@ -1376,42 +1376,39 @@ main:not(:has(.hero-viewport)):not(.funnel-main) {
 }
 
 /* ==========================================================================
-   Contact Lead-Funnel (Light #FAF1EA Alabaster, Zero Orange, Slow Marquee)
+   Contact Lead-Funnel (Obsidian #0A0808 + Hero Crimson Red — Zero Orange)
+   Zero gradients, zero borders/shadows on media or CTAs, single Archivo font
    ========================================================================== */
 
 .funnel-shell {
   position: relative;
   min-height: 100svh;
-  color-scheme: light;
-  background-color: var(--prim-hero-alabaster);
-  color: var(--prim-hero-espresso);
-  caret-color: var(--prim-hero-espresso);
+  color-scheme: dark;
+  background-color: var(--prim-obsidian-950);
+  color: var(--prim-white-100);
+  caret-color: var(--funnel-accent-scarlet);
   overflow-x: clip;
-  --f-bg: var(--prim-hero-alabaster);
-  --f-fg: var(--prim-hero-espresso);
-  --f-fg2: rgba(22, 13, 11, 0.68);
-  --f-fg3: rgba(22, 13, 11, 0.5);
-  --f-rule: rgba(22, 13, 11, 0.1);
-  --nav-link-color: rgba(22, 13, 11, 0.68);
-  --nav-link-hover-color: var(--prim-hero-espresso);
-  --obsidian-cta-bg: var(--prim-hero-espresso);
-  --obsidian-cta-bg-hover: var(--prim-hero-espresso);
-  --obsidian-cta-tile-bg: var(--prim-white-100);
-  --obsidian-cta-tile-ink: var(--prim-hero-espresso);
+  --f-bg: var(--prim-obsidian-950);
+  --f-fg: var(--prim-white-100);
+  --f-fg2: rgba(255, 255, 255, 0.68);
+  --f-fg3: rgba(255, 255, 255, 0.44);
+  --f-rule: rgba(255, 255, 255, 0.14);
+  --nav-link-color: rgba(255, 255, 255, 0.86);
+  --nav-link-hover-color: var(--prim-white-100);
 }
 
 .funnel-shell ::selection {
-  background-color: var(--prim-hero-espresso);
-  color: var(--prim-hero-alabaster);
+  background-color: var(--funnel-accent-red);
+  color: var(--prim-white-100);
 }
 
 .funnel-shell :focus-visible {
-  outline: 2px solid var(--prim-hero-espresso);
+  outline: 2px solid var(--prim-white-100);
   outline-offset: 3px;
   border-radius: var(--radius-micro);
 }
 
-/* Remove harsh browser/global outline box from Contact text fields; rely on flat surface elevation */
+/* Remove harsh browser outline box from frameless Contact display textarea */
 .funnel-shell .funnel-field-control,
 .funnel-shell .funnel-field-control:hover,
 .funnel-shell .funnel-field-control:focus,
@@ -1424,77 +1421,180 @@ main:not(:has(.hero-viewport)):not(.funnel-main) {
 .funnel-shell .funnel-field-control:-webkit-autofill,
 .funnel-shell .funnel-field-control:-webkit-autofill:hover,
 .funnel-shell .funnel-field-control:-webkit-autofill:focus {
-  -webkit-text-fill-color: var(--prim-hero-espresso);
-  -webkit-box-shadow: 0 0 0 1000px var(--prim-hero-card) inset;
+  -webkit-text-fill-color: var(--prim-white-100);
+  -webkit-box-shadow: 0 0 0 1000px var(--prim-obsidian-950) inset;
   transition: background-color 9999s ease-out 0s;
-}
-
-.funnel-field-surface {
-  background-color: var(--prim-hero-stone);
-  border: 0;
-  border-radius: var(--radius-md);
-  box-shadow: none;
-  transition: background-color 220ms var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .funnel-field-surface:hover {
-    background-color: var(--prim-hero-card);
-  }
-}
-
-.funnel-field-surface:focus-within {
-  background-color: var(--prim-hero-card);
-}
-
-.funnel-field-surface:focus-within .funnel-field-icon {
-  background-color: var(--prim-hero-espresso);
-  color: var(--prim-hero-alabaster);
 }
 
 .funnel-field-control::placeholder {
   font-weight: 400;
-  color: rgba(22, 13, 11, 0.34);
+  color: var(--funnel-input-placeholder);
 }
 
 .funnel-shell .chr-hover {
   color: var(--f-fg);
   --nav-link-color: var(--f-fg);
-  --nav-link-hover-color: var(--prim-hero-espresso);
+  --nav-link-hover-color: var(--prim-white-100);
 }
 
 .funnel-shell .funnel-kinetic-btn {
-  --nav-link-color: rgba(22, 13, 11, 0.62);
-  --nav-link-hover-color: var(--prim-hero-espresso);
+  --nav-link-color: rgba(255, 255, 255, 0.56);
+  --nav-link-hover-color: var(--prim-white-100);
   color: var(--nav-link-color);
   background-color: transparent;
   border: 0;
   padding-block: 0.5rem;
 }
 
-.funnel-shell .funnel-stone-btn {
-  --nav-link-color: var(--prim-hero-espresso);
-  --nav-link-hover-color: var(--prim-hero-espresso);
-  color: var(--prim-hero-espresso);
-  background-color: var(--prim-hero-stone);
+/* Clean flat borderless rounded-full progression/submit pill (NO arrow tile) */
+.funnel-shell .funnel-pill-btn {
+  --nav-link-color: var(--prim-obsidian-950);
+  --nav-link-hover-color: var(--prim-obsidian-950);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding-inline: 1.75rem;
+  padding-block: 0.625rem;
   border: 0;
   border-radius: var(--obsidian-cta-radius);
-  transition: background-color var(--duration-hover) var(--ease-out);
+  box-shadow: none;
+  background-color: var(--prim-white-100);
+  color: var(--prim-obsidian-950);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform var(--duration-press) var(--ease-out),
+    background-color var(--duration-hover) var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .funnel-shell .funnel-stone-btn:hover {
-    background-color: var(--prim-hero-stone-hover);
+  .funnel-shell .funnel-pill-btn:hover {
+    background-color: rgba(255, 255, 255, 0.88);
   }
 }
 
+.funnel-shell .funnel-pill-btn:active {
+  transform: scale(0.96);
+}
+
+/* Frameless centered auto-wrapping display field */
+.funnel-grow-group {
+  display: inline-flex;
+  max-width: min(calc(100vw - 2 * var(--hero-padding-x)), 820px);
+  align-items: flex-start;
+  justify-content: center;
+  gap: calc(var(--funnel-type-size, clamp(1.85rem, 4.8vw, 3.8rem)) * 0.28);
+  font-size: var(--funnel-type-size, clamp(1.85rem, 4.8vw, 3.8rem));
+  cursor: text;
+}
+
+/* Lock icon box strictly to line-1 height (1em * line-height) synchronously with
+   the mirror and textarea — zero CSS size transition drift, zero magic px offsets */
+.funnel-grow-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: var(--funnel-icon-size, 0.78em);
+  height: calc(var(--funnel-type-size, clamp(1.85rem, 4.8vw, 3.8rem)) * var(--funnel-type-leading, 1.14));
+  align-items: center;
+  justify-content: center;
+  color: var(--funnel-icon-idle-ink);
+  transform: translateY(var(--funnel-icon-nudge, 0.04em));
+  transition: color 240ms var(--ease-out);
+}
+
+.funnel-grow-icon svg {
+  display: block;
+  width: var(--funnel-icon-size, 0.78em);
+  height: var(--funnel-icon-size, 0.78em);
+  flex-shrink: 0;
+}
+
+.funnel-grow-icon--active {
+  color: var(--funnel-icon-active-ink);
+}
+
+.funnel-grow-sizer-wrap {
+  position: relative;
+  display: block;
+  min-width: 0;
+  max-width: min(calc(100vw - 2 * var(--hero-padding-x) - 3.75rem), 740px);
+}
+
+.funnel-grow-mirror {
+  display: block;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  padding: 0 0.08em 0 0;
+  min-width: 1ch;
+  font-family: var(--font-display);
+  letter-spacing: var(--funnel-type-tracking, -0.032em);
+  line-height: var(--funnel-type-leading, 1.14);
+  font-size: var(--funnel-type-size, clamp(1.85rem, 4.8vw, 3.8rem));
+  font-weight: 500;
+}
+
+.funnel-grow-group[data-empty='true'] .funnel-grow-mirror {
+  white-space: nowrap;
+  font-weight: 400;
+  padding-right: 0.1em;
+}
+
+.funnel-grow-mirror--anywhere {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
 .funnel-textarea {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  max-height: clamp(138px, 28svh, 232px);
+  padding: 0 0.08em 0 0;
+  margin: 0;
+  border: 0;
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+  text-align: left;
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: var(--funnel-type-tracking, -0.032em);
+  line-height: var(--funnel-type-leading, 1.14);
+  font-size: var(--funnel-type-size, clamp(1.85rem, 4.8vw, 3.8rem));
+  color: var(--prim-white-100);
+  caret-color: var(--funnel-accent-scarlet);
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: break-word;
   scrollbar-width: thin;
-  scrollbar-color: rgba(22, 13, 11, 0.22) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+.funnel-grow-group[data-empty='true'] .funnel-textarea {
+  white-space: nowrap;
+  font-weight: 400;
+  padding-right: 0.1em;
+}
+
+.funnel-textarea--anywhere {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .funnel-textarea::-webkit-scrollbar {
-  width: 5px;
+  width: 4px;
 }
 
 .funnel-textarea::-webkit-scrollbar-track {
@@ -1502,39 +1602,147 @@ main:not(:has(.hero-viewport)):not(.funnel-main) {
 }
 
 .funnel-textarea::-webkit-scrollbar-thumb {
-  background: rgba(22, 13, 11, 0.2);
+  background: rgba(255, 255, 255, 0.22);
   border-radius: 999px;
 }
 
-/* Slow, borderless, zero-hover, zero-gradient horizontal image marquee */
-.contact-marquee-viewport {
+/* Display typography scale tiers — font-proportional icon sizing & optical line-1 alignment */
+.funnel-grow-group[data-tier='0'] {
+  --funnel-type-size: clamp(1.85rem, 4.8vw, 3.8rem);
+  --funnel-type-leading: 1.14;
+  --funnel-type-tracking: -0.035em;
+  --funnel-icon-size: 0.8em;
+  --funnel-icon-nudge: 0.055em;
+}
+
+.funnel-grow-group[data-tier='0'][data-empty='false'] {
+  --funnel-icon-nudge: 0.025em;
+}
+
+.funnel-grow-group[data-tier='1'] {
+  --funnel-type-size: clamp(1.45rem, 3.1vw, 2.55rem);
+  --funnel-type-leading: 1.2;
+  --funnel-type-tracking: -0.028em;
+  --funnel-icon-size: 0.84em;
+  --funnel-icon-nudge: 0.02em;
+}
+
+.funnel-grow-group[data-tier='2'] {
+  --funnel-type-size: clamp(1.15rem, 2vw, 1.65rem);
+  --funnel-type-leading: 1.38;
+  --funnel-type-tracking: -0.018em;
+  --funnel-icon-size: 0.92em;
+  --funnel-icon-nudge: 0.01em;
+}
+
+/* Horizontal blur-to-sharp character sweep on Submission accepted */
+.funnel-accept-char {
+  display: inline-block;
+  will-change: transform, opacity, filter;
+}
+
+/* Concave 3D Cylindrical Gallery Image Arc (Tight ribbon, seamless optical blur, zero gradients) */
+.funnel-utrack-viewport {
   position: relative;
   width: 100%;
+  height: clamp(168px, 24svh, 252px);
   overflow: hidden;
-  pointer-events: none;
-  user-select: none;
-}
-
-.contact-marquee-track {
   display: flex;
-  width: max-content;
   align-items: center;
-  will-change: transform;
-  animation: contact-marquee-scroll 92s linear infinite;
+  justify-content: center;
+  user-select: none;
+  background-color: var(--prim-obsidian-950);
+  will-change: opacity, filter, transform;
 }
 
-@keyframes contact-marquee-scroll {
-  from {
-    transform: translate3d(0, 0, 0);
+.funnel-utrack-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+
+.funnel-utrack-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  aspect-ratio: 4 / 3;
+  height: clamp(142px, 19.5svh, 200px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  box-shadow: none;
+  overflow: hidden;
+  background-color: var(--funnel-utrack-card-bg);
+  pointer-events: none;
+  backface-visibility: hidden;
+  will-change: transform, opacity, filter;
+  transform-origin: center center;
+}
+
+.funnel-utrack-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+  object-position: center;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.funnel-utrack-img--top {
+  object-position: top center;
+}
+
+/* Reduced-motion static gallery row */
+.funnel-utrack-static {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  overflow: hidden;
+  padding-inline: var(--hero-padding-x);
+  padding-block: 1.5rem 2rem;
+}
+
+.funnel-utrack-static-card {
+  flex: 0 0 auto;
+  aspect-ratio: 4 / 3;
+  height: clamp(92px, 13svh, 138px);
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  background-color: var(--funnel-utrack-card-bg);
+}
+
+@media (max-width: 767px) {
+  .funnel-utrack-viewport {
+    height: clamp(138px, 19.5svh, 184px);
   }
-  to {
-    transform: translate3d(-50%, 0, 0);
+
+  .funnel-utrack-card {
+    height: clamp(108px, 14.5svh, 142px);
+  }
+
+  .funnel-grow-group {
+    max-width: calc(100vw - 2 * var(--hero-padding-x));
+  }
+
+  .funnel-grow-sizer-wrap {
+    max-width: calc(100vw - 2 * var(--hero-padding-x) - 2.75rem);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .contact-marquee-track {
-    animation: none;
+  .funnel-grow-icon,
+  .funnel-textarea {
+    transition: color 160ms ease;
+  }
+
+  .funnel-accept-char {
     will-change: auto;
   }
 }

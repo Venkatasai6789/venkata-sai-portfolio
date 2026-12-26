@@ -164,22 +164,24 @@
   --exp-tile-size: 72px;
   --exp-tile-size-mobile: 52px;
 
-  /* Contact Lead-Funnel & Bottom Image Strip Tokens (Light Alabaster #FAF1EA, Zero Orange) */
-  --funnel-heading-primary: var(--prim-hero-espresso);
-  --funnel-heading-secondary: rgba(22, 13, 11, 0.48);
-  --funnel-heading-blur: 4px;
-  --funnel-heading-dim-opacity: 0.34;
-  --funnel-input-placeholder: rgba(22, 13, 11, 0.28);
-  --funnel-icon-idle-bg: var(--prim-hero-stone);
-  --funnel-icon-idle-ink: rgba(22, 13, 11, 0.52);
-  --funnel-icon-active-bg: var(--prim-hero-espresso);
-  --funnel-icon-active-ink: var(--prim-hero-alabaster);
-  --funnel-chip-bg: var(--prim-hero-stone);
-  --funnel-chip-bg-hover: var(--prim-hero-stone-hover);
-  --funnel-chip-selected-bg: var(--prim-hero-espresso);
-  --funnel-chip-selected-ink: var(--prim-hero-alabaster);
-  --funnel-error-ink: #8f1d1d;
-  --funnel-utrack-card-bg: var(--prim-hero-stone);
+  /* Contact Lead-Funnel & Bottom 3D Gallery Strip Tokens (Obsidian + Hero Red Theme — Zero Orange) */
+  --funnel-heading-primary: var(--prim-white-100);
+  --funnel-heading-secondary: rgba(255, 255, 255, 0.52);
+  --funnel-heading-blur: 5px;
+  --funnel-heading-dim-opacity: 0.28;
+  --funnel-input-placeholder: rgba(255, 255, 255, 0.24);
+  --funnel-icon-idle-bg: transparent;
+  --funnel-icon-idle-ink: rgba(255, 255, 255, 0.28);
+  --funnel-icon-active-bg: transparent;
+  --funnel-icon-active-ink: var(--prim-white-100);
+  --funnel-chip-bg: var(--prim-hero-shadow);
+  --funnel-chip-bg-hover: #2a0f0b;
+  --funnel-chip-selected-bg: var(--prim-white-100);
+  --funnel-chip-selected-ink: var(--prim-obsidian-950);
+  --funnel-accent-red: var(--prim-hero-crimson);
+  --funnel-accent-scarlet: var(--prim-hero-scarlet);
+  --funnel-error-ink: #ff5c4d;
+  --funnel-utrack-card-bg: #110b0a;
 
   /* Atmospheric Dark Portfolio Footer Tokens (Home Wavy Video + Zero-Gradient Solid Scrim) */
   --footer-surface: var(--prim-obsidian-950);
