@@ -2,41 +2,20 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { clearPreloaderPendingGuard } from './lib/preloader-readiness';
 import { scrollToTarget, scrollWindowToTopInstant } from './lib/scroll';
+import { applyRouteSeo, resolveRouteSeo } from './lib/seo';
 import { mountSmoothScroll } from './lib/smooth-scroll';
 import { mountVersionUpdater } from './lib/version-updater';
 import { CurtainTransitionProvider } from './components/CurtainTransitionProvider';
 import { PageTransitionCurtain } from './components/PageTransitionCurtain';
-import { PORTFOLIO } from './data/portfolio';
 import { ContactPage } from './pages/ContactPage';
 import { HomePage } from './pages/HomePage';
 import { ProjectDetailPage } from './pages/ProjectDetailPage';
-
-const DEFAULT_DOCUMENT_TITLE =
-  'Venkata Sai — Full-Stack Developer · AI, Security & IoT';
-
-function resolveDocumentTitle(rawPathname: string): string {
-  const pathname = rawPathname.replace(/\/+$/, '') || '/';
-
-  if (pathname === '/contact') {
-    return 'Contact — Venkata Sai · Full-Stack Developer';
-  }
-
-  if (pathname.startsWith('/projects/')) {
-    const projectId = pathname.slice('/projects/'.length);
-    const project = PORTFOLIO.featuredProjects.find((item) => item.id === projectId);
-    return project
-      ? `${project.title} — Venkata Sai`
-      : 'Project not found — Venkata Sai';
-  }
-
-  return DEFAULT_DOCUMENT_TITLE;
-}
 
 function DocumentTitleManager() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    document.title = resolveDocumentTitle(pathname);
+    applyRouteSeo(resolveRouteSeo(pathname));
   }, [pathname]);
 
   return null;
